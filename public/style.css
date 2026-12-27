@@ -11,6 +11,7 @@
   --shadow: 0 6px 20px rgba(19, 32, 51, 0.08);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
