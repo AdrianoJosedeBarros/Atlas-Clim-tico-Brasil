@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geo Clima — Análogos Climáticos</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">GEO<span>CLIMA</span></div>
+      <div>
+        <h1>Análogos Climáticos do Brasil</h1>
+        <p>Compare o clima futuro de uma cidade com o clima atual de outro lugar do país</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge badge-scenario" title="Cenário de altas emissões">● SSP5-8,5 · Altas emissões</span>
+      <span class="badge" title="Fonte das projeções">CMIP6 HighResMIP · 10 km (Open-Meteo Climate)</span>
+      <button id="sobre-btn" class="badge badge-btn" type="button">Sobre os dados</button>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="search-wrap">
+      <label for="busca">Município</label>
+      <input id="busca" type="search" placeholder="Digite o nome da cidade ou o código IBGE (ex.: Belo Horizonte)" autocomplete="off" spellcheck="false" />
+      <ul id="sugestoes" class="sugestoes" hidden></ul>
+    </div>
+    <div class="horizon">
+      <span class="horizon-label">Horizonte</span>
+      <div class="tabs" role="tablist" aria-label="Horizonte de projeção">
+        <button class="tab active" data-anos="10" role="tab">Próximos 10 anos</button>
+        <button class="tab" data-anos="20" role="tab">Próximos 20 anos</button>
+        <button class="tab" data-anos="50" role="tab">Próximos 50 anos</button>
+      </div>
+      <span id="periodo-label" class="muted"></span>
+    </div>
+  </section>
+
+  <main class="layout">
+    <div id="mapa" class="mapa" aria-label="Mapa de análogos climáticos"></div>
+
+    <aside class="painel" id="painel">
+      <div id="estado-inicial" class="empty">
+        <h2>Escolha um município</h2>
+        <p>O sistema busca, entre os 5.570 municípios do IBGE, aquele cujo clima atual (1985–2014) mais se parece com o clima futuro projetado para a cidade selecionada.</p>
+        <p class="muted">Clique em um ponto do mapa ou use a busca. Exemplos: Belo Horizonte (MG), Manaus (AM), São Paulo (SP), Recife (PE), Porto Alegre (RS).</p>
+      </div>
+
+      <div id="sem-dados" class="empty" hidden>
+        <h2>Sem dados para este horizonte</h2>
+        <p id="sem-dados-msg"></p>
+      </div>
+
+      <div id="resultado" hidden>
+        <div class="cards">
+          <article class="card">
+            <h2>Cidade selecionada</h2>
+            <h3 id="cidade-nome"></h3>
+            <p id="cidade-resumo" class="resumo"></p>
+            <p class="meta" id="cidade-meta"></p>
+          </article>
+          <article class="card card-analog">
+            <h2>Melhor análogo climático</h2>
+            <h3 id="analogo-nome"></h3>
+            <p id="analogo-resumo" class="resumo"></p>
+            <p class="meta" id="analogo-meta"></p>
+          </article>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-icon">🌡️</div>
+            <div class="stat-value" id="st-tempmedia"></div>
+            <div class="stat-label">Δ temperatura média</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">☀️</div>
+            <div class="stat-value" id="st-tmax"></div>
+            <div class="stat-label">Δ temperatura máxima</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">🌧️</div>
+            <div class="stat-value" id="st-precip"></div>
+            <div class="stat-label">Δ chuva anual</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">🧭</div>
+            <div class="stat-value" id="st-sim"></div>
+            <div class="stat-label">Similaridade climática</div>
+          </div>
+        </div>
+
+        <section class="chart-card">
+          <h2>Temperatura máxima mensal (°C)</h2>
+          <div class="legend">
+            <span><i class="sw sw-base"></i> Clima atual 1985–2014</span>
+            <span><i class="sw sw-fut"></i> <span id="chart-fut-label">Futuro</span></span>
+          </div>
+          <svg id="chart-temp" viewBox="0 0 560 240" role="img" aria-label="Temperatura máxima mensal"></svg>
+        </section>
+
+        <section class="chart-card">
+          <h2>Chuva mensal (mm)</h2>
+          <div class="legend">
+            <span><i class="sw sw-base"></i> Clima atual 1985–2014</span>
+            <span><i class="sw sw-fut"></i> <span id="chart-fut-label2">Futuro</span></span>
+          </div>
+          <svg id="chart-precip" viewBox="0 0 560 240" role="img" aria-label="Precipitação mensal"></svg>
+        </section>
+
+        <section class="top-list">
+          <h2>Outros análogos próximos</h2>
+          <ol id="top-analogos"></ol>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span id="foot-info"></span>
+  </footer>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Fechar">✕</button>
+      <h2 id="modal-title">Sobre os dados e o método</h2>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

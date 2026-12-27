@@ -1,0 +1,7 @@
+node_modules/
+data/raw/
+*.tmp.*
+.env
+
+Captura de tela*.png
+e558c3aa-*.jpg

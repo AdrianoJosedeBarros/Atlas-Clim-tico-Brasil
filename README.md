@@ -1,0 +1,60 @@
+# Geo Clima — Análogos Climáticos
+
+Módulo novo (criado nesta pasta, sem app anterior) que faz **mapeamento de análogos climáticos** para todos os municípios brasileiros: compara o clima futuro projetado de uma cidade (cenário de altas emissões, SSP5-8,5) com o clima **atual** (1985–2014) de outro município do país.
+
+## Como rodar
+
+```bash
+npm run data:municipios   # IBGE: lista oficial + centroide/área de cada município
+npm run data:perfis       # Open-Meteo Climate API (CMIP6) -> climatologias mensais por célula
+npm run data:analogos     # calcula similaridade e melhores análogos
+npm start                 # http://127.0.0.1:5180
+```
+
+Não há dependências externas: só Node 24 (fetch nativo) e arquivos JSON em `data/`.
+
+## Dados (fontes reais, sem valores simulados)
+
+| O quê | Fonte | Detalhes |
+|---|---|---|
+| Municípios, UF, centroide, área | IBGE — localidades + malhas/metadados (`servicodados.ibge.gov.br`) | Lista oficial retornou **5.571** municípios; **5.570 com centroide**. `Boa Esperança do Norte (MT, 5101837)` está na lista, mas o IBGE devolve HTTP 500 no metadado — fica sem coordenada e sem perfil (não inventamos coordenada). |
+| Projeções e linha de base | CMIP6 **MRI-ESM2-0** (mensal, Amon, r1i1p1f1): histórico 1850–2014 + cenário **SSP5-8,5** 2015–2100, via OPeNDAP do nó ESGF/NCI (`esgf.nci.org.au`) | Acesso aberto, sem chave. Variáveis: `tasmax`, `tasmin`, `pr`. Base e futuro vêm do mesmo modelo. |
+| Períodos | Base **1985–2014**; **2026–2035** (10 anos); **2041–2060** (20 anos); **2071–2100** (50 anos) | Todos disponíveis na fonte. |
+| Grade espacial | Grade nativa do modelo, **1,125°** (~125 km) | 503 células cobrem os municípios. 1 perfil por célula; cada município usa a célula mais próxima do centroide (o app avisa que é estimativa em grade, não estação). |
+
+Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria e reprocessamento. A coleta via OPeNDAP levou alguns minutos e ~60 MB.
+
+## Método
+
+1. Perfil climático = 36 números: temperatura máxima e mínima médias de cada mês + chuva total mensal (12 meses cada).
+2. Padronização (z-score) por variável usando todos os municípios no período-base.
+3. Distância euclidiana entre o perfil futuro (z) da célula e o perfil-base (z) de cada outra célula; a própria célula é excluída.
+4. Similaridade = `100 × (1 − distância / maior distância do Brasil)`. 100% = clima idêntico; 0% = mais distante.
+5. Análogo = município representativo da célula mais próxima (o município da célula mais perto do centro da célula).
+
+## API local
+
+- `GET /api/meta` — fonte, modelo, cenário, contagens, metodologia.
+- `GET /api/municipios` — os 5.571 municípios do IBGE.
+- `GET /api/analogos/:codigoIBGE?horizonte=10|20|50` — perfis, anomalias, melhor análogo e top 5.
+- `GET /api/mapa?horizonte=10|20` — pontos do município e do seu análogo para o mapa.
+
+## Publicar no Render (via GitHub)
+
+1. Crie um repositório **público** no GitHub (ex.: `geo-clima-analogos`) na conta `AdrianoJosedeBarros`.
+2. Envie este projeto:
+   ```bash
+   git remote add origin https://github.com/AdrianoJosedeBarros/geo-clima-analogos.git
+   git push -u origin main
+   ```
+3. No Render: **New → Blueprint**, escolha o repositório. O Render lê `render.yaml` e cria o serviço web `geo-clima-analogos` (plano free, `node server.mjs`, health check `/api/health`).
+   Alternativa sem Blueprint: **New → Web Service**, runtime Node, build `npm install`, start `node server.mjs`.
+4. Os dados já vão versionados em `data/*.json` (≈2,6 MB). `data/raw/` fica fora do Git. O servidor escuta em `0.0.0.0:$PORT` quando a variável `RENDER` existe.
+
+O plano free do Render hiberna após inatividade; a primeira visita depois disso demora alguns segundos.
+
+## Limitações e avisos
+
+- É **projeção climática de modelo**, não previsão meteorológica de um ano específico.
+- Um único modelo (MRI-ESM2-0) e grade de ~125 km; resultados são indicativos em escala regional. Nada é extrapolado.
+- Os análogos mudam com o cenário de emissões; aqui só o cenário de altas emissões é mostrado.

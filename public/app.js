@@ -1,0 +1,337 @@
+/* Geo Clima — Análogos Climáticos (frontend)
+   Consome apenas o backend local (/api/*). Dados reais: IBGE + Open-Meteo Climate (CMIP6). */
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  const fmtSigned = (v, unit = '') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf1.format(Math.abs(v))}${unit ? ' ' + unit : ''}`;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MESES = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+  const state = {
+    meta: null,
+    municipios: [],
+    porCodigo: new Map(),
+    horizonte: 10,
+    selecionado: null,
+    mapaCache: {},
+    camadas: null,
+    reqId: 0,
+  };
+
+  const map = L.map('mapa', { center: [-14.5, -53], zoom: 4, minZoom: 3, zoomControl: true, preferCanvas: true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 18,
+  }).addTo(map);
+
+  const dotsLayer = L.layerGroup().addTo(map);
+  const hiLayer = L.layerGroup().addTo(map);
+
+  // Aviso sobre o mapa (ex.: horizonte sem dados)
+  const mapNotice = document.createElement('div');
+  mapNotice.className = 'pin-label';
+  mapNotice.style.cssText = 'position:absolute;z-index:800;top:12px;left:50%;transform:translateX(-50%);max-width:90%;white-space:normal;text-align:center;display:none';
+  map.getContainer().appendChild(mapNotice);
+
+  // ---------- Mapa ----------
+  async function carregarMapa(horizonte) {
+    if (state.mapaCache[horizonte]) return state.mapaCache[horizonte];
+    const res = await fetch(`/api/mapa?horizonte=${horizonte}`);
+    const data = await res.json();
+    state.mapaCache[horizonte] = data;
+    return data;
+  }
+
+  async function renderMapa() {
+    const data = await carregarMapa(state.horizonte);
+    dotsLayer.clearLayers();
+    if (data.status !== 'ok' || !data.pontos?.length) {
+      mapNotice.textContent = 'Mapa sem dados para este horizonte.';
+      mapNotice.style.display = 'block';
+      return;
+    }
+    mapNotice.style.display = 'none';
+    for (const p of data.pontos) {
+      const marker = L.circleMarker([p.lat, p.lon], {
+        radius: 4.2, color: '#6b4a80', weight: 0.6, fillColor: '#8a5f9c', fillOpacity: 0.5,
+      });
+      marker.on('click', () => selecionar(p.c, { scroll: false }));
+      dotsLayer.addLayer(marker);
+    }
+  }
+
+  function limparDestaques() {
+    hiLayer.clearLayers();
+  }
+
+  function renderDestaques(res) {
+    limparDestaques();
+    const m = res.municipio;
+    const a = res.analogo;
+    const sel = L.circleMarker([m.lat, m.lon], { radius: 9, color: '#ffffff', weight: 2, fillColor: '#e5484d', fillOpacity: 0.95 }).addTo(hiLayer);
+    const an = L.circleMarker([a.lat, a.lon], { radius: 9, color: '#ffffff', weight: 2, fillColor: '#0f9d76', fillOpacity: 0.95 }).addTo(hiLayer);
+    L.polyline([[m.lat, m.lon], [a.lat, a.lon]], { color: '#e5484d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(hiLayer);
+    sel.bindTooltip(`<b>${esc(m.nome)} (${esc(m.uf)})</b><br>Clima futuro ${esc(res.horizonte.futuro)}`, { direction: 'top', offset: [0, -8] });
+    an.bindTooltip(`<b>Análogo: ${esc(a.nome)} (${esc(a.uf)})</b><br>Clima atual 1985–2014`, { direction: 'top', offset: [0, -8] });
+    const bounds = L.latLngBounds([[m.lat, m.lon], [a.lat, a.lon]]).pad(0.35);
+    map.fitBounds(bounds, { maxZoom: 6, animate: true });
+  }
+
+  // ---------- Gráficos ----------
+  function lineChart(svg, series, { unit, decimals = 1, zeroBase = false }) {
+    const W = 560, H = 240, padL = 46, padR = 16, padT = 16, padB = 30;
+    const all = series.flatMap((s) => s.values).filter(Number.isFinite);
+    if (!all.length) { svg.innerHTML = ''; return; }
+    let min = Math.min(...all), max = Math.max(...all);
+    if (zeroBase) min = 0;
+    if (min === max) { min -= 1; max += 1; }
+    const span = max - min;
+    min = zeroBase ? 0 : min - span * 0.1;
+    max = max + span * 0.1;
+    const x = (i) => padL + (i * (W - padL - padR)) / 11;
+    const y = (v) => padT + ((max - v) / (max - min)) * (H - padT - padB);
+    let out = '';
+    const ticks = 4;
+    for (let t = 0; t <= ticks; t++) {
+      const v = min + ((max - min) * t) / ticks;
+      const yy = y(v);
+      out += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e8edf3" stroke-width="1"/>`;
+      out += `<text x="${padL - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#7a889b">${v.toLocaleString('pt-BR', { maximumFractionDigits: zeroBase ? 0 : 1 })}</text>`;
+    }
+    MESES.forEach((lab, i) => {
+      out += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#7a889b">${lab}</text>`;
+    });
+    for (const s of series) {
+      const pts = s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+      if (s.area && s.values.every(Number.isFinite)) {
+        out += `<polygon points="${padL},${y(zeroBase ? 0 : min)} ${pts} ${x(11)},${y(zeroBase ? 0 : min)}" fill="${s.color}" opacity="0.06"/>`;
+      }
+      out += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s.values.forEach((v, i) => {
+        if (!Number.isFinite(v)) return;
+        out += `<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)} · ${MESES[i]}: ${v.toLocaleString('pt-BR', { maximumFractionDigits: decimals })} ${unit}</title></circle>`;
+      });
+    }
+    svg.innerHTML = out;
+  }
+
+  // ---------- Painel ----------
+  function mostrarSemDados(res) {
+    $('resultado').hidden = true;
+    $('estado-inicial').hidden = true;
+    $('sem-dados').hidden = false;
+    $('sem-dados-msg').textContent = res.mensagem || 'Sem dados para este município/horizonte.';
+    limparDestaques();
+  }
+
+  function renderResultado(res) {
+    if (res.status !== 'ok') { mostrarSemDados(res); return; }
+    $('estado-inicial').hidden = true;
+    $('sem-dados').hidden = true;
+    $('resultado').hidden = false;
+
+    const m = res.municipio, a = res.analogo, an = res.perfil.anomalia;
+    $('cidade-nome').textContent = `${m.nome} — ${m.uf}`;
+    const tendencia = an.tempMedia >= 0 ? 'mais quente' : 'mais frio';
+    const chuvaTxt = an.precipAnualPct > 0 ? `${Math.abs(an.precipAnualPct)}% mais chuvoso` : an.precipAnualPct < 0 ? `${Math.abs(an.precipAnualPct)}% mais seco` : 'chuva anual estável';
+    $('cidade-resumo').innerHTML =
+      `Em cenário de altas emissões (SSP5-8,5), o clima projetado para ${esc(m.nome)} em <b>${esc(res.horizonte.futuro)}</b> tende a ser ` +
+      `<b>${nf1.format(Math.abs(an.tempMedia))} °C ${tendencia}</b> na temperatura média, com <b>${nf1.format(an.tmaxMedia)} °C</b> de aquecimento na máxima média e ` +
+      `chuva anual <b>${esc(chuvaTxt)}</b> (${nf0.format(an.precipAnualBase)} → ${nf0.format(an.precipAnualFuturo)} mm).`;
+    $('cidade-meta').textContent = `Perfil da célula de grade ${res.municipio.celula.replace('_', ' / ')} (${nf1.format(res.gradeGraus)}°) mais próxima do centroide municipal · código IBGE ${m.codigo}.`;
+
+    $('analogo-nome').textContent = `${a.nome} — ${a.uf}`;
+    $('analogo-resumo').innerHTML =
+      `O clima futuro de ${esc(m.nome)} (${esc(res.horizonte.futuro)}) é mais parecido com o clima <b>atual</b> de ${esc(a.nome)} (${esc(a.uf)}). ` +
+      `Similaridade de <b>${a.similaridade}%</b> entre perfis mensais de temperatura e chuva.`;
+    $('analogo-meta').textContent = `Distância entre cidades: ${nf0.format(a.distanciaSelecionadoKm)} km · código IBGE ${a.codigo} · base 1985–2014.`;
+
+    const setStat = (id, text, cls = '') => { const el = $(id); el.textContent = text; el.className = 'stat-value ' + cls; };
+    setStat('st-tempmedia', fmtSigned(an.tempMedia, '°C'), an.tempMedia > 0 ? 'up' : 'down');
+    setStat('st-tmax', fmtSigned(an.tmaxMedia, '°C'), an.tmaxMedia > 0 ? 'up' : 'down');
+    setStat('st-precip', fmtSigned(an.precipAnualPct, '%'), an.precipAnualPct < 0 ? 'down' : '');
+    setStat('st-sim', `${a.similaridade}%`, 'good');
+
+    $('chart-fut-label').textContent = `Futuro ${res.horizonte.futuro}`;
+    $('chart-fut-label2').textContent = `Futuro ${res.horizonte.futuro}`;
+    lineChart($('chart-temp'), [
+      { name: 'Clima atual 1985–2014', values: res.perfil.base.tmax, color: '#8b97a8' },
+      { name: `Futuro ${res.horizonte.futuro}`, values: res.perfil.futuro.tmax, color: '#0f9d76', area: true },
+    ], { unit: '°C', decimals: 1 });
+    lineChart($('chart-precip'), [
+      { name: 'Clima atual 1985–2014', values: res.perfil.base.precip, color: '#8b97a8' },
+      { name: `Futuro ${res.horizonte.futuro}`, values: res.perfil.futuro.precip, color: '#0f9d76', area: true },
+    ], { unit: 'mm', decimals: 0, zeroBase: true });
+
+    const ol = $('top-analogos');
+    ol.innerHTML = '';
+    for (const t of res.top.slice(1)) {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${esc(t.nome)} — ${esc(t.uf)}</b> <span>· similaridade ${t.similaridade}% · ${nf0.format(t.distanciaKm)} km</span>`;
+      li.addEventListener('click', () => selecionar(t.codigo, { scroll: true }));
+      ol.appendChild(li);
+    }
+    if (!ol.children.length) ol.innerHTML = '<li style="cursor:default;border:0">Sem outros análogos disponíveis.</li>';
+  }
+
+  // ---------- Seleção / busca ----------
+  async function selecionar(codigo, opts = {}) {
+    const m = state.porCodigo.get(String(codigo));
+    if (!m) return;
+    state.selecionado = m.codigo;
+    $('busca').value = `${m.nome} — ${m.uf}`;
+    $('sugestoes').hidden = true;
+    history.replaceState(null, '', `?m=${m.codigo}&h=${state.horizonte}`);
+    const myReq = ++state.reqId;
+    try {
+      const res = await fetch(`/api/analogos/${m.codigo}?horizonte=${state.horizonte}`);
+      const data = await res.json();
+      if (myReq !== state.reqId) return;
+      renderResultado(data);
+      if (data.status === 'ok') {
+        if (opts.scroll) $('painel').scrollTo({ top: 0, behavior: 'smooth' });
+        renderDestaques(data);
+      }
+    } catch (err) {
+      if (myReq !== state.reqId) return;
+      mostrarSemDados({ mensagem: 'Falha ao consultar o servidor local: ' + err.message });
+    }
+  }
+
+  function setupBusca() {
+    const input = $('busca');
+    const list = $('sugestoes');
+    let itens = [];
+    let idx = -1;
+
+    const render = () => {
+      if (!itens.length) { list.hidden = true; return; }
+      list.innerHTML = '';
+      itens.forEach((m, i) => {
+        const li = document.createElement('li');
+        if (i === idx) li.className = 'active';
+        li.innerHTML = `<b>${esc(m.nome)}</b><span>${esc(m.uf)} · ${m.codigo}</span>`;
+        li.addEventListener('mousedown', (e) => { e.preventDefault(); selecionar(m.codigo, { scroll: true }); });
+        list.appendChild(li);
+      });
+      list.hidden = false;
+    };
+
+    const buscar = () => {
+      const q = norm(input.value);
+      if (q.length < 2) { itens = []; idx = -1; render(); return; }
+      const starts = [], contains = [];
+      for (const m of state.municipios) {
+        const n = norm(m.nome);
+        if (m.codigo.startsWith(q) || n.startsWith(q)) starts.push(m);
+        else if (n.includes(q)) contains.push(m);
+        if (starts.length >= 10) break;
+      }
+      itens = [...starts, ...contains].slice(0, 12);
+      idx = -1;
+      render();
+    };
+
+    input.addEventListener('input', buscar);
+    input.addEventListener('focus', buscar);
+    input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 120));
+    input.addEventListener('keydown', (e) => {
+      if (list.hidden || !itens.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); idx = (idx + 1) % itens.length; render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); idx = (idx - 1 + itens.length) % itens.length; render(); }
+      else if (e.key === 'Enter') { e.preventDefault(); const m = itens[idx >= 0 ? idx : 0]; if (m) selecionar(m.codigo, { scroll: true }); }
+      else if (e.key === 'Escape') { list.hidden = true; }
+    });
+  }
+
+  function setupHorizonte() {
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const anos = Number(btn.dataset.anos);
+        if (anos === state.horizonte) return;
+        state.horizonte = anos;
+        document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b === btn));
+        const h = state.meta.horizontes.find((x) => x.anos === anos);
+        $('periodo-label').textContent = h?.disponivel ? `Período projetado: ${h.futuro} · referência 1985–2014` : 'Sem dados para este horizonte';
+        await renderMapa();
+        if (state.selecionado) selecionar(state.selecionado);
+      });
+    });
+  }
+
+  function setupModal() {
+    const modal = $('modal');
+    $('sobre-btn').addEventListener('click', () => { modal.hidden = false; });
+    $('modal-close').addEventListener('click', () => { modal.hidden = true; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.hidden = true; });
+  }
+
+  function renderModal() {
+    const meta = state.meta;
+    const m = meta.metodologia;
+    $('modal-body').innerHTML = `
+      <h3>O que o mapa mostra</h3>
+      <p>Para cada município, o sistema calcula o <b>perfil climático futuro</b> (12 meses de temperatura máxima, temperatura mínima e chuva mensal) em cenário de altas emissões e procura, entre os 5.570 municípios do Brasil, qual tem o <b>clima atual</b> (1985–2014) mais parecido com esse futuro.</p>
+      <h3>Fonte dos dados</h3>
+      <ul>
+        <li><b>Projeções:</b> ${esc(meta.fonteProjecoes || 'não disponível')} — modelo <code>${esc(meta.modelo || '—')}</code>, grade de ${esc(meta.gradeGraus)}° (célula de ~${meta.resolucaoAproxKm || Math.round(meta.gradeGraus * 111)} km).</li>
+        <li><b>Cenário:</b> ${esc(meta.cenario)}.</li>
+        <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
+        <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
+      </ul>
+      <h3>Método</h3>
+      <ul>
+        <li>${esc(m.distancia)}</li>
+        <li>${esc(m.similaridade)}</li>
+        <li>O próprio município (sua célula) é excluído da busca de análogos.</li>
+      </ul>
+      <h3>Limitações importantes</h3>
+      <ul>
+        <li>${esc(m.aviso)}</li>
+        <li>Os resultados mudam conforme as emissões futuras; o cenário aqui é o de altas emissões (SSP5-8,5), o mais severo.</li>
+        <li>O horizonte de 50 anos usa 30 anos de projeção (2071–2100); os de 10 e 20 anos usam 10 e 20 anos (2026–2035 e 2041–2060).</li>
+      </ul>
+      <h3>Reproduzir os dados</h3>
+      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>npm start</code></p>
+    `;
+  }
+
+  async function init() {
+    setupBusca();
+    setupHorizonte();
+    setupModal();
+    try {
+      const [meta, mun] = await Promise.all([
+        fetch('/api/meta').then((r) => r.json()),
+        fetch('/api/municipios').then((r) => r.json()),
+      ]);
+      state.meta = meta;
+      state.municipios = mun.municipios || [];
+      state.porCodigo = new Map(state.municipios.map((m) => [m.codigo, m]));
+      renderModal();
+
+      $('foot-info').textContent =
+        `${nf0.format(meta.municipios)} municípios (IBGE) · ${nf0.format(meta.municipiosComDados)} com perfil climático · ` +
+        `${nf0.format(meta.celulas)} células de grade · ${meta.fonteProjecoes || ''} · gerado em ${meta.geradoEm ? new Date(meta.geradoEm).toLocaleString('pt-BR') : '—'}`;
+
+      await renderMapa();
+
+      const params = new URLSearchParams(location.search);
+      const hParam = Number(params.get('h')) || 10;
+      if (hParam !== state.horizonte && state.meta.horizontes.some((x) => x.anos === hParam)) {
+        const btn = document.querySelector(`.tab[data-anos="${hParam}"]`);
+        if (btn) btn.click();
+      }
+      const alvo = params.get('m') || '3106200';
+      if (state.porCodigo.has(alvo)) selecionar(alvo);
+    } catch (err) {
+      $('estado-inicial').innerHTML = `<h2>Erro ao carregar</h2><p>${esc(err.message)}</p><p class="muted">Verifique se os dados foram gerados (npm run data:municipios / data:perfis / data:analogos) e recarregue.</p>`;
+    }
+  }
+
+  init();
+})();

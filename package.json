@@ -1,0 +1,13 @@
+{
+  "name": "geo-clima-analogos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mapeamento de análogos climáticos para os municípios brasileiros",
+  "scripts": {
+    "start": "node server.mjs",
+    "data:municipios": "node scripts/01-municipios.mjs",
+    "data:perfis": "node scripts/02-perfis.mjs",
+    "data:analogos": "node scripts/03-analogos.mjs"
+  }
+}
