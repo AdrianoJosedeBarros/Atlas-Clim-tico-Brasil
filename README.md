@@ -62,6 +62,18 @@ O CSS é mobile-first e a visualização fica em `<html data-device="mobile|tabl
 - Tablet (768–1023 px): duas colunas (mapa + painel).
 - Desktop (a partir de 1024 px): painel lateral fixo, gráficos lado a lado e lista compacta; a partir de 1440 px (wide) ganha mais espaçamento.
 
+## Instalar como aplicativo (PWA)
+
+O site é instalável no celular (Chrome/Android e Safari/iOS) e no computador:
+
+- `public/manifest.webmanifest`: nome, cores, `display: standalone` e ícones 192, 512 e maskable 512.
+- `public/icons/`: ícones PNG gerados por `node scripts/make-icons.mjs` (sem dependências).
+- `public/sw.js`: service worker que guarda a página e os ícones em cache e usa rede primeiro para `data/*.json` (offline mostra o último download).
+- `public/index.html`: `theme-color`, `viewport-fit=cover`, manifest, ícone e `apple-touch-icon`.
+- O registro do service worker fica em `public/app.js` (`setupPwa`) e só roda em HTTPS ou localhost.
+
+Os arquivos do PWA precisam ser copiados também para `site/` (a pasta publicada no Freebuff Sites), como os demais.
+
 ## Publicar no Render (via GitHub)
 
 1. Crie um repositório **público** no GitHub (ex.: `geo-clima-analogos`) na conta `AdrianoJosedeBarros`.

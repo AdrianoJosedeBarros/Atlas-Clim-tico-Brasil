@@ -396,7 +396,17 @@
     `;
   }
 
+  function setupPwa() {
+    if (!('serviceWorker' in navigator)) return;
+    const ok = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (!ok) return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
   async function init() {
+    setupPwa();
     applyDevice();
     setupDeviceSwitch();
     setupBusca();
