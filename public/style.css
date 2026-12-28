@@ -187,6 +187,25 @@ button, input, select { font-family: inherit; }
 .enso-row b.up { color: #c0392b; }
 .enso-row b.down { color: #1f6fb2; }
 
+.extremos-card h2 { margin-bottom: 4px; }
+.extremos-card .meta { margin-bottom: 8px; }
+.extremos-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 4px 0; }
+.extremo-col { background: #f6f8fb; border-radius: 10px; padding: 10px 12px; border-left: 3px solid #9aa8ba; min-width: 0; }
+.extremo-col.extremo-seca { border-left-color: #b26b00; }
+.extremo-col.extremo-seco { border-left-color: #8a5f9c; }
+.extremo-col.extremo-calor { border-left-color: #d1493f; }
+.extremo-col h3 { margin: 0 0 6px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px; }
+.extremo-col h3 .muted { font-weight: 400; font-size: 11px; }
+.ext-row { display: flex; flex-direction: column; gap: 1px; font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #dfe6f0; }
+.ext-row:last-child { border-bottom: 0; }
+.ext-row span { color: var(--muted); line-height: 1.35; }
+.ext-row b { font-weight: 700; color: var(--ink); line-height: 1.4; }
+.ext-row b i { font-style: normal; color: var(--muted); font-weight: 400; }
+.ext-row em { font-style: normal; font-weight: 700; font-size: 11px; margin-left: 2px; }
+.ext-row em.up { color: #c0392b; }
+.ext-row em.down { color: #1f6fb2; }
+.ext-row small { display: block; font-size: 11px; line-height: 1.35; margin-top: 1px; }
+
 .foot {
   padding: 10px 14px calc(12px + var(--safe-bottom));
   background: #fff; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.45;
@@ -289,6 +308,7 @@ html[data-device="desktop"] .stat-value { font-size: 20px; }
 html[data-device="desktop"] .charts { grid-template-columns: 1fr 1fr; gap: 12px; }
 html[data-device="desktop"] .chart-card { padding: 14px 16px; }
 html[data-device="desktop"] .enso-grid { grid-template-columns: 1fr 1fr; margin: 8px 0; }
+html[data-device="desktop"] .extremos-grid { grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 8px 0; }
 html[data-device="desktop"] .top-list ol { display: block; list-style: decimal; padding-left: 20px; }
 html[data-device="desktop"] .top-list li {
   display: list-item; min-height: 0; padding: 6px 0; background: none; border: 0;

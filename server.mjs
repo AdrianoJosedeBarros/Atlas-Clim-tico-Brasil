@@ -19,6 +19,16 @@ const perfisData = readJson('data/perfis.json');
 const analogosData = readJson('data/analogos.json');
 const mapaCelulas = readJson('data/mapa-celulas.json')?.celulas ?? {};
 const ensoData = readJson('data/enso.json');
+const extremosData = readJson('data/extremos.json');
+const extremosParaCelula = (cell, hKey) => {
+  const c = cell ? extremosData?.celulas?.[cell] : null;
+  if (!c) return null;
+  return {
+    fonteObservado: extremosData.fonteObservado, fonteProjetado: extremosData.fonteProjetado,
+    periodoBase: extremosData.periodoBase, definicoes: extremosData.definicoes, nota: extremosData.nota,
+    base: c.base, modeloBase: c.modeloBase ?? null, futuro: c[hKey],
+  };
+};
 const ensoParaCelula = (cell) => {
   const c = cell ? ensoData?.celulas?.[cell] : null;
   if (!c) return null;
@@ -169,6 +179,7 @@ function respostaAnalogos(codigo, anos) {
     },
     top: lista.slice(0, 5),
     enso: ensoParaCelula(cell),
+    extremos: extremosParaCelula(cell, h.key),
   };
 }
 

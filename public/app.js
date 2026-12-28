@@ -253,6 +253,7 @@
     if (!ol.children.length) ol.innerHTML = '<li style="cursor:default;border:0">Sem outros análogos disponíveis.</li>';
 
     renderEnso(res.enso);
+    renderExtremos(res.extremos, res.horizonte);
   }
 
   function renderEnso(e) {
@@ -286,6 +287,67 @@
       `Ano do evento = ano do DJF (dez–fev) em que ele amadurece: o ano do pico, se o pico já é um DJF; senão o ano seguinte. Os demais ${e.anos.neutro.length} anos não tiveram evento forte (neutros ou fracos/moderados) e ficam fora da comparação. ` +
       `Anomalias em relação à média observada de 1985–2014: temperatura do NASA POWER / MERRA-2 no ponto da célula; chuva do CHIRPS v3.0 (satélite), média da área da célula.`;
     $('enso-nota').textContent = e.nota;
+  }
+
+  // Indicadores de eventos extremos: base observada (1985–2014) e horizonte projetado.
+  function renderExtremos(x, horizonte) {
+    const card = $('extremos-card');
+    if (!x || !x.base) { card.hidden = true; return; }
+    card.hidden = false;
+    const b = x.base, f = x.futuro || {};
+    const num = (v, dec = 1) => (Number.isFinite(v) ? v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace('-', '−') : 'sem dados');
+    const pct = (v) => (Number.isFinite(v) ? `${num(v)}%` : 'sem dados');
+    const dias = (v) => (Number.isFinite(v) ? `${num(v)} d` : 'sem dados');
+    const diasInt = (v) => (Number.isFinite(v) ? `${nf0.format(v)} d` : 'sem dados');
+    const deltaBox = (d, unit, piorPositivo) => {
+      if (!Number.isFinite(d)) return '';
+      const cls = Math.abs(d) < 0.05 || piorPositivo === null ? '' : (d > 0) === piorPositivo ? 'up' : 'down';
+      const sinal = d > 0 ? '+' : d < 0 ? '−' : '';
+      return ` <em class="${cls}">(${sinal}${nf1.format(Math.abs(d))}${unit})</em>`;
+    };
+    const row = (rotulo, bv, fv, { fmt = (v) => num(v), unit = '', piorPositivo = true } = {}) => {
+      const ok = Number.isFinite(bv) && Number.isFinite(fv);
+      const d = ok ? fv - bv : NaN;
+      return `<div class="ext-row"><span>${rotulo}</span><b>${fmt(bv)} <i>→</i> ${fmt(fv)}${ok ? deltaBox(d, unit, piorPositivo) : ''}</b></div>`;
+    };
+    const semDados = '<div class="ext-row"><span>Sem dados para este indicador</span><b>—</b></div>';
+
+    $('extremos-periodo').textContent =
+      `Cada linha mostra: base ${x.periodoBase || '1985–2014'} (observado) → projetado ${horizonte?.futuro || ''} (CMIP6); entre parênteses, a mudança. ` +
+      `Base: NASA POWER (temperatura diária) e CHIRPS (chuva mensal). Projeções: CMIP6 MRI-ESM2-0, SSP5-8,5 (o mesmo modelo e cenário dos análogos). Para dias secos, a mudança é medida contra o CMIP6 em 1985–2014 (a chuva diária do modelo tem viés em relação à observação).`;
+
+    const sb = b.spi12, sf = f.spi12;
+    $('ext-spi').innerHTML = (!sb || !sf) ? semDados :
+      row('Meses em seca severa ou extrema (SPI-12 ≤ −1,5)', sb.secoPct, sf.secoPct, { fmt: pct, unit: ' p.p.' }) +
+      row('Meses com chuva muito acima do normal (SPI-12 ≥ +1,5)', sb.chuvaPct, sf.chuvaPct, { fmt: pct, unit: ' p.p.', piorPositivo: null }) +
+      row('Pior SPI-12 do período', sb.spiMin, sf.spiMin, { piorPositivo: false });
+
+    const cb = b.diasSecos, cf = f.diasSecos;
+    const mb = x.modeloBase?.diasSecos;
+    const rowCdd = (rotulo, bv, mv, fv, fmt) => {
+      const ok = [bv, fv, mv].every(Number.isFinite);
+      const d = ok ? fv - mv : NaN;
+      const cls = !Number.isFinite(d) ? '' : Math.abs(d) < 0.05 ? '' : d > 0 ? 'up' : 'down';
+      const sinal = d > 0 ? '+' : d < 0 ? '−' : '';
+      const dTxt = Number.isFinite(d) ? ` <em class="${cls}">(${sinal}${nf1.format(Math.abs(d))} d)</em>` : '';
+      return `<div class="ext-row"><span>${rotulo}</span><b>${fmt(bv)} <i>→</i> ${fmt(fv)}${dTxt}</b>` +
+        (ok ? `<small class="muted">Observado → projetado; a mudança é em relação ao CMIP6 no período-base (1985–2014: ${fmt(mv)}).</small>` : '') + '</div>';
+    };
+    $('ext-cdd').innerHTML = (!cb || !cf) ? semDados :
+      rowCdd('Maior sequência seca do ano, média anual', cb.mediaAnual, mb?.mediaAnual, cf.mediaAnual, dias) +
+      rowCdd('Maior sequência seca do período', cb.maior, mb?.maior, cf.maior, diasInt);
+
+    const hb = b.ondasCalor, hf = f.ondasCalor;
+    $('ext-calor').innerHTML = (!hb || !hf) ? semDados :
+      row('Ondas de calor por ano (3 dias ou mais)', hb.eventosAno, hf.eventosAno, { fmt: (v) => num(v), unit: '/ano' }) +
+      row('Dias por ano em ondas de calor', hb.diasAno, hf.diasAno, { fmt: dias, unit: ' d' }) +
+      row('Maior onda de calor do período', hb.maior, hf.maior, { fmt: diasInt, unit: ' d' });
+
+    $('extremos-nota').textContent =
+      `SPI-12: somas móveis de 12 meses com gama ajustada por mês (referência 1986–2014). ` +
+      `Dia seco: chuva < 1 mm. Onda de calor: 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 ` +
+      `(janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. ` +
+      (x.nota || '');
   }
 
   // ---------- Seleção / busca ----------
@@ -395,6 +457,7 @@
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
         <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
         <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL). Só eventos fortes entram na comparação: ONI ≥ +1,0 °C (El Niño) ou ≤ −1,0 °C (La Niña) por pelo menos 4 estações móveis consecutivas (~6 meses); o ano do evento é o do DJF (dez–fev) em que ele amadurece (o ano do pico, se o pico já é um DJF; senão o ano seguinte). Anos neutros ou de evento fraco/moderado ficam de fora. Temperatura: NASA POWER (reanálise MERRA-2, T2M, T2M_MAX, T2M_MIN) no ponto da célula, 1985–2014. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°, total mensal) — média dos pixels válidos da área da célula, 1985–2014.</li>
+        <li><b>Eventos extremos:</b> base observada 1985–2014 com NASA POWER (série diária de T2M_MAX e PRECTOTCORR, reanálise MERRA-2, no ponto da célula) e CHIRPS v3.0 (chuva mensal, média da área da célula). Projetado com CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5 — séries diárias de tasmax e pr e mensais de pr, via OPeNDAP do ESGF/NCI (mesmo modelo e cenário dos análogos). <b>SPI-12:</b> somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014 (CHIRPS no observado; CMIP6 no projetado); seca severa ou extrema = SPI-12 ≤ −1,5; chuva muito acima do normal = SPI-12 ≥ +1,5. <b>Dias secos consecutivos:</b> maior sequência anual de dias com chuva < 1 mm (média anual e maior do período). <b>Ondas de calor:</b> 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. A API de projeção do NASA POWER não tem dados para o Brasil.</li>
       </ul>
       <h3>Método</h3>
       <ul>
@@ -408,9 +471,10 @@
         <li>Os resultados mudam conforme as emissões futuras; o cenário aqui é o de altas emissões (SSP5-8,5), o mais severo.</li>
         <li>O horizonte de 50 anos usa 30 anos de projeção (2071–2100); os de 10 e 20 anos usam 10 e 20 anos (2026–2035 e 2041–2060).</li>
         <li>O cartão de El Niño/La Niña é histórico: o análogo futuro usa a climatologia média de longo prazo e não inclui evento individual de El Niño ou La Niña.</li>
+        <li>Os indicadores de eventos extremos comparam observado (NASA POWER/CHIRPS) com projetado (CMIP6 MRI-ESM2-0, SSP5-8,5): fontes diferentes, grade de ~125 km e um único modelo. Servem para indicar direção e ordem de grandeza das mudanças, não para prever um ano específico.</li>
       </ul>
       <h3>Reproduzir os dados</h3>
-      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>node scripts/04-enso.mjs</code> → <code>npm start</code></p>
+      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>node scripts/04-enso.mjs</code> → <code>node scripts/05-extremos.mjs</code> → <code>npm start</code></p>
     `;
   }
 

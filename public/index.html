@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=9" />
+  <link rel="stylesheet" href="/style.css?v=10" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -147,6 +147,26 @@
           <p class="meta" id="enso-nota"></p>
         </section>
 
+        <section class="chart-card extremos-card" id="extremos-card" hidden>
+          <h2>Eventos extremos: observado e projetado</h2>
+          <p class="meta" id="extremos-periodo"></p>
+          <div class="extremos-grid">
+            <div class="extremo-col extremo-seca">
+              <h3>Seca e chuva extrema <span class="muted">(SPI-12)</span></h3>
+              <div id="ext-spi"></div>
+            </div>
+            <div class="extremo-col extremo-seco">
+              <h3>Dias secos consecutivos <span class="muted">(chuva &lt; 1 mm)</span></h3>
+              <div id="ext-cdd"></div>
+            </div>
+            <div class="extremo-col extremo-calor">
+              <h3>Ondas de calor <span class="muted">(Tmax &gt; p90)</span></h3>
+              <div id="ext-calor"></div>
+            </div>
+          </div>
+          <p class="meta" id="extremos-nota"></p>
+        </section>
+
         <div class="charts">
         <section class="chart-card">
           <h2>Temperatura máxima mensal (°C)</h2>
@@ -188,7 +208,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/api-local.js?v=9"></script>
-  <script src="/app.js?v=9"></script>
+  <script src="/api-local.js?v=10"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: itens 5 e 6 feitos; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: itens 5 e 6 e 10 (eventos extremos) feitos; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 
@@ -14,6 +14,8 @@ Status: itens 5 e 6 feitos; os demais apenas registrados. Ordem: da que mais mud
 5. **Comparar com observações de chuva (CHIRPS).** FEITO: o cartão ENOS usa CHIRPS v3.0 (média da área da célula) para a chuva; a temperatura continua no MERRA-2 (NASA POWER). Ver `scripts/04-enso.mjs` e o README.
 6. **Trocar o ONI de DJF por uma janela ou fase mais adequada.** FEITO: só eventos fortes entram na comparação — ONI ≥ +1,0 °C (El Niño) ou ≤ −1,0 °C (La Niña) por pelo menos 4 estações móveis consecutivas (~6 meses), com ano = ano do DJF em que o evento amadurece (o ano do pico, se o pico já é um DJF; senão o ano seguinte); anos neutros ou fracos ficam de fora. Ver `scripts/04-enso.mjs` e o README.
 
+10. **Indicadores de eventos extremos (SPI-12, dias secos consecutivos, ondas de calor).** FEITO: cartão "Eventos extremos" por município e horizonte; base observada 1985–2014 com NASA POWER (série diária) e CHIRPS (SPI-12, chuva mensal), projetado com CMIP6 MRI-ESM2-0 SSP5-8,5 (séries diárias e mensais via ESGF/NCI). Ver `scripts/05-extremos.mjs`, `data/extremos.json` e o README.
+
 ## Site e uso
 
 7. **Mapa com cor por anomalia** (ex.: quanto o análogo se desloca), não só pontos iguais.
@@ -22,4 +24,4 @@ Status: itens 5 e 6 feitos; os demais apenas registrados. Ordem: da que mais mud
 
 ## Próximo passo sugerido
 
-Itens 5 e 6 concluídos. Próximo: item 1 (vários modelos do CMIP6).
+Itens 5, 6 e 10 concluídos. Próximo: item 1 (vários modelos do CMIP6).

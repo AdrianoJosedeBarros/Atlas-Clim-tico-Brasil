@@ -9,6 +9,7 @@ npm run data:municipios   # IBGE: lista oficial + centroide/área de cada munic�
 npm run data:perfis       # CMIP6 MRI-ESM2-0 (ESGF/NCI) -> climatologias mensais por célula
 npm run data:analogos     # calcula similaridade e melhores análogos
 node scripts/04-enso.mjs  # ONI (NOAA) + NASA POWER (temperatura) + CHIRPS (chuva) -> anomalias de El Niño/La Niña
+node scripts/05-extremos.mjs  # SPI-12, dias secos consecutivos e ondas de calor (NASA POWER/CHIRPS observado + CMIP6)
 npm start                 # http://127.0.0.1:5180
 ```
 
@@ -49,6 +50,17 @@ Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria
   - **Chuva:** **CHIRPS v3.0** (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°), total mensal de 1985–2014, como média dos pixels válidos da área da célula (caixa de 1,125°, ~125 km). Os GeoTIFF mensais (`data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/latam/tifs/`) são baixados e amostrados na hora; a amostra por célula e mês fica em `data/raw/enso/chirps/AAAA-MM.json` (os rasters não são guardados: ~1,5 GB).
 - `data/enso.json` guarda os anos classificados e as anomalias por célula; o app mostra o cartão "El Niño e La Niña".
 - O análogo futuro usa a climatologia média de longo prazo e **não** inclui evento individual de El Niño ou La Niña.
+
+## Eventos extremos (SPI-12, dias secos consecutivos, ondas de calor)
+
+Gerado por `node scripts/05-extremos.mjs` em `data/extremos.json`, por célula da grade e por horizonte (10, 20 e 50 anos). O cartão "Eventos extremos" mostra base observada (1985–2014) e horizonte projetado, lado a lado.
+
+- **Base observada (1985–2014):** temperatura no **NASA POWER** (reanálise MERRA-2, série diária de `T2M_MAX` e `PRECTOTCORR` no ponto central da célula; respostas em `data/raw/extremos/power/`); chuva no **CHIRPS v3.0** mensal (o mesmo cache de `data/raw/enso/chirps/` usado pelo cartão de El Niño/La Niña).
+- **Projetado (2026–2035, 2041–2060, 2071–2100):** **CMIP6 MRI-ESM2-0** (r1i1p1f1), cenário **SSP5-8,5**, séries **diárias** (`day`) de `tasmax` e `pr` e mensais (`Amon`) de `pr`, via OPeNDAP do ESGF/NCI — o mesmo modelo e cenário dos análogos. Respostas diárias em cache em `data/raw/extremos/cmip6/`. A API de projeção do NASA POWER não tem dados para o Brasil (retorna ausentes), por isso o futuro usa o CMIP6.
+- **SPI-12:** índice de precipitação padronizada em 12 meses (somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014; transformação para normal padrão). Seca severa ou extrema: SPI-12 ≤ −1,5; chuva muito acima do normal: SPI-12 ≥ +1,5. Observado com CHIRPS; projetado com CMIP6 e referência do próprio modelo em 1986–2014.
+- **Dias secos consecutivos:** maior sequência do ano com chuva < 1 mm; média anual e maior sequência do período. Observado com NASA POWER; projetado com CMIP6.
+- **Ondas de calor:** 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela circular de ±7 dias em torno de cada dia do ano). Observado com limiares do NASA POWER; projetado com limiares do próprio CMIP6 em 1985–2014. O cartão mostra eventos por ano, dias por ano em ondas de calor e a maior onda do período.
+- A comparação observado x projetado usa fontes diferentes (NASA POWER/CHIRPS x CMIP6) e grade de ~125 km; os valores indicam direção e ordem de grandeza, não previsão de um ano específico.
 
 ## Publicar como site estático (sem Node)
 
@@ -94,4 +106,5 @@ O plano free do Render hiberna após inatividade; a primeira visita depois disso
 
 - É **projeção climática de modelo**, não previsão meteorológica de um ano específico.
 - Um único modelo (MRI-ESM2-0) e grade de ~125 km; resultados são indicativos em escala regional. Nada é extrapolado.
+- Os indicadores de eventos extremos comparam observado (NASA POWER/CHIRPS) com projetado (CMIP6); diferenças entre fontes e a grade grossa entram no resultado.
 - Os análogos mudam com o cenário de emissões; aqui só o cenário de altas emissões é mostrado.

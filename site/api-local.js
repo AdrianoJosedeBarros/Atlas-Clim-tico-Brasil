@@ -28,18 +28,19 @@
         if (!r.ok) throw new Error(`HTTP ${r.status} em ${u}`);
         return r.json();
       });
-      const [munisData, perfisData, analogosData, mapaRaw, ensoData] = await Promise.all([
-        j('data/municipios.json?v=9'),
-        j('data/perfis.json?v=9'),
-        j('data/analogos.json?v=9'),
-        j('data/mapa-celulas.json?v=9'),
-        j('data/enso.json?v=9'),
+      const [munisData, perfisData, analogosData, mapaRaw, ensoData, extremosData] = await Promise.all([
+        j('data/municipios.json?v=10'),
+        j('data/perfis.json?v=10'),
+        j('data/analogos.json?v=10'),
+        j('data/mapa-celulas.json?v=10'),
+        j('data/enso.json?v=10'),
+        j('data/extremos.json?v=10'),
       ]);
       const municipios = munisData?.municipios ?? [];
       const mapaCelulas = mapaRaw?.celulas ?? {};
       const porCodigo = new Map(municipios.map((m) => [m.codigo, m]));
       return {
-        munisData, perfisData, analogosData, mapaCelulas, ensoData, municipios, porCodigo,
+        munisData, perfisData, analogosData, mapaCelulas, ensoData, extremosData, municipios, porCodigo,
         cenario: perfisData?.cenario ?? 'SSP5-8,5 (altas emissões)',
         celulaDe: (codigo) => mapaCelulas[codigo] ?? null,
       };
@@ -155,6 +156,13 @@
       base: ensoCel.base, elNino: ensoCel.elNino, laNina: ensoCel.laNina,
     } : null;
 
+    const extCel = cell ? ctx.extremosData?.celulas?.[cell] : null;
+    const extremos = extCel ? {
+      fonteObservado: ctx.extremosData.fonteObservado, fonteProjetado: ctx.extremosData.fonteProjetado,
+      periodoBase: ctx.extremosData.periodoBase, definicoes: ctx.extremosData.definicoes, nota: ctx.extremosData.nota,
+      base: extCel.base, modeloBase: extCel.modeloBase ?? null, futuro: extCel[h.key],
+    } : null;
+
     return {
       status: 'ok',
       horizonte: { anos, ...h },
@@ -177,6 +185,7 @@
       },
       top: lista.slice(0, 5),
       enso,
+      extremos,
     };
   }
 
