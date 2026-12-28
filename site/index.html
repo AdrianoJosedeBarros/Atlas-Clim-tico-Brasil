@@ -2,10 +2,24 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Geo Clima — Análogos Climáticos</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=5" />
+  <link rel="stylesheet" href="/style.css?v=6" />
+  <script>
+    // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
+    (function () {
+      var pref = 'auto';
+      try {
+        var q = new URLSearchParams(location.search).get('device');
+        pref = q || localStorage.getItem('geoclima-device') || 'auto';
+      } catch (e) {}
+      var w = window.innerWidth || 1024;
+      var auto = w < 768 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop';
+      var dev = pref === 'mobile' || pref === 'tablet' || pref === 'desktop' ? pref : auto;
+      document.documentElement.dataset.device = dev;
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -20,6 +34,15 @@
       <span class="badge badge-scenario" title="Cenário de altas emissões">● SSP5-8,5 · Altas emissões</span>
       <span class="badge" title="Fonte das projeções">CMIP6 MRI-ESM2-0 · grade ~125 km (ESGF/NCI)</span>
       <button id="sobre-btn" class="badge badge-btn" type="button">Sobre os dados</button>
+      <span class="device-switch">
+        <label for="device-select">Visualização</label>
+        <select id="device-select" class="device-select" aria-label="Escolher visualização: automático, celular, tablet ou desktop">
+          <option value="auto">Automático</option>
+          <option value="mobile">Celular</option>
+          <option value="tablet">Tablet</option>
+          <option value="desktop">Desktop</option>
+        </select>
+      </span>
     </div>
   </header>
 
@@ -104,6 +127,7 @@
           <p class="meta" id="enso-nota"></p>
         </section>
 
+        <div class="charts">
         <section class="chart-card">
           <h2>Temperatura máxima mensal (°C)</h2>
           <div class="legend">
@@ -121,6 +145,7 @@
           </div>
           <svg id="chart-precip" viewBox="0 0 560 240" role="img" aria-label="Precipitação mensal"></svg>
         </section>
+        </div>
 
         <section class="top-list">
           <h2>Outros análogos próximos</h2>
@@ -143,7 +168,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/api-local.js?v=5"></script>
-  <script src="/app.js?v=5"></script>
+  <script src="/api-local.js?v=6"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>

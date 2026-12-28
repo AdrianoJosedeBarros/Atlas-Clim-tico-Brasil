@@ -54,6 +54,14 @@ A pasta `site/` contém a cópia estática (`public/` + `data/*.json` + `worker.
 
 Site público: https://geo-clima-analogos-climaticos-9nru2v.freebuff.site
 
+## Layout adaptativo
+
+O CSS é mobile-first e a visualização fica em `<html data-device="mobile|tablet|desktop">`. No seletor **Visualização** do cabeçalho o usuário escolhe Automático, Celular, Tablet ou Desktop; a escolha fica salva no navegador e no endereço (`?device=mobile|tablet|desktop`).
+
+- Mobile (até 767 px no automático): coluna única, área de toque de 48 px, safe-area (notch) e lista de análogos em cards.
+- Tablet (768–1023 px): duas colunas (mapa + painel).
+- Desktop (a partir de 1024 px): painel lateral fixo, gráficos lado a lado e lista compacta; a partir de 1440 px (wide) ganha mais espaçamento.
+
 ## Publicar no Render (via GitHub)
 
 1. Crie um repositório **público** no GitHub (ex.: `geo-clima-analogos`) na conta `AdrianoJosedeBarros`.

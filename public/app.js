@@ -24,12 +24,77 @@
   };
 
   const map = L.map('mapa', { center: [-14.5, -53], zoom: 4, minZoom: 3, zoomControl: true, preferCanvas: true });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 18,
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
   }).addTo(map);
 
   const dotsLayer = L.layerGroup().addTo(map);
   const hiLayer = L.layerGroup().addTo(map);
+
+  // ---------- Visualização (automático / celular / tablet / desktop) ----------
+  const DEVICE_KEY = 'geoclima-device';
+  const DEVICES = ['auto', 'mobile', 'tablet', 'desktop'];
+
+  function devicePref() {
+    try {
+      const q = new URLSearchParams(location.search).get('device');
+      if (DEVICES.includes(q)) return q;
+      const saved = localStorage.getItem(DEVICE_KEY);
+      if (DEVICES.includes(saved)) return saved;
+    } catch (e) {}
+    return 'auto';
+  }
+
+  function deviceAuto() {
+    const w = window.innerWidth;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (w < 768) return 'mobile';
+    if (w < 1024) return 'tablet';
+    // tablet grande em modo paisagem com toque continua como tablet
+    if (coarse && w < 1200) return 'tablet';
+    return 'desktop';
+  }
+
+  function applyDevice(pref = devicePref(), opts = {}) {
+    const dev = pref === 'auto' ? deviceAuto() : pref;
+    const html = document.documentElement;
+    if (html.dataset.device !== dev) {
+      html.dataset.device = dev;
+      // o mapa precisa recalcular o tamanho depois da troca de layout
+      setTimeout(() => map.invalidateSize(), 60);
+    }
+    const sel = $('device-select');
+    if (sel && sel.value !== pref) sel.value = pref;
+    if (opts.save) {
+      try {
+        if (pref === 'auto') localStorage.removeItem(DEVICE_KEY);
+        else localStorage.setItem(DEVICE_KEY, pref);
+      } catch (e) {}
+    }
+    return dev;
+  }
+
+  function setupDeviceSwitch() {
+    const sel = $('device-select');
+    if (!sel) return;
+    sel.addEventListener('change', () => {
+      applyDevice(sel.value, { save: true });
+      // mantém a visualização escolhida no endereço (para recarregar ou compartilhar)
+      const params = new URLSearchParams(location.search);
+      if (sel.value === 'auto') params.delete('device');
+      else params.set('device', sel.value);
+      const qs = params.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    });
+    let raf = 0;
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (devicePref() === 'auto') applyDevice('auto');
+        map.invalidateSize();
+      });
+    });
+  }
 
   // Aviso sobre o mapa (ex.: horizonte sem dados)
   const mapNotice = document.createElement('div');
@@ -212,7 +277,9 @@
     state.selecionado = m.codigo;
     $('busca').value = `${m.nome} — ${m.uf}`;
     $('sugestoes').hidden = true;
-    history.replaceState(null, '', `?m=${m.codigo}&h=${state.horizonte}`);
+    const qs = new URLSearchParams({ m: m.codigo, h: String(state.horizonte) });
+    if (devicePref() !== 'auto') qs.set('device', devicePref());
+    history.replaceState(null, '', `?${qs}`);
     const myReq = ++state.reqId;
     try {
       const data = await window.ApiLocal.get(`/api/analogos/${m.codigo}?horizonte=${state.horizonte}`);
@@ -330,6 +397,8 @@
   }
 
   async function init() {
+    applyDevice();
+    setupDeviceSwitch();
     setupBusca();
     setupHorizonte();
     setupModal();
