@@ -1,6 +1,6 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: apenas registradas, nenhuma implementada. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: item 5 feito; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 
@@ -11,7 +11,7 @@ Status: apenas registradas, nenhuma implementada. Ordem: da que mais muda o resu
 
 ## Cartão de El Niño/La Niña
 
-5. **Comparar com observações de chuva (CHIRPS).** O MERRA-2 é reanálise e erra a chuva em algumas regiões. O CHIRPS é observado por satélite e daria um cartão mais confiável para pluviometria. Temperatura pode continuar no MERRA-2.
+5. **Comparar com observações de chuva (CHIRPS).** FEITO: o cartão ENOS usa CHIRPS v3.0 (média da área da célula) para a chuva; a temperatura continua no MERRA-2 (NASA POWER). Ver `scripts/04-enso.mjs` e o README.
 6. **Trocar o ONI de DJF por uma janela ou fase mais adequada.** Classificar o ano inteiro por DJF mistura anos de transição. Usar só anos de evento forte ou contínuo (ex.: ONI ≥ 1,0 °C por vários meses) mostraria um sinal mais claro.
 
 ## Site e uso
@@ -22,4 +22,4 @@ Status: apenas registradas, nenhuma implementada. Ordem: da que mais muda o resu
 
 ## Próximo passo sugerido
 
-Começar pelo item 1 ou pelo item 5: os dois dão o maior ganho com o esforço atual.
+Item 5 concluído. Próximo: item 1 (vários modelos do CMIP6); o item 6 (janela do ONI) é barato e pode ir junto.

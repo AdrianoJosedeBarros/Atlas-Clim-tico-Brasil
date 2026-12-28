@@ -8,7 +8,7 @@ Módulo novo (criado nesta pasta, sem app anterior) que faz **mapeamento de aná
 npm run data:municipios   # IBGE: lista oficial + centroide/área de cada município
 npm run data:perfis       # CMIP6 MRI-ESM2-0 (ESGF/NCI) -> climatologias mensais por célula
 npm run data:analogos     # calcula similaridade e melhores análogos
-node scripts/04-enso.mjs  # ONI (NOAA) + observado NASA POWER -> anomalias de El Niño/La Niña
+node scripts/04-enso.mjs  # ONI (NOAA) + NASA POWER (temperatura) + CHIRPS (chuva) -> anomalias de El Niño/La Niña
 npm start                 # http://127.0.0.1:5180
 ```
 
@@ -44,7 +44,9 @@ Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria
 
 - Índice **ONI** (Oceanic Niño Index) da NOAA CPC/PSL (`psl.noaa.gov/data/correlation/oni.data`), resposta original em `data/raw/enso/`.
 - Ano de 1985–2014 classificado pelo ONI de **DJF**: El Niño se ≥ +0,5 °C; La Niña se ≤ −0,5 °C; senão neutro.
-- Para cada célula, compara-se a média anual de temperatura e chuva nos anos de El Niño (e de La Niña) com a média de 1985–2014, usando dados **observados** do **NASA POWER** (reanálise MERRA-2: T2M, T2M_MAX, T2M_MIN e PRECTOTCORR mensais) no ponto central da célula. Respostas originais em `data/raw/enso/power/`.
+- Para cada célula, compara-se a média anual de temperatura e chuva nos anos de El Niño (e de La Niña) com a média de 1985–2014, usando dados observados:
+  - **Temperatura:** **NASA POWER** (reanálise MERRA-2: T2M, T2M_MAX, T2M_MIN mensais) no ponto central da célula. Respostas originais em `data/raw/enso/power/`.
+  - **Chuva:** **CHIRPS v3.0** (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°), total mensal de 1985–2014, como média dos pixels válidos da área da célula (caixa de 1,125°, ~125 km). Os GeoTIFF mensais (`data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/latam/tifs/`) são baixados e amostrados na hora; a amostra por célula e mês fica em `data/raw/enso/chirps/AAAA-MM.json` (os rasters não são guardados: ~1,5 GB).
 - `data/enso.json` guarda os anos classificados e as anomalias por célula; o app mostra o cartão "El Niño e La Niña".
 - O análogo futuro usa a climatologia média de longo prazo e **não** inclui evento individual de El Niño ou La Niña.
 

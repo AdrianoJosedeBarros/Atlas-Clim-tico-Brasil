@@ -29,11 +29,11 @@
         return r.json();
       });
       const [munisData, perfisData, analogosData, mapaRaw, ensoData] = await Promise.all([
-        j('data/municipios.json?v=7'),
-        j('data/perfis.json?v=7'),
-        j('data/analogos.json?v=7'),
-        j('data/mapa-celulas.json?v=7'),
-        j('data/enso.json?v=7'),
+        j('data/municipios.json?v=8'),
+        j('data/perfis.json?v=8'),
+        j('data/analogos.json?v=8'),
+        j('data/mapa-celulas.json?v=8'),
+        j('data/enso.json?v=8'),
       ]);
       const municipios = munisData?.municipios ?? [];
       const mapaCelulas = mapaRaw?.celulas ?? {};

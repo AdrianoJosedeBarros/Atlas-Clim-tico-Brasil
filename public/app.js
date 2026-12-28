@@ -246,17 +246,19 @@
 
   function renderEnso(e) {
     const card = $('enso-card');
-    if (!e || !e.elNino || !e.laNina) { card.hidden = true; return; }
+    if (!e || (!e.elNino && !e.laNina)) { card.hidden = true; return; }
     card.hidden = false;
     const linha = (rotulo, valor, cls) => `<div class="enso-row"><span>${rotulo}</span><b class="${cls}">${valor}</b></div>`;
     const col = (fase, prefixo) => {
       const d = e[fase];
+      if (!d) { $(prefixo).innerHTML = linha('Sem dados para esta fase', '—', ''); return; }
       const clsT = d.tempMediaC > 0 ? 'up' : d.tempMediaC < 0 ? 'down' : '';
       const clsP = d.precipPct < 0 ? 'down' : d.precipPct > 0 ? 'up' : '';
+      const temChuva = Number.isFinite(d.precipPct);
       $(prefixo).innerHTML =
         linha('Temperatura média', fmtSigned(d.tempMediaC, '°C'), clsT) +
         linha('Temperatura máxima', fmtSigned(d.tmaxC, '°C'), '') +
-        linha('Chuva anual', fmtSigned(d.precipPct, '%'), clsP);
+        linha('Chuva anual (CHIRPS)', temChuva ? fmtSigned(d.precipPct, '%') : 'sem dados', temChuva ? clsP : '');
     };
     col('elNino', 'enso-el');
     col('laNina', 'enso-la');
@@ -266,7 +268,7 @@
     $('enso-anos').innerHTML =
       `<b>El Niño</b> (ONI DJF ≥ +0,5 °C): ${esc(fmtAnos(e.anos.elNino))}. ` +
       `<b>La Niña</b> (ONI DJF ≤ −0,5 °C): ${esc(fmtAnos(e.anos.laNina))}. ` +
-      `Demais ${e.anos.neutro.length} anos são neutros. Ano classificado pelo ONI (NOAA) de DJF; anomalias em relação à média observada de 1985–2014 no ponto da célula (NASA POWER / MERRA-2).`;
+      `Demais ${e.anos.neutro.length} anos são neutros. Ano classificado pelo ONI (NOAA) de DJF; anomalias em relação à média observada de 1985–2014: temperatura do NASA POWER / MERRA-2 no ponto da célula; chuva do CHIRPS v3.0 (satélite), média da área da célula.`;
     $('enso-nota').textContent = e.nota;
   }
 
@@ -376,7 +378,7 @@
         <li><b>Cenário:</b> ${esc(meta.cenario)}.</li>
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
         <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
-        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL) — ano classificado pelo ONI de DJF (El Niño ≥ +0,5 °C; La Niña ≤ −0,5 °C); anomalias de chuva e temperatura calculadas com dados observados do NASA POWER (reanálise MERRA-2) no ponto da célula, 1985–2014.</li>
+        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL) — ano classificado pelo ONI de DJF (El Niño ≥ +0,5 °C; La Niña ≤ −0,5 °C). Temperatura: NASA POWER (reanálise MERRA-2, T2M, T2M_MAX, T2M_MIN) no ponto da célula, 1985–2014. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°, total mensal) — média dos pixels válidos da área da célula, 1985–2014.</li>
       </ul>
       <h3>Método</h3>
       <ul>
