@@ -1,5 +1,5 @@
 /* Geo Clima — Análogos Climáticos (frontend)
-   Consome apenas o backend local (/api/*). Dados reais: IBGE + Open-Meteo Climate (CMIP6). */
+   Consome apenas o backend local (/api/*). Dados reais: IBGE + CMIP6 MRI-ESM2-0 (SSP5-8,5, ESGF/NCI, grade ~125 km). */
 (() => {
   'use strict';
 
