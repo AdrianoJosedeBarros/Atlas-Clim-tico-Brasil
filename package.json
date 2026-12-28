@@ -6,8 +6,12 @@
   "description": "Mapeamento de análogos climáticos para os municípios brasileiros",
   "scripts": {
     "start": "node server.mjs",
+    "test": "node --test test/agentmail.test.mjs",
     "data:municipios": "node scripts/01-municipios.mjs",
     "data:perfis": "node scripts/02-perfis.mjs",
     "data:analogos": "node scripts/03-analogos.mjs"
+  },
+  "dependencies": {
+    "agentmail": "0.5.54"
   }
 }

@@ -1,5 +1,6 @@
 /* Geo Clima — Análogos Climáticos (frontend)
-   Consome apenas o backend local (/api/*). Dados reais: IBGE + CMIP6 MRI-ESM2-0 (SSP5-8,5, ESGF/NCI, grade ~125 km). */
+   Funciona como site estático: lê data/*.json pelo api-local.js (sem servidor Node).
+   Dados reais: IBGE + CMIP6 MRI-ESM2-0 (SSP5-8,5, ESGF/NCI, grade ~125 km). */
 (() => {
   'use strict';
 
@@ -39,8 +40,7 @@
   // ---------- Mapa ----------
   async function carregarMapa(horizonte) {
     if (state.mapaCache[horizonte]) return state.mapaCache[horizonte];
-    const res = await fetch(`/api/mapa?horizonte=${horizonte}`);
-    const data = await res.json();
+    const data = await window.ApiLocal.get(`/api/mapa?horizonte=${horizonte}`);
     state.mapaCache[horizonte] = data;
     return data;
   }
@@ -187,8 +187,7 @@
     history.replaceState(null, '', `?m=${m.codigo}&h=${state.horizonte}`);
     const myReq = ++state.reqId;
     try {
-      const res = await fetch(`/api/analogos/${m.codigo}?horizonte=${state.horizonte}`);
-      const data = await res.json();
+      const data = await window.ApiLocal.get(`/api/analogos/${m.codigo}?horizonte=${state.horizonte}`);
       if (myReq !== state.reqId) return;
       renderResultado(data);
       if (data.status === 'ok') {
@@ -197,7 +196,7 @@
       }
     } catch (err) {
       if (myReq !== state.reqId) return;
-      mostrarSemDados({ mensagem: 'Falha ao consultar o servidor local: ' + err.message });
+      mostrarSemDados({ mensagem: 'Falha ao carregar os dados: ' + err.message });
     }
   }
 
@@ -306,8 +305,8 @@
     setupModal();
     try {
       const [meta, mun] = await Promise.all([
-        fetch('/api/meta').then((r) => r.json()),
-        fetch('/api/municipios').then((r) => r.json()),
+        window.ApiLocal.get('/api/meta'),
+        window.ApiLocal.get('/api/municipios'),
       ]);
       state.meta = meta;
       state.municipios = mun.municipios || [];
@@ -329,7 +328,7 @@
       const alvo = params.get('m') || '3106200';
       if (state.porCodigo.has(alvo)) selecionar(alvo);
     } catch (err) {
-      $('estado-inicial').innerHTML = `<h2>Erro ao carregar</h2><p>${esc(err.message)}</p><p class="muted">Verifique se os dados foram gerados (npm run data:municipios / data:perfis / data:analogos) e recarregue.</p>`;
+      $('estado-inicial').innerHTML = `<h2>Erro ao carregar</h2><p>${esc(err.message)}</p><p class="muted">Verifique se os arquivos data/*.json foram publicados junto com a página e recarregue.</p>`;
     }
   }
 

@@ -55,9 +55,11 @@ function ok(res, body, status = 200, gzip = true) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 function serveStatic(res, pathname) {
-  const rel = pathname === '/' ? '/index.html' : pathname;
-  const file = path.join(PUB, rel);
-  if (!file.startsWith(PUB)) { res.writeHead(403); res.end(); return; }
+  const isData = pathname.startsWith('/data/');
+  const baseDir = isData ? path.join(ROOT, 'data') : PUB;
+  const rel = isData ? pathname.slice('/data'.length) : pathname === '/' ? '/index.html' : pathname;
+  const file = path.join(baseDir, rel);
+  if (!file.startsWith(baseDir)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
