@@ -6,8 +6,9 @@ Módulo novo (criado nesta pasta, sem app anterior) que faz **mapeamento de aná
 
 ```bash
 npm run data:municipios   # IBGE: lista oficial + centroide/área de cada município
-npm run data:perfis       # Open-Meteo Climate API (CMIP6) -> climatologias mensais por célula
+npm run data:perfis       # CMIP6 MRI-ESM2-0 (ESGF/NCI) -> climatologias mensais por célula
 npm run data:analogos     # calcula similaridade e melhores análogos
+node scripts/04-enso.mjs  # ONI (NOAA) + histórico do modelo -> anomalias de El Niño/La Niña
 npm start                 # http://127.0.0.1:5180
 ```
 
@@ -38,6 +39,20 @@ Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria
 - `GET /api/municipios` — os 5.571 municípios do IBGE.
 - `GET /api/analogos/:codigoIBGE?horizonte=10|20|50` — perfis, anomalias, melhor análogo e top 5.
 - `GET /api/mapa?horizonte=10|20` — pontos do município e do seu análogo para o mapa.
+
+## El Niño e La Niña (ONI)
+
+- Índice **ONI** (Oceanic Niño Index) da NOAA CPC/PSL (`psl.noaa.gov/data/correlation/oni.data`), resposta original em `data/raw/enso/`.
+- Ano de 1985–2014 classificado pelo ONI de **DJF**: El Niño se ≥ +0,5 °C; La Niña se ≤ −0,5 °C; senão neutro.
+- Para cada célula, compara-se a média anual de temperatura e chuva nos anos de El Niño (e de La Niña) com a média de 1985–2014, usando o histórico do mesmo modelo CMIP6.
+- `data/enso.json` guarda os anos classificados e as anomalias por célula; o app mostra o cartão "El Niño e La Niña".
+- O análogo futuro usa a climatologia média de longo prazo e **não** inclui evento individual de El Niño ou La Niña.
+
+## Publicar como site estático (sem Node)
+
+A pasta `site/` contém a cópia estática (`public/` + `data/*.json` + `worker.mjs`) e `deploy.json` é o manifesto do Freebuff Sites. O `public/api-local.js` faz no navegador os mesmos cálculos da API, lendo `data/*.json`.
+
+Site público: https://geo-clima-analogos-climaticos-9nru2v.freebuff.site
 
 ## Publicar no Render (via GitHub)
 

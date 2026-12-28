@@ -106,6 +106,19 @@ body {
 .top-list li:hover b { color: var(--accent-dark); }
 .top-list li span { color: var(--muted); }
 
+.enso-card h2 { margin-bottom: 4px; }
+.enso-card .meta { margin-bottom: 8px; }
+.enso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.enso-col { background: #f6f8fb; border-radius: 10px; padding: 10px 12px; border-left: 3px solid #9aa8ba; }
+.enso-col.enso-el { border-left-color: #d1493f; }
+.enso-col.enso-la { border-left-color: #1f6fb2; }
+.enso-col h3 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.enso-col h3 .muted { font-weight: 400; }
+.enso-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; }
+.enso-row span { color: var(--muted); }
+.enso-row b.up { color: #c0392b; }
+.enso-row b.down { color: #1f6fb2; }
+
 .foot { padding: 10px 22px; background: #fff; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 
 .pin-label {

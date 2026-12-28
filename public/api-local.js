@@ -28,17 +28,18 @@
         if (!r.ok) throw new Error(`HTTP ${r.status} em ${u}`);
         return r.json();
       });
-      const [munisData, perfisData, analogosData, mapaRaw] = await Promise.all([
+      const [munisData, perfisData, analogosData, mapaRaw, ensoData] = await Promise.all([
         j('data/municipios.json'),
         j('data/perfis.json'),
         j('data/analogos.json'),
         j('data/mapa-celulas.json'),
+        j('data/enso.json'),
       ]);
       const municipios = munisData?.municipios ?? [];
       const mapaCelulas = mapaRaw?.celulas ?? {};
       const porCodigo = new Map(municipios.map((m) => [m.codigo, m]));
       return {
-        munisData, perfisData, analogosData, mapaCelulas, municipios, porCodigo,
+        munisData, perfisData, analogosData, mapaCelulas, ensoData, municipios, porCodigo,
         cenario: perfisData?.cenario ?? 'SSP5-8,5 (altas emissões)',
         celulaDe: (codigo) => mapaCelulas[codigo] ?? null,
       };
@@ -147,6 +148,13 @@
       precipMensalPct: fut.precip.map((v, i) => Math.round((v / base.precip[i] - 1) * 100)),
     };
 
+    const ensoCel = cell ? ctx.ensoData?.celulas?.[cell] : null;
+    const enso = ensoCel ? {
+      fonte: ctx.ensoData.fonte, fonteClima: ctx.ensoData.fonteClima, indice: ctx.ensoData.indice,
+      metodo: ctx.ensoData.metodo, periodo: ctx.ensoData.periodo, anos: ctx.ensoData.anos, nota: ctx.ensoData.nota,
+      base: ensoCel.base, elNino: ensoCel.elNino, laNina: ensoCel.laNina,
+    } : null;
+
     return {
       status: 'ok',
       horizonte: { anos, ...h },
@@ -168,6 +176,7 @@
         perfilBase: bestBase ? { periodo: '1985–2014', tmax: bestBase.tmax, tmin: bestBase.tmin, precip: bestBase.precip } : null,
       },
       top: lista.slice(0, 5),
+      enso,
     };
   }
 

@@ -175,6 +175,34 @@
       ol.appendChild(li);
     }
     if (!ol.children.length) ol.innerHTML = '<li style="cursor:default;border:0">Sem outros análogos disponíveis.</li>';
+
+    renderEnso(res.enso);
+  }
+
+  function renderEnso(e) {
+    const card = $('enso-card');
+    if (!e || !e.elNino || !e.laNina) { card.hidden = true; return; }
+    card.hidden = false;
+    const linha = (rotulo, valor, cls) => `<div class="enso-row"><span>${rotulo}</span><b class="${cls}">${valor}</b></div>`;
+    const col = (fase, prefixo) => {
+      const d = e[fase];
+      const clsT = d.tempMediaC > 0 ? 'up' : d.tempMediaC < 0 ? 'down' : '';
+      const clsP = d.precipPct < 0 ? 'down' : d.precipPct > 0 ? 'up' : '';
+      $(prefixo).innerHTML =
+        linha('Temperatura média', fmtSigned(d.tempMediaC, '°C'), clsT) +
+        linha('Temperatura máxima', fmtSigned(d.tmaxC, '°C'), '') +
+        linha('Chuva anual', fmtSigned(d.precipPct, '%'), clsP);
+    };
+    col('elNino', 'enso-el');
+    col('laNina', 'enso-la');
+    const fmtAnos = (l) => (l || []).join(', ');
+    $('enso-el-n').textContent = `(${e.anos.elNino.length} anos)`;
+    $('enso-la-n').textContent = `(${e.anos.laNina.length} anos)`;
+    $('enso-anos').innerHTML =
+      `<b>El Niño</b> (ONI DJF ≥ +0,5 °C): ${esc(fmtAnos(e.anos.elNino))}. ` +
+      `<b>La Niña</b> (ONI DJF ≤ −0,5 °C): ${esc(fmtAnos(e.anos.laNina))}. ` +
+      `Demais ${e.anos.neutro.length} anos são neutros. Ano classificado pelo ONI (NOAA) de DJF; anomalias em relação à média 1985–2014 da célula.`;
+    $('enso-nota').textContent = e.nota;
   }
 
   // ---------- Seleção / busca ----------
@@ -281,6 +309,7 @@
         <li><b>Cenário:</b> ${esc(meta.cenario)}.</li>
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
         <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
+        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL) — ano classificado pelo ONI de DJF (El Niño ≥ +0,5 °C; La Niña ≤ −0,5 °C); anomalias de chuva e temperatura calculadas com o histórico do mesmo modelo (1985–2014).</li>
       </ul>
       <h3>Método</h3>
       <ul>
@@ -293,9 +322,10 @@
         <li>${esc(m.aviso)}</li>
         <li>Os resultados mudam conforme as emissões futuras; o cenário aqui é o de altas emissões (SSP5-8,5), o mais severo.</li>
         <li>O horizonte de 50 anos usa 30 anos de projeção (2071–2100); os de 10 e 20 anos usam 10 e 20 anos (2026–2035 e 2041–2060).</li>
+        <li>O cartão de El Niño/La Niña é histórico: o análogo futuro usa a climatologia média de longo prazo e não inclui evento individual de El Niño ou La Niña.</li>
       </ul>
       <h3>Reproduzir os dados</h3>
-      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>npm start</code></p>
+      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>node scripts/04-enso.mjs</code> → <code>npm start</code></p>
     `;
   }
 

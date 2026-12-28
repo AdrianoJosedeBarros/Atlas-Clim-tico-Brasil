@@ -18,6 +18,12 @@ const munisData = readJson('data/municipios.json');
 const perfisData = readJson('data/perfis.json');
 const analogosData = readJson('data/analogos.json');
 const mapaCelulas = readJson('data/mapa-celulas.json')?.celulas ?? {};
+const ensoData = readJson('data/enso.json');
+const ensoParaCelula = (cell) => {
+  const c = cell ? ensoData?.celulas?.[cell] : null;
+  if (!c) return null;
+  return { fonte: ensoData.fonte, fonteClima: ensoData.fonteClima, indice: ensoData.indice, metodo: ensoData.metodo, periodo: ensoData.periodo, anos: ensoData.anos, nota: ensoData.nota, base: c.base, elNino: c.elNino, laNina: c.laNina };
+};
 
 const municipios = munisData?.municipios ?? [];
 const porCodigo = new Map(municipios.map((m) => [m.codigo, m]));
@@ -162,6 +168,7 @@ function respostaAnalogos(codigo, anos) {
       perfilBase: bestBase ? { periodo: '1985–2014', tmax: bestBase.tmax, tmin: bestBase.tmin, precip: bestBase.precip } : null,
     },
     top: lista.slice(0, 5),
+    enso: ensoParaCelula(cell),
   };
 }
 
