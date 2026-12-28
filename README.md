@@ -43,7 +43,7 @@ Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria
 ## El Niño e La Niña (ONI)
 
 - Índice **ONI** (Oceanic Niño Index) da NOAA CPC/PSL (`psl.noaa.gov/data/correlation/oni.data`), resposta original em `data/raw/enso/`.
-- Ano de 1985–2014 classificado pelo ONI de **DJF**: El Niño se ≥ +0,5 °C; La Niña se ≤ −0,5 °C; senão neutro.
+- **Só eventos fortes entram na comparação** (item 6 do backlog): El Niño forte = ONI ≥ +1,0 °C em pelo menos 4 estações móveis consecutivas (~6 meses); La Niña forte = ONI ≤ −1,0 °C pelo mesmo critério. O ano do evento é o do DJF (dez–fev) em que ele amadurece: o ano do pico, se o pico já é um DJF; senão o ano seguinte (ex.: pico em NDJ 1997 → evento 1998). Anos neutros ou de evento fraco/moderado ficam de fora. No período de 1985–2014: El Niño forte em 1987, 1988, 1992, 1998 e 2010 (picos de +1,2 a +2,4 °C); La Niña forte em 1989, 1999, 2000, 2008 e 2011 (picos de −1,5 a −1,9 °C). `data/enso.json` guarda os anos, os eventos (pico, estações consecutivas, início e fim) e as anomalias por célula.
 - Para cada célula, compara-se a média anual de temperatura e chuva nos anos de El Niño (e de La Niña) com a média de 1985–2014, usando dados observados:
   - **Temperatura:** **NASA POWER** (reanálise MERRA-2: T2M, T2M_MAX, T2M_MIN mensais) no ponto central da célula. Respostas originais em `data/raw/enso/power/`.
   - **Chuva:** **CHIRPS v3.0** (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°), total mensal de 1985–2014, como média dos pixels válidos da área da célula (caixa de 1,125°, ~125 km). Os GeoTIFF mensais (`data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/latam/tifs/`) são baixados e amostrados na hora; a amostra por célula e mês fica em `data/raw/enso/chirps/AAAA-MM.json` (os rasters não são guardados: ~1,5 GB).
@@ -58,7 +58,7 @@ Site público: https://geo-clima-analogos-climaticos-9nru2v.freebuff.site
 
 ## Layout adaptativo
 
-O CSS é mobile-first e a visualização fica em `<html data-device="mobile|tablet|desktop">`. No seletor **Visualização** do cabeçalho o usuário escolhe Automático, Celular, Tablet ou Desktop; a escolha fica salva no navegador e no endereço (`?device=mobile|tablet|desktop`).
+O CSS é mobile-first e a visualização fica em `<html data-device="mobile|tablet|desktop">`. No seletor **Visualização** do cabeçalho o usuário escolhe Automático, Celular, Tablet ou Desktop — pelo menu ou pelos desenhos de celular (verde), tablet (âmbar) e desktop (azul), que mostram qual layout está em uso; a escolha fica salva no navegador e no endereço (`?device=mobile|tablet|desktop`).
 
 - Mobile (até 767 px no automático): coluna única, área de toque de 48 px, safe-area (notch) e lista de análogos em cards.
 - Tablet (768–1023 px): duas colunas (mapa + painel).

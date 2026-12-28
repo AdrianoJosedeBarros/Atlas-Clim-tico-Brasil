@@ -65,6 +65,24 @@ button, input, select { font-family: inherit; }
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; cursor: pointer;
 }
 .device-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Desenhos de celular, tablet e desktop: cada um com sua cor. */
+.device-picker { display: inline-flex; align-items: center; gap: 4px; }
+.device-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tap); height: var(--tap); padding: 11px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: #f8fafc; color: #66768c; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.device-btn svg { display: block; width: auto; height: 100%; max-height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.device-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.device-btn-mobile { color: #0f9d76; background: #eaf7f2; border-color: #bfe5d6; }
+.device-btn-tablet { color: #b26b00; background: #fdf4e3; border-color: #f0d6a8; }
+.device-btn-desktop { color: #2f6fb3; background: #eaf2fb; border-color: #bcd6f0; }
+.device-btn:hover { border-color: currentColor; }
+.device-btn-mobile[aria-pressed="true"] { background: #0f9d76; border-color: #0f9d76; color: #fff; }
+.device-btn-tablet[aria-pressed="true"] { background: #b26b00; border-color: #b26b00; color: #fff; }
+.device-btn-desktop[aria-pressed="true"] { background: #2f6fb3; border-color: #2f6fb3; color: #fff; }
+.device-btn.is-current { box-shadow: inset 0 0 0 2px currentColor; }
 
 /* ---------- Controles (mobile) ---------- */
 .controls {
@@ -207,6 +225,7 @@ html[data-device="tablet"] .badges { gap: 6px; }
 html[data-device="tablet"] .badge { font-size: 11px; padding: 5px 9px; }
 html[data-device="tablet"] .badge-btn { min-height: 44px; }
 html[data-device="tablet"] .device-select { min-height: 44px; font-size: 12px; }
+html[data-device="tablet"] .device-btn { width: 44px; height: 44px; padding: 9px 8px; }
 html[data-device="tablet"] .controls {
   flex-direction: row; align-items: flex-end; flex-wrap: wrap; gap: 14px; padding: 12px 18px;
 }
@@ -243,6 +262,8 @@ html[data-device="desktop"] .brand p { font-size: 13px; }
 html[data-device="desktop"] .badge { font-size: 12px; padding: 6px 10px; }
 html[data-device="desktop"] .badge-btn { min-height: 32px; }
 html[data-device="desktop"] .device-select { min-height: 32px; font-size: 12px; padding: 4px 26px 4px 10px; }
+html[data-device="desktop"] .device-btn { width: 34px; height: 34px; padding: 6px 6px; }
+html[data-device="desktop"] .device-btn svg { max-height: 22px; }
 html[data-device="desktop"] .controls {
   flex-direction: row; align-items: flex-end; gap: 24px; padding: 12px 22px;
 }

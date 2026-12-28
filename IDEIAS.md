@@ -1,6 +1,6 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: item 5 feito; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: itens 5 e 6 feitos; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 
@@ -12,7 +12,7 @@ Status: item 5 feito; os demais apenas registrados. Ordem: da que mais muda o re
 ## Cartão de El Niño/La Niña
 
 5. **Comparar com observações de chuva (CHIRPS).** FEITO: o cartão ENOS usa CHIRPS v3.0 (média da área da célula) para a chuva; a temperatura continua no MERRA-2 (NASA POWER). Ver `scripts/04-enso.mjs` e o README.
-6. **Trocar o ONI de DJF por uma janela ou fase mais adequada.** Classificar o ano inteiro por DJF mistura anos de transição. Usar só anos de evento forte ou contínuo (ex.: ONI ≥ 1,0 °C por vários meses) mostraria um sinal mais claro.
+6. **Trocar o ONI de DJF por uma janela ou fase mais adequada.** FEITO: só eventos fortes entram na comparação — ONI ≥ +1,0 °C (El Niño) ou ≤ −1,0 °C (La Niña) por pelo menos 4 estações móveis consecutivas (~6 meses), com ano = ano do DJF em que o evento amadurece (o ano do pico, se o pico já é um DJF; senão o ano seguinte); anos neutros ou fracos ficam de fora. Ver `scripts/04-enso.mjs` e o README.
 
 ## Site e uso
 
@@ -22,4 +22,4 @@ Status: item 5 feito; os demais apenas registrados. Ordem: da que mais muda o re
 
 ## Próximo passo sugerido
 
-Item 5 concluído. Próximo: item 1 (vários modelos do CMIP6); o item 6 (janela do ONI) é barato e pode ir junto.
+Itens 5 e 6 concluídos. Próximo: item 1 (vários modelos do CMIP6).

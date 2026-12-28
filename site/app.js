@@ -65,6 +65,13 @@
     }
     const sel = $('device-select');
     if (sel && sel.value !== pref) sel.value = pref;
+    // desenhos de celular / tablet / desktop: marcados quando escolhidos;
+    // no modo automático, o desenho do dispositivo em uso fica realçado (is-current)
+    document.querySelectorAll('.device-btn').forEach((b) => {
+      const on = b.dataset.deviceOpt === pref && pref !== 'auto';
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('is-current', b.dataset.deviceOpt === dev && !on);
+    });
     if (opts.save) {
       try {
         if (pref === 'auto') localStorage.removeItem(DEVICE_KEY);
@@ -74,17 +81,21 @@
     return dev;
   }
 
+  function setDevicePref(pref) {
+    applyDevice(pref, { save: true });
+    // mantém a visualização escolhida no endereço (para recarregar ou compartilhar)
+    const params = new URLSearchParams(location.search);
+    if (pref === 'auto') params.delete('device');
+    else params.set('device', pref);
+    const qs = params.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
   function setupDeviceSwitch() {
     const sel = $('device-select');
-    if (!sel) return;
-    sel.addEventListener('change', () => {
-      applyDevice(sel.value, { save: true });
-      // mantém a visualização escolhida no endereço (para recarregar ou compartilhar)
-      const params = new URLSearchParams(location.search);
-      if (sel.value === 'auto') params.delete('device');
-      else params.set('device', sel.value);
-      const qs = params.toString();
-      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    if (sel) sel.addEventListener('change', () => setDevicePref(sel.value));
+    document.querySelectorAll('.device-btn').forEach((b) => {
+      b.addEventListener('click', () => setDevicePref(b.dataset.deviceOpt));
     });
     let raf = 0;
     window.addEventListener('resize', () => {
@@ -262,13 +273,18 @@
     };
     col('elNino', 'enso-el');
     col('laNina', 'enso-la');
-    const fmtAnos = (l) => (l || []).join(', ');
-    $('enso-el-n').textContent = `(${e.anos.elNino.length} anos)`;
-    $('enso-la-n').textContent = `(${e.anos.laNina.length} anos)`;
+    const eventosDe = (fase) => {
+      const ev = e.anos.eventos?.[fase];
+      if (ev?.length) return ev.map((x) => `${x.ano} (pico ${fmtSigned(x.picoC, '°C')} em ${x.picoEstacao})`).join(', ');
+      return (e.anos[fase] || []).join(', ');
+    };
+    $('enso-el-n').textContent = `(${e.anos.elNino.length} ${e.anos.elNino.length === 1 ? 'ano' : 'anos'})`;
+    $('enso-la-n').textContent = `(${e.anos.laNina.length} ${e.anos.laNina.length === 1 ? 'ano' : 'anos'})`;
     $('enso-anos').innerHTML =
-      `<b>El Niño</b> (ONI DJF ≥ +0,5 °C): ${esc(fmtAnos(e.anos.elNino))}. ` +
-      `<b>La Niña</b> (ONI DJF ≤ −0,5 °C): ${esc(fmtAnos(e.anos.laNina))}. ` +
-      `Demais ${e.anos.neutro.length} anos são neutros. Ano classificado pelo ONI (NOAA) de DJF; anomalias em relação à média observada de 1985–2014: temperatura do NASA POWER / MERRA-2 no ponto da célula; chuva do CHIRPS v3.0 (satélite), média da área da célula.`;
+      `<b>El Niño forte</b> (ONI ≥ +1,0 °C por pelo menos 4 estações seguidas, ~6 meses): ${esc(eventosDe('elNino'))}. ` +
+      `<b>La Niña forte</b> (ONI ≤ −1,0 °C por pelo menos 4 estações seguidas): ${esc(eventosDe('laNina'))}. ` +
+      `Ano do evento = ano do DJF (dez–fev) em que ele amadurece: o ano do pico, se o pico já é um DJF; senão o ano seguinte. Os demais ${e.anos.neutro.length} anos não tiveram evento forte (neutros ou fracos/moderados) e ficam fora da comparação. ` +
+      `Anomalias em relação à média observada de 1985–2014: temperatura do NASA POWER / MERRA-2 no ponto da célula; chuva do CHIRPS v3.0 (satélite), média da área da célula.`;
     $('enso-nota').textContent = e.nota;
   }
 
@@ -378,7 +394,7 @@
         <li><b>Cenário:</b> ${esc(meta.cenario)}.</li>
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
         <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
-        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL) — ano classificado pelo ONI de DJF (El Niño ≥ +0,5 °C; La Niña ≤ −0,5 °C). Temperatura: NASA POWER (reanálise MERRA-2, T2M, T2M_MAX, T2M_MIN) no ponto da célula, 1985–2014. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°, total mensal) — média dos pixels válidos da área da célula, 1985–2014.</li>
+        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL). Só eventos fortes entram na comparação: ONI ≥ +1,0 °C (El Niño) ou ≤ −1,0 °C (La Niña) por pelo menos 4 estações móveis consecutivas (~6 meses); o ano do evento é o do DJF (dez–fev) em que ele amadurece (o ano do pico, se o pico já é um DJF; senão o ano seguinte). Anos neutros ou de evento fraco/moderado ficam de fora. Temperatura: NASA POWER (reanálise MERRA-2, T2M, T2M_MAX, T2M_MIN) no ponto da célula, 1985–2014. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°, total mensal) — média dos pixels válidos da área da célula, 1985–2014.</li>
       </ul>
       <h3>Método</h3>
       <ul>

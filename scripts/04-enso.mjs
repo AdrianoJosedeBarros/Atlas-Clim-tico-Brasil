@@ -1,8 +1,12 @@
 // El Niño / La Niña na climatologia observada (1985–2014) por célula.
 // Índice ONI (Oceanic Niño Index) da NOAA CPC/PSL: média móvel de 3 meses da
 // anomalia de temperatura da superfície do mar em Niño 3.4.
-// Classificação do ano pelo ONI de DJF (dez-fev, ano do mês de janeiro/fevereiro):
-//   El Niño: DJF >= +0,5 °C | La Niña: DJF <= -0,5 °C | senão neutro.
+// Classificação por evento forte/contínuo (em vez do DJF de todos os anos):
+//   El Niño forte: ONI >= +1,0 °C em pelo menos 4 estações móveis consecutivas (~6 meses);
+//   La Niña forte: ONI <= -1,0 °C em pelo menos 4 estações móveis consecutivas (~6 meses);
+//   o ano do evento é o do DJF (dez–fev) em que o evento amadurece: o ano do pico
+//   se o pico já é um DJF; senão o ano seguinte (ex.: pico em NDJ 1997 -> evento 1998).
+//   Os demais anos (neutros ou de evento fraco/moderado) não entram na comparação.
 //
 // Dados climáticos observados, 1985–2014, por célula (grade do modelo, ~125 km):
 // - Temperatura (média, máxima, mínima): NASA POWER (reanálise MERRA-2),
@@ -55,18 +59,61 @@ for (const line of oniTxt.split(/\r?\n/)) {
   const vals = m[2].trim().split(/\s+/).map(Number);
   if (vals.length >= 12 && Number.isFinite(vals[0]) && vals[0] > -9) oniPorAno.set(Number(m[1]), vals);
 }
-const limiar = 0.5;
-const anos = { elNino: [], laNina: [], neutro: [] };
-for (let a = ANO0; a <= ANO1; a++) {
-  const djf = oniPorAno.get(a)?.[0];
-  if (djf === undefined) throw new Error(`ONI ausente para DJF ${a}`);
-  if (djf >= limiar) anos.elNino.push(a);
-  else if (djf <= -limiar) anos.laNina.push(a);
-  else anos.neutro.push(a);
+// Eventos fortes: sequências consecutivas da série de estações (DJF..NDJ de cada ano) com ONI
+// >= +1,0 °C (El Niño) ou <= -1,0 °C (La Niña) por pelo menos 4 estações (~6 meses).
+const limiarForte = 1.0;
+const minEstacoes = 4;
+const ESTACOES = ['DJF', 'JFM', 'FMA', 'MAM', 'AMJ', 'MJJ', 'JJA', 'JAS', 'ASO', 'SON', 'OND', 'NDJ'];
+const serieOni = [];
+for (const [ano, vals] of oniPorAno) {
+  for (let k = 0; k < 12; k++) if (vals[k] > -9) serieOni.push({ ano, estacao: ESTACOES[k], v: vals[k] });
 }
-console.log(`ONI DJF: El Niño ${anos.elNino.join(', ')}`);
-console.log(`ONI DJF: La Niña ${anos.laNina.join(', ')}`);
-console.log(`ONI DJF: neutros ${anos.neutro.length} anos`);
+serieOni.sort((a, b) => a.ano - b.ano || ESTACOES.indexOf(a.estacao) - ESTACOES.indexOf(b.estacao));
+
+function eventosFortes(sinal) {
+  const out = [];
+  let cur = null;
+  for (const o of serieOni) {
+    const dentro = sinal > 0 ? o.v >= limiarForte : o.v <= -limiarForte;
+    if (!dentro) {
+      if (cur && cur.len >= minEstacoes) out.push(cur);
+      cur = null;
+      continue;
+    }
+    if (!cur) cur = { inicio: o, fim: o, len: 0, pico: o };
+    cur.len++;
+    cur.fim = o;
+    if (sinal > 0 ? o.v > cur.pico.v : o.v < cur.pico.v) cur.pico = o;
+  }
+  if (cur && cur.len >= minEstacoes) out.push(cur);
+  // Só eventos cujo pico cai no período 1985–2014.
+  return out.filter((e) => e.pico.ano >= ANO0 && e.pico.ano <= ANO1);
+}
+
+// Ano do evento: o do DJF (dez–fev) em que o evento atinge o pico/maturidade.
+const anoDoEvento = (e) => (e.pico.estacao === 'DJF' ? e.pico.ano : e.pico.ano + 1);
+const eventos = { elNino: eventosFortes(1), laNina: eventosFortes(-1) };
+const descreverEvento = (e) => ({
+  ano: anoDoEvento(e),
+  picoC: e.pico.v,
+  picoEstacao: `${e.pico.estacao} ${e.pico.ano}`,
+  estacoesConsecutivas: e.len,
+  mesesAproximados: e.len + 2,
+  inicio: `${e.inicio.estacao} ${e.inicio.ano}`,
+  fim: `${e.fim.estacao} ${e.fim.ano}`,
+});
+const eventosNoPeriodo = {
+  elNino: eventos.elNino.map(descreverEvento).filter((e) => e.ano >= ANO0 && e.ano <= ANO1),
+  laNina: eventos.laNina.map(descreverEvento).filter((e) => e.ano >= ANO0 && e.ano <= ANO1),
+};
+const anos = { elNino: [], laNina: [], neutro: [] };
+for (const e of eventosNoPeriodo.elNino) if (!anos.elNino.includes(e.ano)) anos.elNino.push(e.ano);
+for (const e of eventosNoPeriodo.laNina) if (!anos.laNina.includes(e.ano)) anos.laNina.push(e.ano);
+for (const l of [anos.elNino, anos.laNina]) l.sort((a, b) => a - b);
+for (let a = ANO0; a <= ANO1; a++) if (!anos.elNino.includes(a) && !anos.laNina.includes(a)) anos.neutro.push(a);
+console.log(`ONI forte: El Niño ${anos.elNino.join(', ')} (${eventosNoPeriodo.elNino.length} evento(s))`);
+console.log(`ONI forte: La Niña ${anos.laNina.join(', ')} (${eventosNoPeriodo.laNina.length} evento(s))`);
+console.log(`ONI forte: ${anos.neutro.length} anos sem evento forte (neutros ou eventos fracos/moderados)`);
 
 // 2) Pontos: coordenada central de cada célula usada pelos municípios.
 const perfis = JSON.parse(await fs.readFile(PERFIS, 'utf8')).celulas;
@@ -387,12 +434,19 @@ await fs.writeFile(OUT, JSON.stringify({
   fonteClima: 'Temperatura: NASA POWER (reanálise MERRA-2): médias mensais observadas de T2M, T2M_MAX e T2M_MIN, 1985–2014, no ponto central de cada célula. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, resolução 0,05°): total mensal de 1985–2014, média dos pixels válidos da área da célula (grade de 1,125°, ~125 km).',
   fonteClimaTemperatura: 'NASA POWER (reanálise MERRA-2): T2M, T2M_MAX, T2M_MIN — médias mensais observadas 1985–2014, no ponto central da célula',
   fonteClimaChuva: 'CHIRPS v3.0 (Climate Hazards Center, UCSB) — observação por satélite e estações, resolução 0,05°, total mensal; média da área da célula (1,125°) — https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/latam/tifs/',
-  indice: 'ONI: anomalia de TSM em Niño 3.4, média móvel de 3 meses.',
-  metodo: 'Ano classificado pelo ONI de DJF (dez–fev, ano de jan/fev): El Niño se >= +0,5 °C; La Niña se <= -0,5 °C; senão neutro. Anomalias calculadas em relação à média de 1985–2014: temperatura com NASA POWER (MERRA-2) no ponto central da célula; chuva com CHIRPS v3.0, média dos pixels válidos da área da célula.',
-  limiarC: limiar,
+  indice: 'ONI: anomalia de TSM em Niño 3.4, média móvel de 3 meses (estações DJF a NDJ de cada ano).',
+  metodo: 'Evento forte: ONI >= +1,0 °C (El Niño) ou <= -1,0 °C (La Niña) em pelo menos 4 estações móveis consecutivas (cerca de 6 meses). O ano do evento é o do DJF (dez–fev) em que ele amadurece: o ano do pico, se o pico já é um DJF; senão o ano seguinte (ex.: pico em NDJ 1997 -> evento 1998). Anos neutros ou de evento fraco/moderado (ONI entre -1,0 e +1,0 °C, ou por menos de 4 estações) não entram na comparação. Anomalias calculadas em relação à média de 1985–2014: temperatura com NASA POWER (MERRA-2) no ponto central da célula; chuva com CHIRPS v3.0, média dos pixels válidos da área da célula.',
+  limiarForteC: limiarForte,
+  minEstacoesConsecutivas: minEstacoes,
+  minMesesAproximados: minEstacoes + 2,
   periodo: '1985–2014',
-  anos,
-  nota: 'As anomalias de El Niño e La Niña são históricas e observadas (1985–2014) e mostram como o clima local costuma responder a cada fase. O análogo futuro usa a climatologia média de longo prazo e NÃO inclui evento individual de El Niño ou La Niña.',
+  anos: {
+    elNino: anos.elNino,
+    laNina: anos.laNina,
+    neutro: anos.neutro,
+    eventos: eventosNoPeriodo,
+  },
+  nota: 'As anomalias são históricas e observadas (1985–2014) e mostram como o clima local costuma responder a cada fase. O análogo futuro usa a climatologia média de longo prazo e NÃO inclui evento individual de El Niño ou La Niña.',
   geradoEm: new Date().toISOString(),
   celulas,
 }));

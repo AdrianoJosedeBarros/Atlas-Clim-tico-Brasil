@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=8" />
+  <link rel="stylesheet" href="/style.css?v=9" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -45,6 +45,17 @@
       <button id="sobre-btn" class="badge badge-btn" type="button">Sobre os dados</button>
       <span class="device-switch">
         <label for="device-select">Visualização</label>
+        <span class="device-picker" role="group" aria-label="Escolher visualização pelo desenho: celular, tablet ou desktop">
+          <button type="button" class="device-btn device-btn-mobile" data-device-opt="mobile" title="Celular: coluna única, botões grandes" aria-label="Visualização de celular" aria-pressed="false">
+            <svg viewBox="0 0 24 36" aria-hidden="true" focusable="false"><rect x="4" y="1" width="16" height="34" rx="3"/><line x1="9" y1="4.5" x2="15" y2="4.5"/><line x1="10" y1="31.5" x2="14" y2="31.5"/></svg>
+          </button>
+          <button type="button" class="device-btn device-btn-tablet" data-device-opt="tablet" title="Tablet: duas colunas, mapa fixo à esquerda" aria-label="Visualização de tablet" aria-pressed="false">
+            <svg viewBox="0 0 32 36" aria-hidden="true" focusable="false"><rect x="3" y="1" width="26" height="34" rx="3"/><line x1="13" y1="31.5" x2="19" y2="31.5"/></svg>
+          </button>
+          <button type="button" class="device-btn device-btn-desktop" data-device-opt="desktop" title="Desktop: painel lateral fixo, gráficos lado a lado" aria-label="Visualização de desktop" aria-pressed="false">
+            <svg viewBox="0 0 40 36" aria-hidden="true" focusable="false"><rect x="2" y="2" width="36" height="24" rx="2.5"/><line x1="14" y1="33" x2="26" y2="33"/><line x1="20" y1="26" x2="20" y2="33"/></svg>
+          </button>
+        </span>
         <select id="device-select" class="device-select" aria-label="Escolher visualização: automático, celular, tablet ou desktop">
           <option value="auto">Automático</option>
           <option value="mobile">Celular</option>
@@ -127,7 +138,7 @@
         </div>
 
         <section class="chart-card enso-card" id="enso-card">
-          <h2>El Niño e La Niña (observado 1985–2014)</h2>
+          <h2>El Niño e La Niña fortes (1985–2014)</h2>
           <p class="meta" id="enso-anos"></p>
           <div class="enso-grid">
             <div class="enso-col enso-el"><h3>El Niño <span class="muted" id="enso-el-n"></span></h3><div id="enso-el"></div></div>
@@ -177,7 +188,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/api-local.js?v=8"></script>
-  <script src="/app.js?v=8"></script>
+  <script src="/api-local.js?v=9"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>
