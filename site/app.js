@@ -201,7 +201,7 @@
     $('enso-anos').innerHTML =
       `<b>El Niño</b> (ONI DJF ≥ +0,5 °C): ${esc(fmtAnos(e.anos.elNino))}. ` +
       `<b>La Niña</b> (ONI DJF ≤ −0,5 °C): ${esc(fmtAnos(e.anos.laNina))}. ` +
-      `Demais ${e.anos.neutro.length} anos são neutros. Ano classificado pelo ONI (NOAA) de DJF; anomalias em relação à média 1985–2014 da célula.`;
+      `Demais ${e.anos.neutro.length} anos são neutros. Ano classificado pelo ONI (NOAA) de DJF; anomalias em relação à média observada de 1985–2014 no ponto da célula (NASA POWER / MERRA-2).`;
     $('enso-nota').textContent = e.nota;
   }
 
@@ -309,7 +309,7 @@
         <li><b>Cenário:</b> ${esc(meta.cenario)}.</li>
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
         <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
-        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL) — ano classificado pelo ONI de DJF (El Niño ≥ +0,5 °C; La Niña ≤ −0,5 °C); anomalias de chuva e temperatura calculadas com o histórico do mesmo modelo (1985–2014).</li>
+        <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL) — ano classificado pelo ONI de DJF (El Niño ≥ +0,5 °C; La Niña ≤ −0,5 °C); anomalias de chuva e temperatura calculadas com dados observados do NASA POWER (reanálise MERRA-2) no ponto da célula, 1985–2014.</li>
       </ul>
       <h3>Método</h3>
       <ul>
