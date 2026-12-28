@@ -21,6 +21,7 @@
     mapaCache: {},
     camadas: null,
     reqId: 0,
+    ultimo: null,
   };
 
   const map = L.map('mapa', { center: [-14.5, -53], zoom: 4, minZoom: 3, zoomControl: true, preferCanvas: true });
@@ -205,6 +206,7 @@
 
   function renderResultado(res) {
     if (res.status !== 'ok') { mostrarSemDados(res); return; }
+    state.ultimo = res;
     $('estado-inicial').hidden = true;
     $('sem-dados').hidden = true;
     $('resultado').hidden = false;
@@ -254,6 +256,7 @@
 
     renderEnso(res.enso);
     renderExtremos(res.extremos, res.horizonte);
+    renderBoletim(res);
   }
 
   function renderEnso(e) {
@@ -348,6 +351,181 @@
       `Dia seco: chuva < 1 mm. Onda de calor: 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 ` +
       `(janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. ` +
       (x.nota || '');
+  }
+
+  // ---------- Alerta, relatório CSV e boletim em PDF ----------
+  const ALERTA_CLASSES = ['nivel-0', 'nivel-1', 'nivel-2', 'nivel-3'];
+  const RECOMENDACOES = {
+    seca: 'Água: reservatórios, cisternas e captação de chuva; irrigação eficiente; plano de abastecimento e busca ativa de famílias em situação de seca.',
+    chuva: 'Chuva extrema: drenagem urbana e limpeza de galerias; mapa de áreas de alagamento; alerta comunitário; revisão de pontes e travessias.',
+    diasSecos: 'Solo e produção: cobertura vegetal e plantio direto; calendário agrícola adaptado; estoque de água para animais; segurança hídrica rural.',
+    calor: 'Calor: sombra e arborização em escolas, UBS e praças; horários alternativos de aula e trabalho; abrigos climatizados; alerta de saúde para idosos.',
+  };
+  const recomendacoesDe = (alertas) => {
+    const tipos = [...new Set((alertas?.alerta?.motivos || []).map((m) => m.tipo))];
+    const lista = tipos.map((t) => RECOMENDACOES[t]).filter(Boolean);
+    lista.push('Manter o monitoramento dos indicadores e revisar este boletim a cada novo horizonte ou nova versão dos dados.');
+    return lista;
+  };
+
+  function renderBoletim(res) {
+    const card = $('boletim-card');
+    const a = res.alertas;
+    if (!a || !a.alerta) { card.hidden = true; return; }
+    card.hidden = false;
+    const nivel = a.alerta.nivel;
+    const rotulo = a.niveis?.find((n) => n.nivel === nivel)?.rotulo || a.alerta.nivelTexto || '—';
+    const motivos = a.alerta.motivos || [];
+    $('boletim-periodo').textContent =
+      `Alerta calculado para ${res.horizonte.futuro} a partir dos indicadores de eventos extremos (base ${a.base || '1985–2014'}; projeção CMIP6 MRI-ESM2-0, SSP5-8,5). ` +
+      `Critérios: seca ≤ −1,5 em ≥ 10% dos meses (ou +5 p.p.); chuva ≥ +1,5 em ≥ 15% (ou +5 p.p.); dias secos +10 dias; ondas de calor +15 dias ou +3 eventos por ano.`;
+    $('alerta-box').innerHTML =
+      `<div class="alerta-nivel ${ALERTA_CLASSES[nivel] || 'nivel-0'}"><span>Nível de alerta</span><strong>${esc(rotulo)}</strong></div>` +
+      (motivos.length
+        ? `<ul class="alerta-motivos">${motivos.map((m) => `<li>${esc(m.texto)}</li>`).join('')}</ul>`
+        : '<p class="alerta-sem">Nenhum critério de alerta foi atendido neste horizonte.</p>');
+    const ct = a.contagem || {};
+    $('alerta-contagem').textContent =
+      `No horizonte ${a.horizonte || res.horizonte.futuro}, dos ${nf0.format(a.municipiosAvaliados || 0)} municípios avaliados: ` +
+      `${nf0.format(ct[3] || 0)} em alerta severo, ${nf0.format(ct[2] || 0)} em alerta, ${nf0.format(ct[1] || 0)} em atenção e ${nf0.format(ct[0] || 0)} sem alerta.`;
+    $('boletim-nota').textContent =
+      'O botão "Boletim em PDF" abre a janela de impressão: escolha "Salvar como PDF". O CSV traz cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña. Alertas por célula de ~125 km; o nível é o número de critérios atendidos (1 = atenção, 2 = alerta, 3 ou mais = alerta severo).';
+  }
+
+  function csvEscape(v) {
+    const s = String(v ?? '');
+    return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function buildCsv(res) {
+    const m = res.municipio, a = res.anomalia || res.perfil.anomalia, an = res.analogo;
+    const x = res.extremos, al = res.alertas;
+    const linhas = [];
+    const numCsv = (v) => (typeof v === 'number' && Number.isFinite(v) ? String(v).replace('.', ',') : v);
+    const add = (secao, indicador, mes, unidade, base, modeloBase, futuro, obs = '') =>
+      linhas.push([secao, indicador, mes, unidade, numCsv(base), numCsv(modeloBase), numCsv(futuro), obs].map(csvEscape).join(';'));
+    linhas.push('secao;indicador;mes;unidade;base;modelo_base;futuro;observacao');
+    add('cabecalho', 'Município', '', '', m.nome, '', '', `UF ${m.uf} · código IBGE ${m.codigo}`);
+    add('cabecalho', 'Horizonte', '', '', '1985–2014', '', res.horizonte.futuro, `Próximos ${res.horizonte.anos} anos`);
+    add('cabecalho', 'Cenário', '', '', '', '', res.cenario, res.modelo || '');
+    add('cabecalho', 'Gerado em', '', '', '', '', new Date().toISOString(), 'Geo Clima — Análogos Climáticos');
+    add('cabecalho', 'Nível de alerta', '', '', '', '', al?.alerta ? (al.niveis?.find((n) => n.nivel === al.alerta.nivel)?.rotulo || al.alerta.nivelTexto || '') : 'sem dados', (al?.alerta?.motivos || []).map((k) => k.texto).join(' | '));
+    add('cabecalho', 'Fonte observada', '', '', '', '', '', res.extremos?.fonteObservado || 'Base 1985–2014');
+    add('cabecalho', 'Fonte projetada', '', '', '', '', '', res.extremos?.fonteProjetado || res.fonte || '');
+
+    add('anomalia', 'Δ temperatura média', '', '°C', 0, '', a.tempMedia, 'Projetado − base 1985–2014');
+    add('anomalia', 'Δ temperatura máxima', '', '°C', 0, '', a.tmaxMedia);
+    add('anomalia', 'Δ temperatura mínima', '', '°C', 0, '', a.tminMedia);
+    add('anomalia', 'Chuva anual', '', 'mm/ano', a.precipAnualBase, '', a.precipAnualFuturo);
+    add('anomalia', 'Chuva anual', '', '%', 0, '', a.precipAnualPct, 'Variação percentual');
+
+    const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    for (let i = 0; i < 12; i++) {
+      add('perfil_mensal', 'Tmax', meses[i], '°C', res.perfil.base.tmax[i], '', res.perfil.futuro.tmax[i]);
+      add('perfil_mensal', 'Tmin', meses[i], '°C', res.perfil.base.tmin[i], '', res.perfil.futuro.tmin[i]);
+      add('perfil_mensal', 'Chuva', meses[i], 'mm', res.perfil.base.precip[i], '', res.perfil.futuro.precip[i]);
+    }
+
+    add('analogo', 'Melhor análogo', '', '', `${an.nome} — ${an.uf}`, '', '', `Código IBGE ${an.codigo}`);
+    add('analogo', 'Similaridade', '', '%', an.similaridade, '', '');
+    add('analogo', 'Distância entre cidades', '', 'km', an.distanciaSelecionadoKm, '', '');
+
+    const eb = x?.base || {}, ef = x?.futuro || {}, em = x?.modeloBase || {};
+    add('extremos', 'SPI-12: meses em seca severa/extrema (≤ −1,5)', '', '%', eb.spi12?.secoPct, '', ef.spi12?.secoPct);
+    add('extremos', 'SPI-12: meses com chuva muito acima do normal (≥ +1,5)', '', '%', eb.spi12?.chuvaPct, '', ef.spi12?.chuvaPct);
+    add('extremos', 'SPI-12: pior SPI do período', '', '', eb.spi12?.spiMin, '', ef.spi12?.spiMin);
+    add('extremos', 'Dias secos consecutivos: maior sequência do ano (média anual)', '', 'dias', eb.diasSecos?.mediaAnual, em.diasSecos?.mediaAnual, ef.diasSecos?.mediaAnual, 'Mudança comparada ao CMIP6 em 1985–2014 (modelo_base)');
+    add('extremos', 'Dias secos consecutivos: maior sequência do período', '', 'dias', eb.diasSecos?.maior, em.diasSecos?.maior, ef.diasSecos?.maior, 'Mudança comparada ao CMIP6 em 1985–2014 (modelo_base)');
+    add('extremos', 'Ondas de calor: eventos por ano', '', 'eventos/ano', eb.ondasCalor?.eventosAno, '', ef.ondasCalor?.eventosAno);
+    add('extremos', 'Ondas de calor: dias por ano', '', 'dias/ano', eb.ondasCalor?.diasAno, '', ef.ondasCalor?.diasAno);
+    add('extremos', 'Ondas de calor: maior onda do período', '', 'dias', eb.ondasCalor?.maior, '', ef.ondasCalor?.maior);
+
+    const e = res.enso;
+    if (e) {
+      add('enso', 'El Niño forte: anomalia de temperatura média', '', '°C', e.elNino?.tempMediaC, '', '', 'Anos: ' + (e.anos?.elNino || []).join(', '));
+      add('enso', 'El Niño forte: anomalia de temperatura máxima', '', '°C', e.elNino?.tmaxC, '', '');
+      add('enso', 'El Niño forte: chuva anual (CHIRPS)', '', '%', e.elNino?.precipPct, '', '');
+      add('enso', 'La Niña forte: anomalia de temperatura média', '', '°C', e.laNina?.tempMediaC, '', '', 'Anos: ' + (e.anos?.laNina || []).join(', '));
+      add('enso', 'La Niña forte: anomalia de temperatura máxima', '', '°C', e.laNina?.tmaxC, '', '');
+      add('enso', 'La Niña forte: chuva anual (CHIRPS)', '', '%', e.laNina?.precipPct, '', '');
+    }
+    return '\uFEFF' + linhas.join('\r\n') + '\r\n';
+  }
+
+  function baixarArquivo(nome, conteudo, tipo) {
+    const blob = new Blob([conteudo], { type: tipo });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function buildBoletimHtml(res) {
+    const m = res.municipio, a = res.perfil.anomalia, an = res.analogo;
+    const x = res.extremos, al = res.alertas, e = res.enso;
+    const num = (v, dec = 1) => (Number.isFinite(v) ? v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace('-', '−') : '—');
+    const sinal = (v, unit = '', dec = 1) => (Number.isFinite(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v), dec)}${unit ? ' ' + unit : ''}` : '—');
+    const nivel = al?.alerta ? al.alerta.nivel : null;
+    const rotulo = nivel != null ? (al.niveis?.find((n) => n.nivel === nivel)?.rotulo || al.alerta.nivelTexto || '—') : 'Sem dados';
+    const motivos = al?.alerta?.motivos || [];
+    const eb = x?.base || {}, ef = x?.futuro || {}, em = x?.modeloBase || {};
+    const linhasExt = x ? [
+      ['SPI-12: meses em seca severa/extrema (≤ −1,5)', `${num(eb.spi12?.secoPct)}%`, `${num(ef.spi12?.secoPct)}%`, `${sinal(ef.spi12?.secoPct - eb.spi12?.secoPct, 'p.p.')}`],
+      ['SPI-12: meses com chuva muito acima do normal (≥ +1,5)', `${num(eb.spi12?.chuvaPct)}%`, `${num(ef.spi12?.chuvaPct)}%`, `${sinal(ef.spi12?.chuvaPct - eb.spi12?.chuvaPct, 'p.p.')}`],
+      ['Maior sequência seca do ano (média anual)', `${num(eb.diasSecos?.mediaAnual)} d`, `${num(ef.diasSecos?.mediaAnual)} d`, `${sinal(ef.diasSecos?.mediaAnual - em.diasSecos?.mediaAnual, 'd')} vs CMIP6 base`],
+      ['Maior sequência seca do período', `${nf0.format(eb.diasSecos?.maior ?? NaN)} d`, `${nf0.format(ef.diasSecos?.maior ?? NaN)} d`, `${sinal(ef.diasSecos?.maior - em.diasSecos?.maior, 'd')} vs CMIP6 base`],
+      ['Ondas de calor por ano', num(eb.ondasCalor?.eventosAno), num(ef.ondasCalor?.eventosAno), sinal(ef.ondasCalor?.eventosAno - eb.ondasCalor?.eventosAno, '/ano')],
+      ['Dias por ano em ondas de calor', `${num(eb.ondasCalor?.diasAno)} d`, `${num(ef.ondasCalor?.diasAno)} d`, sinal(ef.ondasCalor?.diasAno - eb.ondasCalor?.diasAno, 'd')],
+      ['Maior onda de calor do período', `${nf0.format(eb.ondasCalor?.maior ?? NaN)} d`, `${nf0.format(ef.ondasCalor?.maior ?? NaN)} d`, sinal(ef.ondasCalor?.maior - eb.ondasCalor?.maior, 'd')],
+    ].map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('') : '';
+    const linhasEnso = e ? `
+      <h2>El Niño e La Niña fortes (1985–2014)</h2>
+      <table><thead><tr><th>Fase</th><th>Δ temperatura média</th><th>Δ temperatura máxima</th><th>Chuva anual (CHIRPS)</th></tr></thead><tbody>
+        <tr><td>El Niño forte (${esc((e.anos?.elNino || []).join(', ') || '—')})</td><td>${sinal(e.elNino?.tempMediaC, '°C')}</td><td>${sinal(e.elNino?.tmaxC, '°C')}</td><td>${Number.isFinite(e.elNino?.precipPct) ? sinal(e.elNino.precipPct, '%', 1) : '—'}</td></tr>
+        <tr><td>La Niña forte (${esc((e.anos?.laNina || []).join(', ') || '—')})</td><td>${sinal(e.laNina?.tempMediaC, '°C')}</td><td>${sinal(e.laNina?.tmaxC, '°C')}</td><td>${Number.isFinite(e.laNina?.precipPct) ? sinal(e.laNina.precipPct, '%', 1) : '—'}</td></tr>
+      </tbody></table>` : '';
+    const recs = recomendacoesDe(al).map((r) => `<li>${esc(r)}</li>`).join('');
+    const agora = new Date().toLocaleString('pt-BR');
+    return `
+      <header class="bd-head">
+        <div class="bd-brand">GEO<span>CLIMA</span> · Boletim Climático Municipal</div>
+        <div class="bd-date">Emitido em ${esc(agora)}</div>
+      </header>
+      <h1>${esc(m.nome)} — ${esc(m.uf)}</h1>
+      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <div class="bd-alert bd-nivel-${nivel ?? 0}"><b>Nível de alerta: ${esc(rotulo)}</b>${motivos.length ? `<ul>${motivos.map((k) => `<li>${esc(k.texto)}</li>`).join('')}</ul>` : '<span> Nenhum critério de alerta foi atendido.</span>'}</div>
+      <h2>Mudanças projetadas</h2>
+      <table><tbody>
+        <tr><th>Δ temperatura média</th><td>${sinal(a.tempMedia, '°C')}</td><th>Δ temperatura máxima</th><td>${sinal(a.tmaxMedia, '°C')}</td></tr>
+        <tr><th>Chuva anual</th><td>${nf0.format(a.precipAnualBase)} → ${nf0.format(a.precipAnualFuturo)} mm (${sinal(a.precipAnualPct, '%', 0)})</td><th>Análogo climático</th><td>${esc(an.nome)} — ${esc(an.uf)} (${an.similaridade}% de similaridade)</td></tr>
+      </tbody></table>
+      <h2>Eventos extremos: observado → projetado</h2>
+      <table><thead><tr><th>Indicador</th><th>Observado 1985–2014</th><th>Projetado ${esc(res.horizonte.futuro)}</th><th>Mudança</th></tr></thead><tbody>${linhasExt}</tbody></table>
+      ${linhasEnso}
+      <h2>Recomendações</h2>
+      <ul>${recs}</ul>
+      <h2>Fontes e limitações</h2>
+      <p class="bd-nota">Análogos e anomalias: CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5, grade ~125 km (ESGF/NCI), comparados com 1985–2014. Eventos extremos: observado com NASA POWER (série diária) e CHIRPS v3.0 (chuva mensal); projetado com CMIP6 (séries diárias e mensais). El Niño/La Niña: índice ONI da NOAA (só eventos fortes) com temperatura do NASA POWER e chuva do CHIRPS. São projeções de modelo climático e indicadores regionais: servem para orientar decisões e não preveem um ano específico. Alertas calculados por critérios simples: ${esc((al?.criterios || []).map((c) => c.texto).join(' '))}</p>
+      <p class="bd-nota">Gerado pelo Geo Clima — Análogos Climáticos. Dados e método em /?m=${esc(m.codigo)}&h=${esc(res.horizonte.anos)}.</p>
+    `;
+  }
+
+  function setupBoletim() {
+    $('btn-csv').addEventListener('click', () => {
+      const res = state.ultimo;
+      if (!res) return;
+      baixarArquivo(`geoclima-${res.municipio.codigo}-h${res.horizonte.anos}.csv`, buildCsv(res), 'text/csv;charset=utf-8');
+    });
+    $('btn-boletim').addEventListener('click', () => {
+      const res = state.ultimo;
+      if (!res) return;
+      $('print-area').innerHTML = buildBoletimHtml(res);
+      window.print();
+    });
   }
 
   // ---------- Seleção / busca ----------
@@ -457,6 +635,7 @@
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
         <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
         <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL). Só eventos fortes entram na comparação: ONI ≥ +1,0 °C (El Niño) ou ≤ −1,0 °C (La Niña) por pelo menos 4 estações móveis consecutivas (~6 meses); o ano do evento é o do DJF (dez–fev) em que ele amadurece (o ano do pico, se o pico já é um DJF; senão o ano seguinte). Anos neutros ou de evento fraco/moderado ficam de fora. Temperatura: NASA POWER (reanálise MERRA-2, T2M, T2M_MAX, T2M_MIN) no ponto da célula, 1985–2014. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°, total mensal) — média dos pixels válidos da área da célula, 1985–2014.</li>
+        <li><b>Alerta e boletim municipal:</b> o alerta usa os mesmos indicadores de eventos extremos, sem dado novo: seca (SPI-12 ≤ −1,5 ≥ 10% dos meses ou aumento ≥ 5 p.p.), chuva extrema (SPI-12 ≥ +1,5 ≥ 15% ou aumento ≥ 5 p.p.), dias secos consecutivos (média anual ≥ 10 dias acima do CMIP6 em 1985–2014) e ondas de calor (≥ 15 dias por ano ou ≥ 3 eventos por ano acima de 1985–2014). Nível = número de critérios atendidos: 1 atenção, 2 alerta, 3 ou mais alerta severo. O boletim em PDF sai pela impressão do navegador; o CSV traz cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña.</li>
         <li><b>Eventos extremos:</b> base observada 1985–2014 com NASA POWER (série diária de T2M_MAX e PRECTOTCORR, reanálise MERRA-2, no ponto da célula) e CHIRPS v3.0 (chuva mensal, média da área da célula). Projetado com CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5 — séries diárias de tasmax e pr e mensais de pr, via OPeNDAP do ESGF/NCI (mesmo modelo e cenário dos análogos). <b>SPI-12:</b> somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014 (CHIRPS no observado; CMIP6 no projetado); seca severa ou extrema = SPI-12 ≤ −1,5; chuva muito acima do normal = SPI-12 ≥ +1,5. <b>Dias secos consecutivos:</b> maior sequência anual de dias com chuva < 1 mm (média anual e maior do período). <b>Ondas de calor:</b> 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. A API de projeção do NASA POWER não tem dados para o Brasil.</li>
       </ul>
       <h3>Método</h3>
@@ -474,7 +653,7 @@
         <li>Os indicadores de eventos extremos comparam observado (NASA POWER/CHIRPS) com projetado (CMIP6 MRI-ESM2-0, SSP5-8,5): fontes diferentes, grade de ~125 km e um único modelo. Servem para indicar direção e ordem de grandeza das mudanças, não para prever um ano específico.</li>
       </ul>
       <h3>Reproduzir os dados</h3>
-      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>node scripts/04-enso.mjs</code> → <code>node scripts/05-extremos.mjs</code> → <code>npm start</code></p>
+      <p><code>npm run data:municipios</code> → <code>npm run data:perfis</code> → <code>npm run data:analogos</code> → <code>node scripts/04-enso.mjs</code> → <code>node scripts/05-extremos.mjs</code> → <code>node scripts/06-alertas.mjs</code> → <code>npm start</code></p>
     `;
   }
 
@@ -494,6 +673,7 @@
     setupBusca();
     setupHorizonte();
     setupModal();
+    setupBoletim();
     try {
       const [meta, mun] = await Promise.all([
         window.ApiLocal.get('/api/meta'),

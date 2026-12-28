@@ -20,6 +20,18 @@ const analogosData = readJson('data/analogos.json');
 const mapaCelulas = readJson('data/mapa-celulas.json')?.celulas ?? {};
 const ensoData = readJson('data/enso.json');
 const extremosData = readJson('data/extremos.json');
+const alertasData = readJson('data/alertas.json');
+const alertasParaCelula = (cell, hKey) => {
+  const alH = alertasData?.horizontes?.[hKey];
+  const c = cell ? alH?.celulas?.[cell] : null;
+  if (!c) return null;
+  return {
+    geradoEm: alertasData.geradoEm, fonte: alertasData.fonte, base: alertasData.base,
+    criterios: alertasData.criterios, niveis: alertasData.niveis,
+    horizonte: alH.rotulo, contagem: alH.contagemMunicipios, municipiosAvaliados: alH.municipiosAvaliados,
+    alerta: c,
+  };
+};
 const extremosParaCelula = (cell, hKey) => {
   const c = cell ? extremosData?.celulas?.[cell] : null;
   if (!c) return null;
@@ -180,6 +192,7 @@ function respostaAnalogos(codigo, anos) {
     top: lista.slice(0, 5),
     enso: ensoParaCelula(cell),
     extremos: extremosParaCelula(cell, h.key),
+    alertas: alertasParaCelula(cell, h.key),
   };
 }
 

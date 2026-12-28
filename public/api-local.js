@@ -28,19 +28,20 @@
         if (!r.ok) throw new Error(`HTTP ${r.status} em ${u}`);
         return r.json();
       });
-      const [munisData, perfisData, analogosData, mapaRaw, ensoData, extremosData] = await Promise.all([
-        j('data/municipios.json?v=10'),
-        j('data/perfis.json?v=10'),
-        j('data/analogos.json?v=10'),
-        j('data/mapa-celulas.json?v=10'),
-        j('data/enso.json?v=10'),
-        j('data/extremos.json?v=10'),
+      const [munisData, perfisData, analogosData, mapaRaw, ensoData, extremosData, alertasData] = await Promise.all([
+        j('data/municipios.json?v=11'),
+        j('data/perfis.json?v=11'),
+        j('data/analogos.json?v=11'),
+        j('data/mapa-celulas.json?v=11'),
+        j('data/enso.json?v=11'),
+        j('data/extremos.json?v=11'),
+        j('data/alertas.json?v=11'),
       ]);
       const municipios = munisData?.municipios ?? [];
       const mapaCelulas = mapaRaw?.celulas ?? {};
       const porCodigo = new Map(municipios.map((m) => [m.codigo, m]));
       return {
-        munisData, perfisData, analogosData, mapaCelulas, ensoData, extremosData, municipios, porCodigo,
+        munisData, perfisData, analogosData, mapaCelulas, ensoData, extremosData, alertasData, municipios, porCodigo,
         cenario: perfisData?.cenario ?? 'SSP5-8,5 (altas emissões)',
         celulaDe: (codigo) => mapaCelulas[codigo] ?? null,
       };
@@ -163,6 +164,15 @@
       base: extCel.base, modeloBase: extCel.modeloBase ?? null, futuro: extCel[h.key],
     } : null;
 
+    const alH = ctx.alertasData?.horizontes?.[h.key];
+    const alCel = cell ? alH?.celulas?.[cell] : null;
+    const alertas = alCel ? {
+      geradoEm: ctx.alertasData.geradoEm, fonte: ctx.alertasData.fonte, base: ctx.alertasData.base,
+      criterios: ctx.alertasData.criterios, niveis: ctx.alertasData.niveis,
+      horizonte: alH.rotulo, contagem: alH.contagemMunicipios, municipiosAvaliados: alH.municipiosAvaliados,
+      alerta: alCel,
+    } : null;
+
     return {
       status: 'ok',
       horizonte: { anos, ...h },
@@ -186,6 +196,7 @@
       top: lista.slice(0, 5),
       enso,
       extremos,
+      alertas,
     };
   }
 

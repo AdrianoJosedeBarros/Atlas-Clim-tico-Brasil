@@ -10,6 +10,7 @@ npm run data:perfis       # CMIP6 MRI-ESM2-0 (ESGF/NCI) -> climatologias mensais
 npm run data:analogos     # calcula similaridade e melhores análogos
 node scripts/04-enso.mjs  # ONI (NOAA) + NASA POWER (temperatura) + CHIRPS (chuva) -> anomalias de El Niño/La Niña
 node scripts/05-extremos.mjs  # SPI-12, dias secos consecutivos e ondas de calor (NASA POWER/CHIRPS observado + CMIP6)
+node scripts/06-alertas.mjs  # alerta e boletim por município e horizonte (lê data/extremos.json; não baixa dados)
 npm start                 # http://127.0.0.1:5180
 ```
 
@@ -38,7 +39,7 @@ Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria
 
 - `GET /api/meta` — fonte, modelo, cenário, contagens, metodologia.
 - `GET /api/municipios` — os 5.571 municípios do IBGE.
-- `GET /api/analogos/:codigoIBGE?horizonte=10|20|50` — perfis, anomalias, melhor análogo e top 5.
+- `GET /api/analogos/:codigoIBGE?horizonte=10|20|50` — perfis, anomalias, melhor análogo, top 5, El Niño/La Niña, eventos extremos e alerta/boletim.
 - `GET /api/mapa?horizonte=10|20` — pontos do município e do seu análogo para o mapa.
 
 ## El Niño e La Niña (ONI)
@@ -61,6 +62,20 @@ Gerado por `node scripts/05-extremos.mjs` em `data/extremos.json`, por célula d
 - **Dias secos consecutivos:** maior sequência do ano com chuva < 1 mm; média anual e maior sequência do período. Observado com NASA POWER; projetado com CMIP6.
 - **Ondas de calor:** 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela circular de ±7 dias em torno de cada dia do ano). Observado com limiares do NASA POWER; projetado com limiares do próprio CMIP6 em 1985–2014. O cartão mostra eventos por ano, dias por ano em ondas de calor e a maior onda do período.
 - A comparação observado x projetado usa fontes diferentes (NASA POWER/CHIRPS x CMIP6) e grade de ~125 km; os valores indicam direção e ordem de grandeza, não previsão de um ano específico.
+
+## Alerta e boletim municipal (PDF e CSV)
+
+Gerado por `node scripts/06-alertas.mjs` em `data/alertas.json` (sem download novo: lê `data/extremos.json`, `data/municipios.json` e `data/mapa-celulas.json`). O cartão "Alerta e boletim municipal" mostra, para o município e horizonte escolhidos:
+
+- **Nível de alerta** (Sem alerta, Atenção, Alerta, Alerta severo) e os motivos, com critérios simples e públicos:
+  1. Seca: meses em seca severa ou extrema (SPI-12 ≤ −1,5) ≥ 10%, ou aumento ≥ 5 p.p. em relação a 1985–2014.
+  2. Chuva extrema: meses com chuva muito acima do normal (SPI-12 ≥ +1,5) ≥ 15%, ou aumento ≥ 5 p.p.
+  3. Dias secos consecutivos: média anual da maior sequência seca do ano ≥ 10 dias acima do próprio CMIP6 em 1985–2014.
+  4. Ondas de calor: ≥ 15 dias por ano, ou ≥ 3 eventos por ano, acima de 1985–2014.
+
+  O nível é o número de critérios atendidos (1 = atenção, 2 = alerta, 3 ou mais = alerta severo). Também aparece a contagem de municípios por nível no horizonte.
+- **Boletim em PDF:** o botão abre a janela de impressão do navegador; escolha "Salvar como PDF". O boletim traz município, horizonte, alerta, mudanças projetadas, análogo, tabela de eventos extremos, El Niño/La Niña fortes, recomendações por tipo de risco e fontes.
+- **CSV:** `geoclima-<código IBGE>-h<horizonte>.csv`, com separador `;` e BOM para Excel em português, com cabeçalho, anomalias, perfil mensal (Tmax, Tmin, chuva), análogo, eventos extremos (base, modelo-base e futuro) e El Niño/La Niña.
 
 ## Publicar como site estático (sem Node)
 

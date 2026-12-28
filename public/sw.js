@@ -1,12 +1,12 @@
 /* Geo Clima — service worker do PWA.
    Shell em cache; dados JSON: rede primeiro, cache como reserva. */
-const VERSION = 'geo-clima-v10';
+const VERSION = 'geo-clima-v11';
 const SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=10',
-  '/app.js?v=10',
-  '/api-local.js?v=10',
+  '/style.css?v=11',
+  '/app.js?v=11',
+  '/api-local.js?v=11',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

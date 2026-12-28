@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=10" />
+  <link rel="stylesheet" href="/style.css?v=11" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -167,6 +167,18 @@
           <p class="meta" id="extremos-nota"></p>
         </section>
 
+        <section class="chart-card boletim-card" id="boletim-card" hidden>
+          <h2>Alerta e boletim municipal</h2>
+          <p class="meta" id="boletim-periodo"></p>
+          <div id="alerta-box"></div>
+          <p class="meta" id="alerta-contagem"></p>
+          <div class="boletim-acoes">
+            <button id="btn-boletim" class="btn-action btn-primary" type="button">Boletim em PDF</button>
+            <button id="btn-csv" class="btn-action" type="button">Baixar CSV</button>
+          </div>
+          <p class="meta" id="boletim-nota"></p>
+        </section>
+
         <div class="charts">
         <section class="chart-card">
           <h2>Temperatura máxima mensal (°C)</h2>
@@ -208,7 +220,9 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/api-local.js?v=10"></script>
-  <script src="/app.js?v=10"></script>
+  <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+  <script src="/api-local.js?v=11"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>

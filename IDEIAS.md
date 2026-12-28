@@ -1,6 +1,6 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: itens 5 e 6 e 10 (eventos extremos) feitos; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: itens 5, 6, 9 (exportar CSV) e 10 (eventos extremos) e o alerta/boletim feitos; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 
@@ -20,8 +20,9 @@ Status: itens 5 e 6 e 10 (eventos extremos) feitos; os demais apenas registrados
 
 7. **Mapa com cor por anomalia** (ex.: quanto o análogo se desloca), não só pontos iguais.
 8. **Botão "copiar link" e imagem para download.** O link de compartilhar já existe (`?m=...&h=...`); o botão e a imagem ajudam a divulgar.
-9. **Exportar os dados da cidade em CSV** e citar as fontes de forma mais visível no rodapé.
+9. **Exportar os dados da cidade em CSV** e citar as fontes de forma mais visível no rodapé. FEITO (CSV): cartão "Alerta e boletim municipal" com botão "Baixar CSV" (cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña) e boletim em PDF pela impressão do navegador; alerta calculado por `scripts/06-alertas.mjs` em `data/alertas.json`. Falta o botão de copiar link/imagem e destacar fontes no rodapé.
+11. **Alerta e boletim periódico por município.** FEITO: níveis Sem alerta, Atenção, Alerta e Alerta severo com critérios públicos sobre os indicadores extremos; ver `scripts/06-alertas.mjs`, `data/alertas.json` e o README. Próximo: envio periódico (e-mail/WhatsApp) com agendador externo.
 
 ## Próximo passo sugerido
 
-Itens 5, 6 e 10 concluídos. Próximo: item 1 (vários modelos do CMIP6).
+Itens 5, 6, 9 (CSV), 10 e 11 concluídos. Próximo: item 1 (vários modelos do CMIP6) ou o índice de vulnerabilidade municipal.
