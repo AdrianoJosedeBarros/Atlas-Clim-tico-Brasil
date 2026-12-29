@@ -19,6 +19,8 @@
     horizonte: 10,
     selecionado: null,
     mapaCache: {},
+    vulnMapaCache: {},
+    camada: 'analogos',
     camadas: null,
     reqId: 0,
     ultimo: null,
@@ -122,22 +124,75 @@
     return data;
   }
 
+  const VULN_CORES = ['#2e9e6b', '#d9a400', '#e5731f', '#c82828'];
+  const VULN_ROTULOS = ['Baixa', 'Média', 'Alta', 'Muito alta'];
+
+  async function carregarMapaVuln(horizonte) {
+    if (state.vulnMapaCache[horizonte]) return state.vulnMapaCache[horizonte];
+    const data = await window.ApiLocal.get(`/api/mapa-vulnerabilidade?horizonte=${horizonte}`);
+    state.vulnMapaCache[horizonte] = data;
+    return data;
+  }
+
   async function renderMapa() {
-    const data = await carregarMapa(state.horizonte);
     dotsLayer.clearLayers();
+    const vuln = state.camada === 'vulnerabilidade';
+    const data = vuln ? await carregarMapaVuln(state.horizonte) : await carregarMapa(state.horizonte);
     if (data.status !== 'ok' || !data.pontos?.length) {
-      mapNotice.textContent = 'Mapa sem dados para este horizonte.';
+      mapNotice.textContent = vuln ? 'Mapa de vulnerabilidade sem dados para este horizonte.' : 'Mapa sem dados para este horizonte.';
       mapNotice.style.display = 'block';
       return;
     }
     mapNotice.style.display = 'none';
     for (const p of data.pontos) {
-      const marker = L.circleMarker([p.lat, p.lon], {
+      const marker = L.circleMarker([p.lat, p.lon], vuln ? {
+        radius: 4.4, color: VULN_CORES[p.cl] || '#6b4a80', weight: 0.5, fillColor: VULN_CORES[p.cl] || '#6b4a80', fillOpacity: 0.8,
+      } : {
         radius: 4.2, color: '#6b4a80', weight: 0.6, fillColor: '#8a5f9c', fillOpacity: 0.5,
       });
+      if (vuln) marker.bindTooltip(`${esc(p.n)} — ${esc(p.uf)}: índice ${nf0.format(p.i)} (${VULN_ROTULOS[p.cl] || ''})`, { direction: 'top', offset: [0, -6] });
       marker.on('click', () => selecionar(p.c, { scroll: false }));
       dotsLayer.addLayer(marker);
     }
+    atualizarCamadas();
+  }
+
+  function setupCamadas() {
+    const ctrl = L.control({ position: 'topright' });
+    ctrl.onAdd = () => {
+      const div = L.DomUtil.create('div', 'mapa-camadas');
+      div.innerHTML = '<button type="button" data-camada="analogos">Análogos</button><button type="button" data-camada="vulnerabilidade">Vulnerabilidade</button>';
+      L.DomEvent.disableClickPropagation(div);
+      L.DomEvent.disableScrollPropagation(div);
+      div.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        if (state.camada === b.dataset.camada) return;
+        state.camada = b.dataset.camada;
+        atualizarCamadas();
+        renderMapa();
+      }));
+      return div;
+    };
+    ctrl.addTo(map);
+    const leg = L.control({ position: 'bottomleft' });
+    leg.onAdd = () => {
+      const div = L.DomUtil.create('div', 'mapa-legenda');
+      div.id = 'mapa-legenda';
+      div.hidden = true;
+      div.innerHTML = '<b>Vulnerabilidade</b>' + VULN_ROTULOS.map((r, i) => `<span><i style="background:${VULN_CORES[i]}"></i>${r}</span>`).join('');
+      return div;
+    };
+    leg.addTo(map);
+    atualizarCamadas();
+  }
+
+  function atualizarCamadas() {
+    document.querySelectorAll('.mapa-camadas button').forEach((b) => {
+      const on = b.dataset.camada === state.camada;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    const leg = $('mapa-legenda');
+    if (leg) leg.hidden = state.camada !== 'vulnerabilidade';
   }
 
   function limparDestaques() {
@@ -257,6 +312,7 @@
     renderEnso(res.enso);
     renderExtremos(res.extremos, res.horizonte);
     renderBoletim(res);
+    renderPainel(res);
     renderGuia(res);
   }
 
@@ -449,6 +505,21 @@
       add('enso', 'La Niña forte: anomalia de temperatura máxima', '', '°C', e.laNina?.tmaxC, '', '');
       add('enso', 'La Niña forte: chuva anual (CHIRPS)', '', '%', e.laNina?.precipPct, '', '');
     }
+
+    const v = res.vulnerabilidade;
+    if (v) {
+      const rot = v.classes?.find((c) => c.id === v.classe)?.rotulo || '';
+      add('vulnerabilidade', 'Índice de vulnerabilidade climática', '', '0-100', '', '', v.indice, `Classe ${rot} · posição ${v.posicao} de ${v.avaliados} municípios`);
+      add('vulnerabilidade', 'Exposição climática', '', '0-100', '', '', v.dimensoes?.exposicao, 'Percentil nacional (100 = mais vulnerável)');
+      add('vulnerabilidade', 'Social', '', '0-100', '', '', v.dimensoes?.social);
+      add('vulnerabilidade', 'Habitação e saneamento', '', '0-100', '', '', v.dimensoes?.habitacional);
+      add('vulnerabilidade', 'Capacidade institucional', '', '0-100', '', '', v.dimensoes?.institucional);
+      add('vulnerabilidade', 'Pessoas de 15 anos ou mais não alfabetizadas', '', '%', '', '', v.indicadores?.analfabetismo);
+      add('vulnerabilidade', 'Domicílios sem ligação à rede de água', '', '%', '', '', v.indicadores?.semAgua);
+      add('vulnerabilidade', 'Domicílios com esgotamento inadequado', '', '%', '', '', v.indicadores?.esgotoInad);
+      add('vulnerabilidade', 'Domicílios sem coleta de lixo', '', '%', '', '', v.indicadores?.lixoInad);
+      add('vulnerabilidade', 'Possui Plano Diretor', '', 'sim=1, não=0', '', '', v.indicadores?.planoDiretor);
+    }
     return '\uFEFF' + linhas.join('\r\n') + '\r\n';
   }
 
@@ -489,6 +560,14 @@
         <tr><td>La Niña forte (${esc((e.anos?.laNina || []).join(', ') || '—')})</td><td>${sinal(e.laNina?.tempMediaC, '°C')}</td><td>${sinal(e.laNina?.tmaxC, '°C')}</td><td>${Number.isFinite(e.laNina?.precipPct) ? sinal(e.laNina.precipPct, '%', 1) : '—'}</td></tr>
       </tbody></table>` : '';
     const recs = recomendacoesDe(al).map((r) => `<li>${esc(r)}</li>`).join('');
+    const v = res.vulnerabilidade;
+    const linhasVuln = v ? `
+      <h2>Vulnerabilidade climática (painel de governança)</h2>
+      <table><tbody>
+        <tr><th>Índice (0–100)</th><td>${nf0.format(v.indice)} (${esc(v.classes?.find((c) => c.id === v.classe)?.rotulo || '—')})</td><th>Posição</th><td>${nf0.format(v.posicao)}º de ${nf0.format(v.avaliados)} municípios</td></tr>
+        <tr><th>Exposição climática</th><td>${Number.isFinite(v.dimensoes?.exposicao) ? nf0.format(v.dimensoes.exposicao) : '—'}</td><th>Social</th><td>${Number.isFinite(v.dimensoes?.social) ? nf0.format(v.dimensoes.social) : '—'}</td></tr>
+        <tr><th>Habitação e saneamento</th><td>${Number.isFinite(v.dimensoes?.habitacional) ? nf0.format(v.dimensoes.habitacional) : '—'}</td><th>Capacidade institucional</th><td>${Number.isFinite(v.dimensoes?.institucional) ? nf0.format(v.dimensoes.institucional) : '—'}</td></tr>
+      </tbody></table>` : '';
     const agora = new Date().toLocaleString('pt-BR');
     return `
       <header class="bd-head">
@@ -506,6 +585,7 @@
       <h2>Eventos extremos: observado → projetado</h2>
       <table><thead><tr><th>Indicador</th><th>Observado 1985–2014</th><th>Projetado ${esc(res.horizonte.futuro)}</th><th>Mudança</th></tr></thead><tbody>${linhasExt}</tbody></table>
       ${linhasEnso}
+      ${linhasVuln}
       <h2>Recomendações</h2>
       <ul>${recs}</ul>
       <h2>Fontes e limitações</h2>
@@ -583,6 +663,73 @@
     itens.push({ t: 'Como ler estes números', p: 'Os valores são projeções de um modelo de clima e mostram uma tendência para o período. Eles não preveem um dia ou um ano específico. A grade é de cerca de 125 km, então a cidade pode ter diferenças locais.' });
     $('guia-conteudo').innerHTML = itens.map((i, k) => `<details class="guia-item"${k === 0 ? ' open' : ''}><summary>${esc(i.t)}</summary><p>${esc(i.p)}</p></details>`).join('');
     $('guia-feedback').textContent = '';
+  }
+
+  // ---------- Painel de governança municipal (vulnerabilidade climática) ----------
+  const PAINEL_CLASSES = ['baixa', 'media', 'alta', 'muito-alta'];
+  function renderPainel(res) {
+    const card = $('painel-card');
+    if (!card) return;
+    const v = res.vulnerabilidade;
+    if (!v) { card.hidden = true; return; }
+    card.hidden = false;
+    const d = v.dimensoes || {}, ind = v.indicadores || {}, ex = v.expo || {};
+    const num0 = (x) => (Number.isFinite(x) ? nf0.format(x) : '—');
+    const num1 = (x, unit = '') => (Number.isFinite(x) ? `${nf1.format(x)}${unit ? ' ' + unit : ''}` : '—');
+    const pct = (x) => (Number.isFinite(x) ? `${nf1.format(x)}%` : '—');
+    const sim = (x) => (x === 1 ? 'Sim' : x === 0 ? 'Não' : '—');
+    $('painel-sub').textContent = `Índice de vulnerabilidade climática de ${res.municipio.nome} — ${res.municipio.uf} para ${res.horizonte.futuro}.`;
+    $('painel-indice-valor').textContent = num0(v.indice);
+    $('painel-indice-classe').textContent = v.classes?.find((c) => c.id === v.classe)?.rotulo || '—';
+    $('painel-indice-classe').className = 'painel-classe ' + (PAINEL_CLASSES[v.classe] || '');
+    const topPct = v.avaliados ? Math.max(1, Math.ceil((v.posicao / v.avaliados) * 100)) : null;
+    $('painel-posicao').textContent = v.avaliados
+      ? `${nf0.format(v.posicao)}º entre ${nf0.format(v.avaliados)} municípios; está entre os ${topPct}% mais vulneráveis do país (1º = mais vulnerável).`
+      : '';
+    const dims = [
+      ['exposicao', 'Exposição climática', d.exposicao, '30%'],
+      ['social', 'Social', d.social, '25%'],
+      ['habitacional', 'Habitação e saneamento', d.habitacional, '25%'],
+      ['institucional', 'Capacidade institucional', d.institucional, '20%'],
+    ];
+    $('painel-dims').innerHTML = dims.map(([id, rot, val, peso]) => {
+      const p = Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : null;
+      return `<div class="dim-row"><span>${esc(rot)} <small class="muted">peso ${peso}</small></span>` +
+        `<div class="dim-track"><i class="dim-fill dim-${id}" style="width:${p ?? 0}%"></i></div>` +
+        `<b>${p == null ? '—' : nf0.format(p)}</b></div>`;
+    }).join('');
+    const linhas = [
+      ['Exposição climática', [
+        ['Nível de alerta climático', Number.isFinite(ex.nivelAlerta) ? `${ex.nivelAlerta} de 3` : '—'],
+        ['Δ temperatura média', Number.isFinite(ex.dT) ? fmtSigned(ex.dT, '°C') : '—'],
+        ['Dias por ano em ondas de calor', num1(ex.calorDias, 'd')],
+        ['Meses em seca severa ou extrema', pct(ex.secoPct)],
+        ['Meses com chuva muito acima do normal', pct(ex.chuvaPct)],
+      ]],
+      ['Social', [
+        ['Pessoas de 15+ não alfabetizadas', pct(ind.analfabetismo)],
+        ['Índice de envelhecimento (idosos/100 jovens)', num1(ind.envelhecimento)],
+        ['População preta e parda', pct(ind.racaPP)],
+        ['População em favelas e comunidades urbanas', pct(ind.favela)],
+      ]],
+      ['Habitação e saneamento', [
+        ['Domicílios sem ligação à rede de água', pct(ind.semAgua)],
+        ['Domicílios com esgotamento inadequado', pct(ind.esgotoInad)],
+        ['Domicílios sem coleta de lixo', pct(ind.lixoInad)],
+        ['Domicílios com paredes precárias', pct(ind.paredeInad)],
+      ]],
+      ['Capacidade institucional', [
+        ['Possui Plano Diretor', sim(ind.planoDiretor)],
+        ['Possui instrumento de gestão de riscos e desastres', sim(ind.gestaoRisco)],
+        ['Possui Conselho Municipal de Meio Ambiente', sim(ind.conselhoMA)],
+        ['Possui legislação ou instrumento de gestão ambiental', sim(ind.legislacaoAmb)],
+      ]],
+    ];
+    $('painel-indicadores').innerHTML = linhas.map(([titulo, itens]) =>
+      `<div class="painel-grupo"><h3>${esc(titulo)}</h3>` +
+      itens.map(([r, val]) => `<div class="ind-row"><span>${esc(r)}</span><b>${esc(val)}</b></div>`).join('') + '</div>'
+    ).join('');
+    $('painel-fontes').textContent = `Fontes: IBGE Censo 2022 e IBGE MUNIC 2020/2021 (dados oficiais por município); alerta, temperatura e eventos extremos do próprio Geo Clima. ${v.metodo || ''}`;
   }
 
   function urlAtual() {
@@ -749,6 +896,8 @@
         <li><b>Alerta e boletim municipal:</b> o alerta usa os mesmos indicadores de eventos extremos, sem dado novo: seca (SPI-12 ≤ −1,5 ≥ 10% dos meses ou aumento ≥ 5 p.p.), chuva extrema (SPI-12 ≥ +1,5 ≥ 15% ou aumento ≥ 5 p.p.), dias secos consecutivos (média anual ≥ 10 dias acima do CMIP6 em 1985–2014) e ondas de calor (≥ 15 dias por ano ou ≥ 3 eventos por ano acima de 1985–2014). Nível = número de critérios atendidos: 1 atenção, 2 alerta, 3 ou mais alerta severo. O boletim em PDF sai pela impressão do navegador; o CSV traz cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña.</li>
         <li><b>Eventos extremos:</b> base observada 1985–2014 com NASA POWER (série diária de T2M_MAX e PRECTOTCORR, reanálise MERRA-2, no ponto da célula) e CHIRPS v3.0 (chuva mensal, média da área da célula). Projetado com CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5 — séries diárias de tasmax e pr e mensais de pr, via OPeNDAP do ESGF/NCI (mesmo modelo e cenário dos análogos). <b>SPI-12:</b> somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014 (CHIRPS no observado; CMIP6 no projetado); seca severa ou extrema = SPI-12 ≤ −1,5; chuva muito acima do normal = SPI-12 ≥ +1,5. <b>Dias secos consecutivos:</b> maior sequência anual de dias com chuva < 1 mm (média anual e maior do período). <b>Ondas de calor:</b> 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. A API de projeção do NASA POWER não tem dados para o Brasil.</li>
       </ul>
+      <h3>Painel de governança (vulnerabilidade)</h3>
+      <p>Índice de 0 a 100 por município (100 = mais vulnerável), calculado com IBGE Censo 2022 (analfabetismo, envelhecimento, população preta e parda, favelas, água, esgoto, lixo e paredes), IBGE MUNIC 2020/2021 (Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação ambiental) e a exposição climática do próprio app (alerta, ΔT, ondas de calor, seca e chuva extrema). Cada indicador vira percentil nacional (100 = pior). O índice é a média ponderada: exposição 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice em cada horizonte). No mapa, a camada "Vulnerabilidade" colore os municípios por classe.</p>
       <h3>Método</h3>
       <ul>
         <li>${esc(m.distancia)}</li>
@@ -784,6 +933,7 @@
     setupBusca();
     setupHorizonte();
     setupModal();
+    setupCamadas();
     setupBoletim();
     setupCompartilhar();
     try {

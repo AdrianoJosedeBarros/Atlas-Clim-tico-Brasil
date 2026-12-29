@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=14" />
+  <link rel="stylesheet" href="/style.css?v=15" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -179,6 +179,18 @@
           <p class="meta" id="boletim-nota"></p>
         </section>
 
+        <section class="chart-card painel-card" id="painel-card" hidden>
+          <h2>Painel de governança municipal</h2>
+          <p class="meta" id="painel-sub"></p>
+          <div class="painel-resumo">
+            <div class="painel-indice"><span>Índice de vulnerabilidade climática</span><strong id="painel-indice-valor">—</strong><em id="painel-indice-classe"></em></div>
+            <p id="painel-posicao" class="meta"></p>
+          </div>
+          <div id="painel-dims"></div>
+          <div id="painel-indicadores"></div>
+          <p class="meta" id="painel-fontes"></p>
+        </section>
+
         <section class="chart-card guia-card" id="guia-card" hidden>
           <h2>Guia rápido: entenda e se prepare</h2>
           <p class="meta" id="guia-sub"></p>
@@ -233,7 +245,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=14"></script>
-  <script src="/app.js?v=14"></script>
+  <script src="/api-local.js?v=15"></script>
+  <script src="/app.js?v=15"></script>
 </body>
 </html>

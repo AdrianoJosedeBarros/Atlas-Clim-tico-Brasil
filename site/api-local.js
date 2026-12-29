@@ -20,6 +20,17 @@
   const sum = (a) => a.reduce((s, v) => s + v, 0);
 
   let ctxPromise = null;
+  let vulnPromise = null;
+  async function carregarVuln(ctx) {
+    if (ctx.vulnerabilidadeData) return ctx.vulnerabilidadeData;
+    if (!vulnPromise) {
+      vulnPromise = fetch('data/vulnerabilidade.json?v=15')
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+    ctx.vulnerabilidadeData = await vulnPromise;
+    return ctx.vulnerabilidadeData;
+  }
 
   async function loadCtx() {
     if (ctxPromise) return ctxPromise;
@@ -29,13 +40,13 @@
         return r.json();
       });
       const [munisData, perfisData, analogosData, mapaRaw, ensoData, extremosData, alertasData] = await Promise.all([
-        j('data/municipios.json?v=11'),
-        j('data/perfis.json?v=11'),
-        j('data/analogos.json?v=11'),
-        j('data/mapa-celulas.json?v=11'),
-        j('data/enso.json?v=11'),
-        j('data/extremos.json?v=11'),
-        j('data/alertas.json?v=11'),
+        j('data/municipios.json?v=15'),
+        j('data/perfis.json?v=15'),
+        j('data/analogos.json?v=15'),
+        j('data/mapa-celulas.json?v=15'),
+        j('data/enso.json?v=15'),
+        j('data/extremos.json?v=15'),
+        j('data/alertas.json?v=15'),
       ]);
       const municipios = munisData?.municipios ?? [];
       const mapaCelulas = mapaRaw?.celulas ?? {};
@@ -197,7 +208,55 @@
       enso,
       extremos,
       alertas,
+      vulnerabilidade: vulnerabilidadePara(ctx, codigo, h.key),
     };
+  }
+
+  const tmeanP = (p) => p.tmax.reduce((s, v, i) => s + (v + p.tmin[i]) / 2, 0) / 12;
+
+  function vulnerabilidadePara(ctx, codigo, hKey) {
+    const vd = ctx.vulnerabilidadeData;
+    const v = vd?.municipios?.[codigo];
+    const h = v?.h?.[hKey];
+    if (!v || !h) return null;
+    const cell = ctx.celulaDe(codigo);
+    const al = ctx.alertasData?.horizontes?.[hKey]?.celulas?.[cell];
+    const ext = ctx.extremosData?.celulas?.[cell]?.[hKey];
+    const perfil = ctx.perfisData?.celulas?.[cell];
+    return {
+      geradoEm: vd.geradoEm,
+      metodo: vd.metodo,
+      fontes: vd.fontes,
+      dimensoesInfo: vd.dimensoes,
+      classes: vd.classes,
+      indice: h.indice,
+      classe: h.classe,
+      posicao: h.posicao,
+      avaliados: h.avaliados,
+      dimensoes: { exposicao: h.exp, social: v.dim.social, habitacional: v.dim.habitacional, institucional: v.dim.institucional },
+      indicadores: v.ind,
+      expo: {
+        nivelAlerta: al ? al.nivel : null,
+        dT: perfil?.base && perfil?.[hKey] ? +(tmeanP(perfil[hKey]) - tmeanP(perfil.base)).toFixed(1) : null,
+        calorDias: Number.isFinite(ext?.ondasCalor?.diasAno) ? ext.ondasCalor.diasAno : null,
+        secoPct: Number.isFinite(ext?.spi12?.secoPct) ? ext.spi12.secoPct : null,
+        chuvaPct: Number.isFinite(ext?.spi12?.chuvaPct) ? ext.spi12.chuvaPct : null,
+      },
+    };
+  }
+
+  function respostaMapaVulnerabilidade(ctx, anos) {
+    const h = HORIZONTES[anos];
+    const vd = ctx.vulnerabilidadeData;
+    if (!h || !vd) return { status: 'sem_dados', pontos: [] };
+    const pontos = [];
+    for (const m of ctx.municipios) {
+      if (!Number.isFinite(m.lat) || !Number.isFinite(m.lon)) continue;
+      const hh = vd.municipios?.[m.codigo]?.h?.[h.key];
+      if (!hh) continue;
+      pontos.push({ c: m.codigo, n: m.nome, uf: m.uf, lat: +m.lat.toFixed(3), lon: +m.lon.toFixed(3), i: hh.indice, cl: hh.classe });
+    }
+    return { status: 'ok', horizonte: { anos, ...h }, classes: vd.classes, pontos };
   }
 
   async function get(path) {
@@ -211,9 +270,15 @@
       const anos = Number(url.searchParams.get('horizonte') || 10);
       return respostaMapa(ctx, anos);
     }
+    if (p === '/api/mapa-vulnerabilidade') {
+      const anos = Number(url.searchParams.get('horizonte') || 10);
+      await carregarVuln(ctx);
+      return respostaMapaVulnerabilidade(ctx, anos);
+    }
     if (p.startsWith('/api/analogos/')) {
       const codigo = decodeURIComponent(p.slice('/api/analogos/'.length));
       const anos = Number(url.searchParams.get('horizonte') || 10);
+      await carregarVuln(ctx);
       return respostaAnalogos(ctx, codigo, anos);
     }
     return { status: 'erro', mensagem: 'Rota não encontrada.' };

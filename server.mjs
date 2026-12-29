@@ -21,6 +21,50 @@ const mapaCelulas = readJson('data/mapa-celulas.json')?.celulas ?? {};
 const ensoData = readJson('data/enso.json');
 const extremosData = readJson('data/extremos.json');
 const alertasData = readJson('data/alertas.json');
+const vulnerabilidadeData = readJson('data/vulnerabilidade.json');
+const tmeanP = (p) => p.tmax.reduce((s, v, i) => s + (v + p.tmin[i]) / 2, 0) / 12;
+function vulnerabilidadePara(codigo, hKey) {
+  const vd = vulnerabilidadeData;
+  const v = vd?.municipios?.[codigo];
+  const h = v?.h?.[hKey];
+  if (!v || !h) return null;
+  const cell = celulaDe(codigo);
+  const al = alertasData?.horizontes?.[hKey]?.celulas?.[cell];
+  const ext = extremosData?.celulas?.[cell]?.[hKey];
+  const perfil = perfisData?.celulas?.[cell];
+  return {
+    geradoEm: vd.geradoEm,
+    metodo: vd.metodo,
+    fontes: vd.fontes,
+    dimensoesInfo: vd.dimensoes,
+    classes: vd.classes,
+    indice: h.indice,
+    classe: h.classe,
+    posicao: h.posicao,
+    avaliados: h.avaliados,
+    dimensoes: { exposicao: h.exp, social: v.dim.social, habitacional: v.dim.habitacional, institucional: v.dim.institucional },
+    indicadores: v.ind,
+    expo: {
+      nivelAlerta: al ? al.nivel : null,
+      dT: perfil?.base && perfil?.[hKey] ? +(tmeanP(perfil[hKey]) - tmeanP(perfil.base)).toFixed(1) : null,
+      calorDias: Number.isFinite(ext?.ondasCalor?.diasAno) ? ext.ondasCalor.diasAno : null,
+      secoPct: Number.isFinite(ext?.spi12?.secoPct) ? ext.spi12.secoPct : null,
+      chuvaPct: Number.isFinite(ext?.spi12?.chuvaPct) ? ext.spi12.chuvaPct : null,
+    },
+  };
+}
+function respostaMapaVulnerabilidade(anos) {
+  const h = HORIZONTES[anos];
+  if (!h || !vulnerabilidadeData) return { status: 'sem_dados', pontos: [] };
+  const pontos = [];
+  for (const m of municipios) {
+    if (!Number.isFinite(m.lat) || !Number.isFinite(m.lon)) continue;
+    const hh = vulnerabilidadeData.municipios?.[m.codigo]?.h?.[h.key];
+    if (!hh) continue;
+    pontos.push({ c: m.codigo, n: m.nome, uf: m.uf, lat: +m.lat.toFixed(3), lon: +m.lon.toFixed(3), i: hh.indice, cl: hh.classe });
+  }
+  return { status: 'ok', horizonte: { anos, ...h }, classes: vulnerabilidadeData.classes, pontos };
+}
 const alertasParaCelula = (cell, hKey) => {
   const alH = alertasData?.horizontes?.[hKey];
   const c = cell ? alH?.celulas?.[cell] : null;
@@ -193,6 +237,7 @@ function respostaAnalogos(codigo, anos) {
     enso: ensoParaCelula(cell),
     extremos: extremosParaCelula(cell, h.key),
     alertas: alertasParaCelula(cell, h.key),
+    vulnerabilidade: vulnerabilidadePara(m.codigo, h.key),
   };
 }
 
@@ -224,6 +269,10 @@ const server = http.createServer((req, res) => {
     if (p === '/api/mapa') {
       const anos = Number(url.searchParams.get('horizonte') || 10);
       return ok(res, respostaMapa(anos));
+    }
+    if (p === '/api/mapa-vulnerabilidade') {
+      const anos = Number(url.searchParams.get('horizonte') || 10);
+      return ok(res, respostaMapaVulnerabilidade(anos));
     }
     if (p.startsWith('/api/analogos/')) {
       const codigo = decodeURIComponent(p.slice('/api/analogos/'.length));
