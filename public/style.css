@@ -235,6 +235,15 @@ button, input, select { font-family: inherit; }
 .btn-action.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-action.btn-primary:hover { background: var(--accent-dark); }
 
+/* Guia rápido (capacitação) e compartilhar */
+.guia-card h2 { margin-bottom: 4px; }
+.guia-card .meta { margin-bottom: 8px; }
+.guia-conteudo { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.guia-item { background: #f6f8fb; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.guia-item summary { cursor: pointer; font-weight: 700; font-size: 13px; min-height: 28px; }
+.guia-item p { margin: 6px 0 2px; font-size: 13px; line-height: 1.45; }
+.guia-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
+
 /* Boletim impresso / PDF */
 .print-area { display: none; }
 @media print {

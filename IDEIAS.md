@@ -1,6 +1,6 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: itens 5, 6, 9 (exportar CSV) e 10 (eventos extremos) e o alerta/boletim feitos; os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: itens 5, 6, 9 (exportar CSV), 10 (eventos extremos) e o alerta/boletim feitos. Capacitação e comunicação de risco (guia rápido e botão de compartilhar) feita (item 12). Os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 
@@ -23,6 +23,14 @@ Status: itens 5, 6, 9 (exportar CSV) e 10 (eventos extremos) e o alerta/boletim 
 9. **Exportar os dados da cidade em CSV** e citar as fontes de forma mais visível no rodapé. FEITO (CSV): cartão "Alerta e boletim municipal" com botão "Baixar CSV" (cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña) e boletim em PDF pela impressão do navegador; alerta calculado por `scripts/06-alertas.mjs` em `data/alertas.json`. Falta o botão de copiar link/imagem e destacar fontes no rodapé.
 11. **Alerta e boletim periódico por município.** FEITO: níveis Sem alerta, Atenção, Alerta e Alerta severo com critérios públicos sobre os indicadores extremos; ver `scripts/06-alertas.mjs`, `data/alertas.json` e o README. Próximo: envio periódico (e-mail/WhatsApp) com agendador externo.
 
+## Itens de aplicação (a fazer)
+
+12. **Capacitação e comunicação de risco dentro do app.** FEITO (parcial): cartão "Guia rápido: entenda e se prepare" com explicações em linguagem simples (o que muda no clima, nível de alerta com o motivo, dicas de calor, chuva forte e seca só conforme o risco projetado, como ler os números). Botões "Compartilhar link" (Web Share API, com texto-resumo e cópia como reserva) e "Copiar link"; o link compartilhado leva município e horizonte e não força a visualização do aparelho. Falta imagem para download, material escolar e incluir o guia no boletim impresso. Ver `public/index.html`, `public/app.js` e `public/style.css`.
+13. **Índice de vulnerabilidade climática municipal.** Juntar a exposição (análogos, anomalias de T e chuva, eventos ENSO) com dados oficiais de vulnerabilidade do IBGE/Censo, CadÚnico e S2ID/CEMADEN. Mostrar por dimensão (física, socioeconômica, ambiental, institucional) num painel e no mapa. É o item que mais aproxima o app do objeto da chamada.
+14. **Mapa de ativos e territórios sensíveis.** Escolas, UBS, rodovias, unidades de conservação, áreas de risco e rede hidrológica (dados públicos), cruzados com as anomalias. Atende "infraestruturas críticas, sistemas produtivos, ecossistemas e comunidades".
+15. **Coleta comunitária no PWA.** Registro geolocalizado e offline de relatos de alagamento, seca e calor, para validar a vulnerabilidade. Atende "aplicativos para coleta de dados comunitários" e engajamento social.
+16. **Painel de governança do consórcio.** Indicadores de monitoramento contínuo para os gestores acompanharem a redução de vulnerabilidade ao longo dos 48 meses (exigência de "monitoramento e avaliação de impacto").
+
 ## Próximo passo sugerido
 
-Itens 5, 6, 9 (CSV), 10 e 11 concluídos. Próximo: item 1 (vários modelos do CMIP6) ou o índice de vulnerabilidade municipal.
+Itens 5, 6, 9 (CSV), 10, 11 e 12 concluídos. Próximo: item 1 (vários modelos do CMIP6) ou o índice de vulnerabilidade municipal (item 13).

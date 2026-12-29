@@ -257,6 +257,7 @@
     renderEnso(res.enso);
     renderExtremos(res.extremos, res.horizonte);
     renderBoletim(res);
+    renderGuia(res);
   }
 
   function renderEnso(e) {
@@ -388,8 +389,7 @@
     $('alerta-contagem').textContent =
       `No horizonte ${a.horizonte || res.horizonte.futuro}, dos ${nf0.format(a.municipiosAvaliados || 0)} municípios avaliados: ` +
       `${nf0.format(ct[3] || 0)} em alerta severo, ${nf0.format(ct[2] || 0)} em alerta, ${nf0.format(ct[1] || 0)} em atenção e ${nf0.format(ct[0] || 0)} sem alerta.`;
-    $('boletim-nota').textContent =
-      'O botão "Boletim em PDF" abre a janela de impressão: escolha "Salvar como PDF". O CSV traz cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña. Alertas por célula de ~125 km; o nível é o número de critérios atendidos (1 = atenção, 2 = alerta, 3 ou mais = alerta severo).';
+    $('boletim-nota').textContent = 'O botão abre a impressão do navegador para salvar o boletim em PDF, com alertas por célula de ~125 km e nível igual ao número de critérios atendidos.';
   }
 
   function csvEscape(v) {
@@ -525,6 +525,117 @@
       if (!res) return;
       $('print-area').innerHTML = buildBoletimHtml(res);
       window.print();
+    });
+  }
+
+  // ---------- Guia rápido (linguagem simples) e compartilhar ----------
+  function renderGuia(res) {
+    const card = $('guia-card');
+    if (!card) return;
+    card.hidden = false;
+    const m = res.municipio, an = res.perfil.anomalia, a = res.analogo, al = res.alertas;
+    const x = res.extremos?.base && res.extremos?.futuro ? res.extremos : null;
+    const nivel = al?.alerta?.nivel;
+    const rotulo = nivel != null ? (al.niveis?.find((n) => n.nivel === nivel)?.rotulo || al.alerta.nivelTexto || '') : '';
+    const tipos = [...new Set((al?.alerta?.motivos || []).map((k) => k.tipo))];
+    const num1 = (v) => (Number.isFinite(v) ? v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—');
+    $('guia-sub').textContent = `Explicação curta para ${m.nome} — ${m.uf}, horizonte ${res.horizonte.futuro}.`;
+
+    const subiu = an.tempMedia >= 0, subiuMax = an.tmaxMedia >= 0;
+    const fraseTemp = subiu === subiuMax
+      ? `A temperatura deve ${subiu ? 'subir' : 'cair'} cerca de ${nf1.format(Math.abs(an.tempMedia))} °C na média e ${nf1.format(Math.abs(an.tmaxMedia))} °C na máxima.`
+      : `Na média, a temperatura deve ${subiu ? 'subir' : 'cair'} cerca de ${nf1.format(Math.abs(an.tempMedia))} °C; na máxima, ${subiuMax ? 'subir' : 'cair'} cerca de ${nf1.format(Math.abs(an.tmaxMedia))} °C.`;
+    const fraseChuva = Math.abs(an.precipAnualPct) < 0.5
+      ? 'A chuva anual deve ficar quase igual.'
+      : `A chuva anual deve ${an.precipAnualPct > 0 ? 'aumentar' : 'diminuir'} cerca de ${num1(Math.abs(an.precipAnualPct))}%.`;
+
+    const itens = [];
+    itens.push({
+      t: 'O que muda no clima',
+      p: `Neste cenário de altas emissões, o clima de ${m.nome} em ${res.horizonte.futuro} tende a mudar. ${fraseTemp} ${fraseChuva} ` +
+        `O lugar mais parecido com esse futuro é ${a.nome} — ${a.uf}.`,
+    });
+
+    if (rotulo) {
+      let p;
+      if (!nivel) {
+        p = 'Nenhum critério de alerta foi atendido neste horizonte. Ainda assim, vale seguir as dicas abaixo.';
+      } else {
+        const razoes = [];
+        if (tipos.includes('calor') && x) razoes.push(`mais ondas de calor: ${num1(x.futuro.ondasCalor?.eventosAno)} eventos por ano, contra ${num1(x.base.ondasCalor?.eventosAno)} em 1985–2014`);
+        if (tipos.includes('chuva') && x) razoes.push(`mais meses com chuva muito forte: ${num1(x.futuro.spi12?.chuvaPct)}% do ano, contra ${num1(x.base.spi12?.chuvaPct)}%`);
+        if (tipos.includes('seca') && x) razoes.push(`mais meses de seca severa ou extrema: ${num1(x.futuro.spi12?.secoPct)}% do ano, contra ${num1(x.base.spi12?.secoPct)}%`);
+        if (tipos.includes('diasSecos') && x) razoes.push(`secas mais longas: ${num1(x.futuro.diasSecos?.mediaAnual)} dias seguidos sem chuva, contra ${num1(x.base.diasSecos?.mediaAnual)}`);
+        p = `Nível de alerta: ${rotulo}.` +
+          (razoes.length ? ` Motivo: ${razoes.join('; ')}.` : ' Veja os detalhes no cartão de alerta e boletim.');
+      }
+      itens.push({ t: 'Nível de alerta', p });
+    }
+
+    // Dicas só para o que está projetado ou alertado neste município.
+    const maisCalor = subiu || subiuMax || tipos.includes('calor');
+    const maisChuva = an.precipAnualPct > 0 || tipos.includes('chuva');
+    const maisSeca = an.precipAnualPct < 0 || tipos.includes('seca') || tipos.includes('diasSecos');
+    if (maisCalor) itens.push({ t: 'Calor: como se proteger', p: 'Beba água com frequência. Evite o sol entre 10h e 16h. Procure sombra e lugares frescos. Cuide de idosos, crianças e pessoas doentes.' });
+    if (maisChuva) itens.push({ t: 'Chuva forte: como se proteger', p: 'Na chuva forte, não atravesse ruas alagadas. Evite encostas e áreas de risco. Limpe calhas e o quintal para evitar água parada.' });
+    if (maisSeca) itens.push({ t: 'Seca: como economizar água', p: 'Use a água com cuidado. Junte água da chuva quando for possível. Evite queimadas. Avise vizinhos e familiares sobre o uso da água.' });
+    if (!maisCalor && !maisChuva && !maisSeca) itens.push({ t: 'O que fazer', p: 'Acompanhe os avisos da Defesa Civil e da prefeitura. Revise este guia quando sair uma nova versão dos dados.' });
+    itens.push({ t: 'Como ler estes números', p: 'Os valores são projeções de um modelo de clima e mostram uma tendência para o período. Eles não preveem um dia ou um ano específico. A grade é de cerca de 125 km, então a cidade pode ter diferenças locais.' });
+    $('guia-conteudo').innerHTML = itens.map((i, k) => `<details class="guia-item"${k === 0 ? ' open' : ''}><summary>${esc(i.t)}</summary><p>${esc(i.p)}</p></details>`).join('');
+    $('guia-feedback').textContent = '';
+  }
+
+  function urlAtual() {
+    const qs = new URLSearchParams(location.search);
+    if (state.selecionado) {
+      qs.set('m', state.selecionado);
+      qs.set('h', String(state.horizonte));
+    }
+    // sem "device": o link abre no formato do aparelho de quem recebe
+    qs.delete('device');
+    return `${location.origin}${location.pathname}?${qs.toString()}`;
+  }
+
+  function setupCompartilhar() {
+    const fb = $('guia-feedback');
+    let limpar = 0;
+    const aviso = (txt, someEm = 8000) => {
+      if (!fb) return;
+      fb.textContent = txt;
+      clearTimeout(limpar);
+      if (txt) limpar = setTimeout(() => { fb.textContent = ''; }, someEm);
+    };
+    const copiarLink = async () => {
+      try {
+        await navigator.clipboard.writeText(urlAtual());
+        aviso('Link copiado. Cole no WhatsApp, e-mail ou outro app.');
+        return true;
+      } catch (e) {
+        aviso('Não foi possível copiar. Copie o endereço da barra do navegador.', 0);
+        return false;
+      }
+    };
+    $('btn-copiar-link').addEventListener('click', copiarLink);
+    $('btn-compartilhar').addEventListener('click', async () => {
+      const res = state.ultimo;
+      const url = urlAtual();
+      const title = res ? `Geo Clima — ${res.municipio.nome} (${res.municipio.uf})` : 'Geo Clima — Análogos Climáticos';
+      let text = 'Análogos climáticos do Brasil.';
+      if (res) {
+        const an = res.perfil.anomalia, a = res.analogo;
+        text = `Clima futuro de ${res.municipio.nome} (${res.municipio.uf}) em ${res.horizonte.futuro}: ` +
+          `${fmtSigned(an.tempMedia, '°C')} na temperatura média, chuva ${fmtSigned(an.precipAnualPct, '%')}. ` +
+          `Análogo climático: ${a.nome} (${a.uf}).`;
+      }
+      if (!navigator.share) {
+        if (await copiarLink()) aviso('Este navegador não tem botão de compartilhar. O link foi copiado. Cole no WhatsApp, e-mail ou outro app.');
+        return;
+      }
+      try {
+        await navigator.share({ title, text, url });
+      } catch (err) {
+        if (err?.name !== 'AbortError') aviso('Não foi possível compartilhar. Use o botão Copiar link.', 0);
+      }
     });
   }
 
@@ -674,6 +785,7 @@
     setupHorizonte();
     setupModal();
     setupBoletim();
+    setupCompartilhar();
     try {
       const [meta, mun] = await Promise.all([
         window.ApiLocal.get('/api/meta'),

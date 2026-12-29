@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=11" />
+  <link rel="stylesheet" href="/style.css?v=14" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -179,6 +179,17 @@
           <p class="meta" id="boletim-nota"></p>
         </section>
 
+        <section class="chart-card guia-card" id="guia-card" hidden>
+          <h2>Guia rápido: entenda e se prepare</h2>
+          <p class="meta" id="guia-sub"></p>
+          <div class="guia-conteudo" id="guia-conteudo"></div>
+          <div class="guia-acoes">
+            <button id="btn-compartilhar" class="btn-action btn-primary" type="button">Compartilhar link</button>
+            <button id="btn-copiar-link" class="btn-action" type="button">Copiar link</button>
+          </div>
+          <p class="meta" id="guia-feedback" role="status" aria-live="polite"></p>
+        </section>
+
         <div class="charts">
         <section class="chart-card">
           <h2>Temperatura máxima mensal (°C)</h2>
@@ -222,7 +233,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=11"></script>
-  <script src="/app.js?v=11"></script>
+  <script src="/api-local.js?v=14"></script>
+  <script src="/app.js?v=14"></script>
 </body>
 </html>
