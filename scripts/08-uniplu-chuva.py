@@ -5,7 +5,7 @@ Objetivo: avaliar se vale corrigir a linha de base de chuva dos análogos
 (data/perfis.json, base 1985–2014) usando as estações do UNIPLU-BR.
 
 Fontes:
-- UNIPLU-BR (Zenodo / HuggingFace, via biblioteca pyuniplu): séries diárias
+- UNIPLU-BR (Zenodo / HuggingFace, arquivos UF_ano.zip lidos diretamente): séries diárias
   de chuva por estação (colunas gauge_code, datetime, rain_mm; metadados com
   city, state, network etc.);
 - CHIRPS v3.0 mensal já amostrado nas células do modelo em
@@ -13,8 +13,7 @@ Fontes:
 - base dos análogos: data/perfis.json (CMIP6 MRI-ESM2-0, 1985–2014).
 
 Uso:
-    pip install pyuniplu
-    python scripts/08-uniplu-chuva.py --codigo 5217401
+    python scripts/08-uniplu-chuva.py --codigo 5217401   # baixa os ZIPs UF_ano do UNIPLU-BR
     python scripts/08-uniplu-chuva.py --uf SP --codigo 3550308 --ini 1985 --fim 2014
 
 Saída: JSON com a comparação em data/raw/uniplu/avaliacao-<uf>-<codigo>.json
@@ -103,7 +102,6 @@ def _baixar_zip(uf, ano):
     if arq.exists() and arq.stat().st_size > 0:
         return arq
     url = UNIPLU_URL.format(uf=uf, ano=ano)
-    # curl costuma ser bem mais rápido que urllib/requests neste download; usa se existir.
     try:
         import subprocess
         r = subprocess.run(
@@ -114,15 +112,9 @@ def _baixar_zip(uf, ano):
             return arq
     except FileNotFoundError:
         pass
-    try:
-        import requests
-        r = requests.get(url, timeout=120)
-        r.raise_for_status()
-        arq.write_bytes(r.content)
-    except ImportError:
-        import urllib.request
-        with urllib.request.urlopen(url, timeout=120) as resp:
-            arq.write_bytes(resp.read())
+    import urllib.request
+    with urllib.request.urlopen(url, timeout=120) as resp:
+        arq.write_bytes(resp.read())
     return arq
 
 
@@ -138,50 +130,32 @@ def _ler_zip_direto(uf, ano):
 
 
 def ler_uniplu(uf, municipio, ini, fim, redes):
-    """Lê o UNIPLU-BR pelo pyuniplu; se a biblioteca não estiver instalada, lê os ZIPs direto."""
+    """Lê os ZIPs UF_ano do UNIPLU-BR (HuggingFace) e filtra pelo município."""
     anos = list(range(ini, fim + 1))
-    try:
-        import pyuniplu
-        res = pyuniplu.read_UNIPLU_BR([uf], anos)
-        info, data = res.info, res.data
-        filtrado = pyuniplu.filter_by_cities(info, data, [municipio])
-        info, data = filtrado.info, filtrado.data
-    except ImportError:
-        print("pyuniplu não instalado; lendo os ZIPs UF_ano direto do UNIPLU-BR.", file=sys.stderr)
-        # Baixa em paralelo (os ZIPs são pequenos: ~0,1–1 MB por ano).
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-            list(ex.map(lambda a: _baixar_zip(uf, a), anos))
-        infos, dados = [], []
-        for ano in anos:
-            try:
-                i_ano, d_ano = _ler_zip_direto(uf, ano)
-            except Exception as e:
-                print(f"  {uf}-{ano}: ignorado ({e})", file=sys.stderr)
-                continue
-            infos.append(i_ano)
-            dados.append(d_ano)
-        if not infos:
-            return None, None
-        info = pd.concat(infos, ignore_index=True)
-        data = pd.concat(dados, ignore_index=True)
-        alvo = norm(municipio)
-        info = info[info["city"].map(norm) == alvo].reset_index(drop=True)
-
-    if info is None or len(info) == 0:
-        return info, data
-
-    # filter_by_cities aceita nome parcial; restringe ao município exato.
+    # Baixa em paralelo (os ZIPs são pequenos: ~0,1–1 MB por ano).
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        list(ex.map(lambda a: _baixar_zip(uf, a), anos))
+    infos, dados = [], []
+    for ano in anos:
+        try:
+            i_ano, d_ano = _ler_zip_direto(uf, ano)
+        except Exception as e:
+            print(f"  {uf}-{ano}: ignorado ({e})", file=sys.stderr)
+            continue
+        infos.append(i_ano)
+        dados.append(d_ano)
+    if not infos:
+        return None, None
+    info = pd.concat(infos, ignore_index=True)
+    data = pd.concat(dados, ignore_index=True)
     alvo = norm(municipio)
     info = info[info["city"].map(norm) == alvo].reset_index(drop=True)
     data = data[data["gauge_code"].isin(info["gauge_code"])].reset_index(drop=True)
-
     if redes and "network" in info.columns:
         alvo_redes = {norm(r) for r in redes}
         info = info[info["network"].map(norm).isin(alvo_redes)].reset_index(drop=True)
         data = data[data["gauge_code"].isin(info["gauge_code"])].reset_index(drop=True)
-
-    info = info.drop_duplicates(subset=["gauge_code"]).reset_index(drop=True)
-    return info, data
+    return info.drop_duplicates(subset=["gauge_code"]).reset_index(drop=True), data
 
 
 def resumo_estacao(data_estacao, chirps_clim, chirps_anos, cmip6, ini, fim, min_meses, cobertura):
@@ -259,7 +233,6 @@ def resumo_estacao(data_estacao, chirps_clim, chirps_anos, cmip6, ini, fim, min_
         [chirps_anos[a] for a in comuns],
     )
 
-    media_anual_un = float(anual["mm"].mean())
     chirps_media_comuns = (
         float(np.mean([chirps_anos[a] for a in comuns])) if comuns else None
     )
@@ -268,7 +241,7 @@ def resumo_estacao(data_estacao, chirps_clim, chirps_anos, cmip6, ini, fim, min_
         "climatologiaMensal": clim,
         "anosValidos": anos_ok,
         "mesesValidos": int(len(mensal_valido)),
-        "mediaAnualUniplu": round(media_anual_un, 1),
+        "mediaAnualUniplu": round(float(anual["mm"].mean()), 1),
         "mediaAnualChirps": None if chirps_media_comuns is None else round(chirps_media_comuns, 1),
         "viesAnualPct": None if not vies_anual else round(float(np.mean(vies_anual)), 1),
         "viesMensalMedioPct": None if not vies_mensal else round(float(np.mean(vies_mensal)), 1),
