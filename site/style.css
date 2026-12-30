@@ -456,3 +456,61 @@ html[data-device="desktop"] .modal-close { width: 32px; height: 32px; top: 14px;
 /* Simulação "e se" */
 .sim-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
 .sim-row input[type="range"] { width: 100%; }
+
+/* Abas do resultado: uma seção por vez para reduzir a poluição visual */
+.result-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px; background: #fff;
+  border-radius: 12px; box-shadow: var(--shadow); position: sticky; top: -2px; z-index: 7;
+  scrollbar-width: thin;
+}
+.result-tab {
+  flex: 1 0 auto; min-height: 42px; padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.result-tab:hover { color: var(--ink); background: #f4f7fa; }
+.result-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.result-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#resultado[data-tab="resumo"] > [data-tab]:not([data-tab="resumo"]),
+#resultado[data-tab="clima"] > [data-tab]:not([data-tab="clima"]),
+#resultado[data-tab="gestao"] > [data-tab]:not([data-tab="gestao"]),
+#resultado[data-tab="orientacoes"] > [data-tab]:not([data-tab="orientacoes"]) { display: none !important; }
+
+/* Detalhes recolhíveis do painel de governança */
+.gov-detalhes { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; background: #fbfdff; }
+.gov-detalhes > summary { cursor: pointer; font-weight: 700; font-size: 13px; min-height: 30px; display: flex; align-items: center; }
+.gov-detalhes[open] > summary { margin-bottom: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+
+/* Comparação de municípios */
+.compare-add { display: flex; gap: 8px; margin: 8px 0 4px; flex-wrap: wrap; }
+.compare-add input {
+  flex: 1 1 220px; min-height: var(--tap); padding: 9px 12px; font-size: 16px; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; background: #fbfdff; outline: none;
+}
+.compare-add input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 157, 118, 0.15); }
+.compare-add .btn-action { flex: 0 0 auto; }
+.compare-wrap { overflow-x: auto; margin-top: 8px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 420px; }
+.compare-table th, .compare-table td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+.compare-table thead th { background: #f4f7fa; font-size: 11px; line-height: 1.3; }
+.compare-table tbody th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+.compare-table td { font-weight: 600; }
+.comp-remove {
+  border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 6px;
+  width: 22px; height: 22px; padding: 0; font-size: 11px; cursor: pointer; margin-left: 4px;
+}
+.comp-remove:hover { color: #b42318; border-color: #e5b4b4; }
+
+/* Rodapé com fontes visíveis */
+.foot-line { margin: 0 0 4px; }
+.foot-sources { margin: 0; }
+.foot-sources a { color: #0f6f9c; text-decoration: underline; text-underline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .result-tabs { top: 0; }
+}
+
+/* Plano de ação e guia no PDF */
+@media print {
+  .print-area h4 { font-size: 10pt; margin: 8px 0 2px; }
+  .print-area h4 + p { margin: 0 0 6px; }
+}

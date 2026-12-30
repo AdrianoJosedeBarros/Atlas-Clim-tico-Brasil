@@ -77,6 +77,18 @@ Gerado por `node scripts/06-alertas.mjs` em `data/alertas.json` (sem download no
 - **Boletim em PDF:** o botão abre a janela de impressão do navegador; escolha "Salvar como PDF". O boletim traz município, horizonte, alerta, mudanças projetadas, análogo, tabela de eventos extremos, El Niño/La Niña fortes, recomendações por tipo de risco e fontes.
 - **CSV:** `geoclima-<código IBGE>-h<horizonte>.csv`, com separador `;` e BOM para Excel em português, com cabeçalho, anomalias, perfil mensal (Tmax, Tmin, chuva), análogo, eventos extremos (base, modelo-base e futuro) e El Niño/La Niña.
 
+## Comparar, exportar, plano de ação e ativos
+
+O resultado agora é dividido em quatro abas para reduzir a poluição visual: **Resumo** (cidade, análogo, alerta, gráficos e lista), **Clima** (El Niño/La Niña e eventos extremos), **Gestão** (vulnerabilidade, simulação, comparação e plano de ação) e **Orientações** (guia, compartilhamento e ativos no mapa). Detalhes técnicos ficam em blocos recolhíveis.
+
+- **Comparar municípios:** até 3 municípios no mesmo horizonte e cenário, com temperatura, chuva, alerta, vulnerabilidade e análogo. O município selecionado entra primeiro.
+- **XLSX:** o botão "Baixar XLSX" gera um arquivo `.xlsx` com as mesmas linhas do CSV, sem biblioteca externa.
+- **Imagem PNG:** o botão "Baixar imagem" desenha um cartão-resumo em Canvas (1080×1350) para divulgação.
+- **Plano de ação em PDF:** gerado pela impressão do navegador, com prioridades, ações recomendadas e indicadores para acompanhar.
+- **Guia no boletim:** o guia rápido em linguagem simples agora também entra no boletim em PDF.
+- **Ativos no mapa:** escolas, UBS, rodovias (trechos motorway/trunk, até 300 no mapa), hidrografia e unidades de conservação do OpenStreetMap em até 20 km, com legenda e contagem. As áreas de risco (enchentes e deslizamentos) continuam sem cobertura padronizada no OpenStreetMap.
+- **Fontes no rodapé:** links diretos para IBGE, ESGF/NCI, NASA POWER, CHIRPS, NOAA ONI e OpenStreetMap.
+
 ## Avaliar a chuva histórica com o UNIPLU-BR
 
 `scripts/08-uniplu-chuva.py` (Python 3.9+) compara as séries diárias das estações do **UNIPLU-BR** (`pip install pyuniplu`; se a biblioteca não estiver instalada, o script lê os ZIPs `UF_ano` direto do HuggingFace) com o **CHIRPS v3.0** mensal da célula do município (cache em `data/raw/enso/chirps/`) e com a base do CMIP6 em `data/perfis.json`, no período 1985–2014.
@@ -98,7 +110,7 @@ Site público: https://geo-clima-analogos-climaticos-9nru2v.freebuff.site
 
 O CSS é mobile-first e a visualização fica em `<html data-device="mobile|tablet|desktop">`. No seletor **Visualização** do cabeçalho o usuário escolhe Automático, Celular, Tablet ou Desktop — pelo menu ou pelos desenhos de celular (verde), tablet (âmbar) e desktop (azul), que mostram qual layout está em uso; a escolha fica salva no navegador e no endereço (`?device=mobile|tablet|desktop`).
 
-- Mobile (até 767 px no automático): coluna única, área de toque de 48 px, safe-area (notch) e lista de análogos em cards.
+- Mobile (até 767 px no automático): coluna única, área de toque de 48 px, safe-area (notch), abas do resultado com rolagem lateral e lista de análogos em cards.
 - Tablet (768–1023 px): duas colunas (mapa + painel).
 - Desktop (a partir de 1024 px): painel lateral fixo, gráficos lado a lado e lista compacta; a partir de 1440 px (wide) ganha mais espaçamento.
 

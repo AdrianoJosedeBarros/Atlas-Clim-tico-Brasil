@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=22" />
+  <link rel="stylesheet" href="/style.css?v=23" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -98,8 +98,15 @@
         <p id="sem-dados-msg"></p>
       </div>
 
-      <div id="resultado" hidden>
-        <div class="cards">
+      <div id="resultado" data-tab="resumo" hidden>
+        <nav class="result-tabs" role="tablist" aria-label="Seções do resultado">
+          <button class="result-tab active" data-result-tab="resumo" role="tab" aria-selected="true" type="button">Resumo</button>
+          <button class="result-tab" data-result-tab="clima" role="tab" aria-selected="false" type="button">Clima</button>
+          <button class="result-tab" data-result-tab="gestao" role="tab" aria-selected="false" type="button">Gestão</button>
+          <button class="result-tab" data-result-tab="orientacoes" role="tab" aria-selected="false" type="button">Orientações</button>
+        </nav>
+
+        <div class="cards" data-tab="resumo">
           <article class="card">
             <h2>Cidade selecionada</h2>
             <h3 id="cidade-nome"></h3>
@@ -114,7 +121,7 @@
           </article>
         </div>
 
-        <div class="stats">
+        <div class="stats" data-tab="resumo">
           <div class="stat">
             <div class="stat-icon">🌡️</div>
             <div class="stat-value" id="st-tempmedia"></div>
@@ -137,7 +144,7 @@
           </div>
         </div>
 
-        <section class="chart-card enso-card" id="enso-card">
+        <section class="chart-card enso-card" id="enso-card" data-tab="clima">
           <h2>El Niño e La Niña fortes (1985–2014)</h2>
           <p class="meta" id="enso-anos"></p>
           <div class="enso-grid">
@@ -147,7 +154,7 @@
           <p class="meta" id="enso-nota"></p>
         </section>
 
-        <section class="chart-card extremos-card" id="extremos-card" hidden>
+        <section class="chart-card extremos-card" id="extremos-card" data-tab="clima" hidden>
           <h2>Eventos extremos: observado e projetado</h2>
           <p class="meta" id="extremos-periodo"></p>
           <div class="extremos-grid">
@@ -167,7 +174,7 @@
           <p class="meta" id="extremos-nota"></p>
         </section>
 
-        <section class="chart-card boletim-card" id="boletim-card" hidden>
+        <section class="chart-card boletim-card" id="boletim-card" data-tab="resumo" hidden>
           <h2>Alerta e boletim municipal</h2>
           <p class="meta" id="boletim-periodo"></p>
           <div id="alerta-box"></div>
@@ -175,11 +182,12 @@
           <div class="boletim-acoes">
             <button id="btn-boletim" class="btn-action btn-primary" type="button">Boletim em PDF</button>
             <button id="btn-csv" class="btn-action" type="button">Baixar CSV</button>
+            <button id="btn-xlsx" class="btn-action" type="button">Baixar XLSX</button>
           </div>
           <p class="meta" id="boletim-nota"></p>
         </section>
 
-        <section class="chart-card painel-card" id="painel-card" hidden>
+        <section class="chart-card painel-card" id="painel-card" data-tab="gestao" hidden>
           <h2>Painel de governança municipal</h2>
           <p class="meta" id="painel-sub"></p>
           <div class="painel-resumo">
@@ -187,8 +195,11 @@
             <p id="painel-posicao" class="meta"></p>
           </div>
           <div id="painel-dims"></div>
-          <div id="painel-indicadores"></div>
-          <p class="meta" id="painel-fontes"></p>
+          <details class="gov-detalhes" id="indicadores-detalhes">
+            <summary>Indicadores por dimensão</summary>
+            <div id="painel-indicadores"></div>
+            <p class="meta" id="painel-fontes"></p>
+          </details>
           <details class="gov-detalhes" id="gov-detalhes">
             <summary>Governança e prioridades</summary>
             <p class="meta" id="gov-posicao"></p>
@@ -198,9 +209,7 @@
             <div class="boletim-acoes">
               <button id="btn-ranking-csv" class="btn-action" type="button">Baixar ranking (CSV)</button>
               <button id="btn-ver-vuln-mapa" class="btn-action" type="button">Ver no mapa</button>
-              <button id="btn-ativos-mapa" class="btn-action" type="button">Ativos (escolas e UBS)</button>
             </div>
-            <p class="meta" id="ativos-nota"></p>
           </details>
           <details class="gov-detalhes" id="sim-detalhes">
             <summary>Simulação “e se”</summary>
@@ -214,18 +223,48 @@
           </details>
         </section>
 
-        <section class="chart-card guia-card" id="guia-card" hidden>
+        <section class="chart-card compare-card" id="compare-card" data-tab="gestao" hidden>
+          <h2>Comparar municípios</h2>
+          <p class="meta">Compare até 3 municípios no mesmo horizonte e cenário. O município selecionado entra primeiro.</p>
+          <div class="compare-add">
+            <input id="comp-busca" list="lista-municipios" type="search" placeholder="Nome ou código IBGE" autocomplete="off" aria-label="Município para comparar" />
+            <button id="btn-comp-add" class="btn-action" type="button">Adicionar</button>
+          </div>
+          <datalist id="lista-municipios"></datalist>
+          <p class="meta" id="comp-feedback" role="status" aria-live="polite"></p>
+          <div class="compare-wrap" id="comp-tabela"></div>
+        </section>
+
+        <section class="chart-card plano-card" id="plano-card" data-tab="gestao">
+          <h2>Plano de ação municipal</h2>
+          <p class="meta">Gera um PDF curto com prioridades, ações recomendadas e indicadores para acompanhar.</p>
+          <div class="boletim-acoes">
+            <button id="btn-plano" class="btn-action btn-primary" type="button">Plano de ação em PDF</button>
+          </div>
+        </section>
+
+        <section class="chart-card guia-card" id="guia-card" data-tab="orientacoes" hidden>
           <h2>Guia rápido: entenda e se prepare</h2>
           <p class="meta" id="guia-sub"></p>
           <div class="guia-conteudo" id="guia-conteudo"></div>
           <div class="guia-acoes">
             <button id="btn-compartilhar" class="btn-action btn-primary" type="button">Compartilhar link</button>
             <button id="btn-copiar-link" class="btn-action" type="button">Copiar link</button>
+            <button id="btn-imagem" class="btn-action" type="button">Baixar imagem</button>
           </div>
           <p class="meta" id="guia-feedback" role="status" aria-live="polite"></p>
         </section>
 
-        <div class="charts">
+        <section class="chart-card ativos-card" id="ativos-card" data-tab="orientacoes">
+          <h2>Ativos e territórios sensíveis</h2>
+          <p class="meta">Mostra no mapa escolas, UBS, rodovias, hidrografia e unidades de conservação em até 20 km, cruzados com o clima projetado. Fonte: OpenStreetMap.</p>
+          <div class="boletim-acoes">
+            <button id="btn-ativos-mapa" class="btn-action" type="button">Ativos no mapa</button>
+          </div>
+          <p class="meta" id="ativos-nota"></p>
+        </section>
+
+        <div class="charts" data-tab="resumo">
         <section class="chart-card">
           <h2>Temperatura máxima mensal (°C)</h2>
           <div class="legend">
@@ -245,7 +284,7 @@
         </section>
         </div>
 
-        <section class="top-list">
+        <section class="top-list" data-tab="resumo">
           <h2>Outros análogos próximos</h2>
           <ol id="top-analogos"></ol>
         </section>
@@ -254,7 +293,7 @@
   </main>
 
   <footer class="foot">
-    <span id="foot-info"></span>
+    <div id="foot-info"></div>
   </footer>
 
   <div id="modal" class="modal" hidden>
@@ -268,7 +307,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=22"></script>
-  <script src="/app.js?v=22"></script>
+  <script src="/api-local.js?v=23"></script>
+  <script src="/app.js?v=23"></script>
 </body>
 </html>
