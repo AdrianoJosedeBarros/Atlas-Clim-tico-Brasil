@@ -452,3 +452,7 @@ html[data-device="desktop"] .modal-close { width: 32px; height: 32px; top: 14px;
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Simulação "e se" */
+.sim-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+.sim-row input[type="range"] { width: 100%; }

@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=21" />
+  <link rel="stylesheet" href="/style.css?v=22" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -202,6 +202,16 @@
             </div>
             <p class="meta" id="ativos-nota"></p>
           </details>
+          <details class="gov-detalhes" id="sim-detalhes">
+            <summary>Simulação “e se”</summary>
+            <p class="meta">Ajuste as dimensões para testar uma mudança e ver o índice mudar. 100 = mais vulnerável.</p>
+            <div class="sim-row"><label for="sim-exp">Exposição climática</label><input id="sim-exp" type="range" min="0" max="100" step="1"><span id="sim-exp-val"></span></div>
+            <div class="sim-row"><label for="sim-soc">Social</label><input id="sim-soc" type="range" min="0" max="100" step="1"><span id="sim-soc-val"></span></div>
+            <div class="sim-row"><label for="sim-hab">Habitação e saneamento</label><input id="sim-hab" type="range" min="0" max="100" step="1"><span id="sim-hab-val"></span></div>
+            <div class="sim-row"><label for="sim-ins">Capacidade institucional</label><input id="sim-ins" type="range" min="0" max="100" step="1"><span id="sim-ins-val"></span></div>
+            <p class="meta" id="sim-resultado"></p>
+            <button id="btn-sim-reset" class="btn-action" type="button">Restaurar valores atuais</button>
+          </details>
         </section>
 
         <section class="chart-card guia-card" id="guia-card" hidden>
@@ -258,7 +268,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=21"></script>
-  <script src="/app.js?v=21"></script>
+  <script src="/api-local.js?v=22"></script>
+  <script src="/app.js?v=22"></script>
 </body>
 </html>

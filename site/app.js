@@ -738,6 +738,7 @@
     ).join('');
     $('painel-fontes').textContent = `Fontes: IBGE Censo 2022 e IBGE MUNIC 2020/2021 (dados oficiais por município); alerta, temperatura e eventos extremos do próprio Geo Clima. ${v.metodo || ''}`;
     renderGovernanca(res);
+    renderSimulacao(res);
   }
 
   async function renderGovernanca(res) {
@@ -876,6 +877,51 @@ out center;`;
     state.ativosVisiveis = true;
     if (btn) btn.textContent = 'Ocultar ativos';
     if (nota) nota.textContent = `Ativos carregados em até 20 km: ${escolas} escola(s) e ${saude} unidade(s) de saúde. Fonte: OpenStreetMap (dados da comunidade).`;
+  }
+
+  function renderSimulacao(res) {
+    const v = res.vulnerabilidade;
+    if (!v) return;
+    const d = v.dimensoes || {};
+    const sliders = {
+      exp: $('sim-exp'), soc: $('sim-soc'), hab: $('sim-hab'), ins: $('sim-ins'),
+    };
+    if (!sliders.exp) return;
+    const init = {
+      exp: Math.round(Number.isFinite(d.exposicao) ? d.exposicao : 0),
+      soc: Math.round(Number.isFinite(d.social) ? d.social : 0),
+      hab: Math.round(Number.isFinite(d.habitacional) ? d.habitacional : 0),
+      ins: Math.round(Number.isFinite(d.institucional) ? d.institucional : 0),
+    };
+    const vals = { ...init };
+    const labels = {
+      exp: $('sim-exp-val'), soc: $('sim-soc-val'), hab: $('sim-hab-val'), ins: $('sim-ins-val'),
+    };
+    const classeDo = (idx) => (idx < 25 ? 'Baixa' : idx < 50 ? 'Média' : idx < 75 ? 'Alta' : 'Muito alta');
+    const atualizar = () => {
+      const idx = Math.round(vals.exp * 0.30 + vals.soc * 0.25 + vals.hab * 0.25 + vals.ins * 0.20);
+      const delta = idx - Math.round(v.indice);
+      const sinal = delta > 0 ? '+' : '';
+      if ($('sim-resultado')) {
+        $('sim-resultado').textContent = `Novo índice: ${idx} (${classeDo(idx)}) · mudança ${sinal}${delta} em relação a ${Math.round(v.indice)}.`;
+      }
+      Object.keys(labels).forEach((k) => { if (labels[k]) labels[k].textContent = vals[k]; });
+    };
+    Object.keys(sliders).forEach((k) => {
+      if (sliders[k]) {
+        sliders[k].value = init[k];
+        sliders[k].oninput = (e) => { vals[k] = +e.target.value; if (labels[k]) labels[k].textContent = vals[k]; atualizar(); };
+      }
+    });
+    Object.keys(labels).forEach((k) => { if (labels[k]) labels[k].textContent = init[k]; });
+    const btn = $('btn-sim-reset');
+    if (btn) {
+      btn.onclick = () => {
+        Object.keys(vals).forEach((k) => { vals[k] = init[k]; if (sliders[k]) sliders[k].value = init[k]; if (labels[k]) labels[k].textContent = init[k]; });
+        atualizar();
+      };
+    }
+    atualizar();
   }
 
   function urlAtual() {
@@ -1050,7 +1096,7 @@ out center;`;
         <li><b>Eventos extremos:</b> base observada 1985–2014 com NASA POWER (série diária de T2M_MAX e PRECTOTCORR, reanálise MERRA-2, no ponto da célula) e CHIRPS v3.0 (chuva mensal, média da área da célula). Projetado com CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5 — séries diárias de tasmax e pr e mensais de pr, via OPeNDAP do ESGF/NCI (mesmo modelo e cenário dos análogos). <b>SPI-12:</b> somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014 (CHIRPS no observado; CMIP6 no projetado); seca severa ou extrema = SPI-12 ≤ −1,5; chuva muito acima do normal = SPI-12 ≥ +1,5. <b>Dias secos consecutivos:</b> maior sequência anual de dias com chuva < 1 mm (média anual e maior do período). <b>Ondas de calor:</b> 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. A API de projeção do NASA POWER não tem dados para o Brasil.</li>
       </ul>
       <h3>Painel de governança (vulnerabilidade)</h3>
-      <p>Índice de 0 a 100 por município (100 = mais vulnerável), calculado com IBGE Censo 2022 (rendimento domiciliar per capita, analfabetismo, envelhecimento, população preta e parda, favelas, água, esgoto, lixo e paredes), IBGE MUNIC 2020/2021 (Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação ambiental) e a exposição climática do próprio app (alerta, ΔT, ondas de calor, seca e chuva extrema). Cada indicador vira percentil nacional (100 = pior); a renda domiciliar per capita usa o percentil invertido (maior renda = menor vulnerabilidade). O índice é a média ponderada: exposição 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice em cada horizonte). No mapa, a camada "Vulnerabilidade" colore os municípios por classe.</p>
+      <p>Índice de 0 a 100 por município (100 = mais vulnerável), calculado com IBGE Censo 2022 (rendimento domiciliar per capita, analfabetismo, envelhecimento, população preta e parda, favelas, água, esgoto, lixo e paredes), IBGE MUNIC 2020/2021 (Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação ambiental) e a exposição climática do próprio app (alerta, ΔT, ondas de calor, seca e chuva extrema). Cada indicador vira percentil nacional (100 = pior); a renda domiciliar per capita usa o percentil invertido (maior renda = menor vulnerabilidade). O índice é a média ponderada: exposição 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice em cada horizonte). No mapa, a camada "Vulnerabilidade" colore os municípios por classe. A simulação "e se" permite ajustar as quatro dimensões para testar uma mudança e ver o índice mudar.</p>
       <h3>Ativos críticos (escolas e UBS)</h3>
       <p>Para apoiar o consórcio, o painel pode buscar escolas e unidades de saúde do OpenStreetMap em até 20 km do município selecionado. Os dados são da comunidade e podem estar incompletos. A busca tem limite de 12 segundos e fica em cache por 10 minutos. Áreas de risco (enchentes, deslizamentos) não estão disponíveis de forma padronizada no OpenStreetMap. O ranking dos municípios mais vulneráveis pode ser baixado em CSV para uso em planos de ação e monitoramento.</p>
       <h3>Método</h3>
