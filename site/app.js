@@ -21,6 +21,9 @@
     mapaCache: {},
     vulnMapaCache: {},
     camada: 'analogos',
+    ativosVisiveis: false,
+    ativosReqId: 0,
+    ativosCache: new Map(),
     camadas: null,
     reqId: 0,
     ultimo: null,
@@ -33,6 +36,7 @@
 
   const dotsLayer = L.layerGroup().addTo(map);
   const hiLayer = L.layerGroup().addTo(map);
+  const assetsLayer = L.layerGroup();
 
   // ---------- Visualização (automático / celular / tablet / desktop) ----------
   const DEVICE_KEY = 'geoclima-device';
@@ -733,6 +737,145 @@
       itens.map(([r, val]) => `<div class="ind-row"><span>${esc(r)}</span><b>${esc(val)}</b></div>`).join('') + '</div>'
     ).join('');
     $('painel-fontes').textContent = `Fontes: IBGE Censo 2022 e IBGE MUNIC 2020/2021 (dados oficiais por município); alerta, temperatura e eventos extremos do próprio Geo Clima. ${v.metodo || ''}`;
+    renderGovernanca(res);
+  }
+
+  async function renderGovernanca(res) {
+    const box = $('gov-detalhes');
+    if (!box) return;
+    const v = res.vulnerabilidade;
+    const pos = $('gov-posicao'), pri = $('gov-prioridades'), rk = $('gov-ranking');
+    if (pos) pos.textContent = `Posição do município: ${nf0.format(v.posicao)}º entre ${nf0.format(v.avaliados)} (1º = mais vulnerável).`;
+    const d = v.dimensoes || {};
+    const prioridades = [];
+    if (Number.isFinite(d.social) && d.social >= 60) prioridades.push('Social: renda, alfabetização ou envelhecimento acima da média nacional. Priorizar renda, educação de jovens e adultos e cuidado de idosos.');
+    if (Number.isFinite(d.habitacional) && d.habitacional >= 60) prioridades.push('Habitação e saneamento: déficit de água, esgoto, coleta de lixo ou moradia precária. Priorizar saneamento básico e moradia digna.');
+    if (Number.isFinite(d.institucional) && d.institucional >= 60) prioridades.push('Capacidade institucional: falta de plano, conselho ou legislação ambiental. Priorizar plano de gestão de riscos e conselho municipal.');
+    if (Number.isFinite(d.exposicao) && d.exposicao >= 60) prioridades.push('Exposição climática: alertas, ondas de calor ou secas acima da média. Priorizar monitoramento e alerta precoce.');
+    if (!prioridades.length) prioridades.push('Vulnerabilidade geral baixa. Manter monitoramento e revisar periodicamente.');
+    if (pri) pri.innerHTML = '<p class="meta"><strong>Prioridades sugeridas</strong></p><ul>' + prioridades.map((p) => `<li>${esc(p)}</li>`).join('') + '</ul>';
+    let pontos = [];
+    try {
+      const r = await window.ApiLocal.get(`/api/mapa-vulnerabilidade?horizonte=${state.horizonte}`);
+      pontos = (r && r.pontos) ? r.pontos : [];
+    } catch (e) { pontos = []; }
+    pontos.sort((a, b) => b.i - a.i);
+    const top = pontos.slice(0, 10);
+    if (rk) rk.innerHTML = top.map((p, i) => `<li>${i + 1}. ${esc(p.n)} — ${esc(p.uf)} · índice ${nf0.format(p.i)} · classe ${p.cl + 1}</li>`).join('');
+    state.govRanking = pontos;
+    const btnMapa = $('btn-ver-vuln-mapa');
+    const btnAtivos = $('btn-ativos-mapa');
+    if (btnAtivos) {
+      btnAtivos.onclick = () => toggleAtivos(res);
+    }
+    if (btnMapa) {
+      btnMapa.onclick = () => {
+        if (state.camada !== 'vulnerabilidade') {
+          state.camada = 'vulnerabilidade';
+          atualizarCamadas();
+          renderMapa();
+        }
+      };
+    }
+    const btn = $('btn-ranking-csv');
+    if (btn) {
+      btn.onclick = () => {
+        const rows = [['posicao', 'codigo', 'municipio', 'uf', 'indice', 'classe']];
+        state.govRanking.forEach((p, i) => rows.push([i + 1, p.c, p.n, p.uf, p.i, p.cl + 1]));
+        const csv = '\uFEFF' + rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ranking-vulnerabilidade-h${state.horizonte}.csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      };
+    }
+  }
+
+  async function toggleAtivos(res) {
+    const nota = $('ativos-nota');
+    const btn = $('btn-ativos-mapa');
+    if (state.ativosVisiveis) {
+      assetsLayer.clearLayers();
+      if (map.hasLayer(assetsLayer)) map.removeLayer(assetsLayer);
+      state.ativosVisiveis = false;
+      if (btn) btn.textContent = 'Ativos (escolas e UBS)';
+      if (nota) nota.textContent = '';
+      return;
+    }
+    const m = res.municipio;
+    if (!Number.isFinite(m.lat) || !Number.isFinite(m.lon)) {
+      if (nota) nota.textContent = 'Sem coordenadas para este município.';
+      return;
+    }
+    if (btn) btn.textContent = 'Carregando ativos…';
+  const codigo = m.codigo;
+  const reqId = ++state.ativosReqId;
+  const radius = 20000;
+  const cacheKey = `${codigo}|${radius}`;
+  const cached = state.ativosCache.get(cacheKey);
+  const cacheValido = cached && (Date.now() - cached.ts < 10 * 60 * 1000);
+  const q = `[out:json][timeout:25];
+(
+  node["amenity"="school"](around:${radius},${m.lat},${m.lon});
+  way["amenity"="school"](around:${radius},${m.lat},${m.lon});
+  node["amenity"="hospital"](around:${radius},${m.lat},${m.lon});
+  way["amenity"="hospital"](around:${radius},${m.lat},${m.lon});
+  node["amenity"="clinic"](around:${radius},${m.lat},${m.lon});
+  way["amenity"="clinic"](around:${radius},${m.lat},${m.lon});
+  node["healthcare"="health_post"](around:${radius},${m.lat},${m.lon});
+  way["healthcare"="health_post"](around:${radius},${m.lat},${m.lon});
+);
+out center;`;
+  let data = null;
+  if (cacheValido) {
+    data = cached.data;
+  } else {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const resp = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(q),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      data = await resp.json();
+      state.ativosCache.set(cacheKey, { ts: Date.now(), data });
+    } catch (e) {
+      clearTimeout(timer);
+      if (reqId !== state.ativosReqId || state.selecionado !== codigo) return;
+      if (btn) btn.textContent = 'Ativos (escolas e UBS)';
+      if (nota) nota.textContent = 'Não foi possível carregar os ativos agora. Tente novamente em instantes.';
+      return;
+    }
+  }
+  if (reqId !== state.ativosReqId || state.selecionado !== codigo) return;
+    assetsLayer.clearLayers();
+    let escolas = 0, saude = 0;
+    const elementos = data?.elements || [];
+    for (const el of elementos) {
+      const lat = Number.isFinite(el.lat) ? el.lat : el.center?.lat;
+      const lon = Number.isFinite(el.lon) ? el.lon : el.center?.lon;
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const amenity = el.tags?.amenity;
+      const nome = el.tags?.name || (amenity === 'school' ? 'Escola' : 'Unidade de saúde');
+      const isSchool = amenity === 'school';
+      if (isSchool) escolas++; else saude++;
+      const marker = L.circleMarker([lat, lon], {
+        radius: 5, color: '#ffffff', weight: 1.5,
+        fillColor: isSchool ? '#2b6cb0' : '#c0392b', fillOpacity: 0.85,
+      });
+      marker.bindTooltip(`${esc(nome)}${el.tags?.operator ? ' · ' + esc(el.tags.operator) : ''}`, { direction: 'top', offset: [0, -6] });
+      assetsLayer.addLayer(marker);
+    }
+    if (!map.hasLayer(assetsLayer)) assetsLayer.addTo(map);
+    state.ativosVisiveis = true;
+    if (btn) btn.textContent = 'Ocultar ativos';
+    if (nota) nota.textContent = `Ativos carregados em até 20 km: ${escolas} escola(s) e ${saude} unidade(s) de saúde. Fonte: OpenStreetMap (dados da comunidade).`;
   }
 
   function urlAtual() {
@@ -794,6 +937,13 @@
     const m = state.porCodigo.get(String(codigo));
     if (!m) return;
     state.selecionado = m.codigo;
+    if (state.ativosVisiveis) {
+      assetsLayer.clearLayers();
+      if (map.hasLayer(assetsLayer)) map.removeLayer(assetsLayer);
+      state.ativosVisiveis = false;
+      const b = $('btn-ativos-mapa'); if (b) b.textContent = 'Ativos (escolas e UBS)';
+      const n = $('ativos-nota'); if (n) n.textContent = '';
+    }
     $('busca').value = `${m.nome} — ${m.uf}`;
     $('sugestoes').hidden = true;
     const qs = new URLSearchParams({ m: m.codigo, h: String(state.horizonte) });
@@ -901,6 +1051,8 @@
       </ul>
       <h3>Painel de governança (vulnerabilidade)</h3>
       <p>Índice de 0 a 100 por município (100 = mais vulnerável), calculado com IBGE Censo 2022 (rendimento domiciliar per capita, analfabetismo, envelhecimento, população preta e parda, favelas, água, esgoto, lixo e paredes), IBGE MUNIC 2020/2021 (Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação ambiental) e a exposição climática do próprio app (alerta, ΔT, ondas de calor, seca e chuva extrema). Cada indicador vira percentil nacional (100 = pior); a renda domiciliar per capita usa o percentil invertido (maior renda = menor vulnerabilidade). O índice é a média ponderada: exposição 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice em cada horizonte). No mapa, a camada "Vulnerabilidade" colore os municípios por classe.</p>
+      <h3>Ativos críticos (escolas e UBS)</h3>
+      <p>Para apoiar o consórcio, o painel pode buscar escolas e unidades de saúde do OpenStreetMap em até 20 km do município selecionado. Os dados são da comunidade e podem estar incompletos. A busca tem limite de 12 segundos e fica em cache por 10 minutos. Áreas de risco (enchentes, deslizamentos) não estão disponíveis de forma padronizada no OpenStreetMap. O ranking dos municípios mais vulneráveis pode ser baixado em CSV para uso em planos de ação e monitoramento.</p>
       <h3>Método</h3>
       <ul>
         <li>${esc(m.distancia)}</li>

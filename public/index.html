@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=16" />
+  <link rel="stylesheet" href="/style.css?v=21" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -189,6 +189,19 @@
           <div id="painel-dims"></div>
           <div id="painel-indicadores"></div>
           <p class="meta" id="painel-fontes"></p>
+          <details class="gov-detalhes" id="gov-detalhes">
+            <summary>Governança e prioridades</summary>
+            <p class="meta" id="gov-posicao"></p>
+            <div id="gov-prioridades"></div>
+            <p class="meta"><strong>Municípios mais vulneráveis (top 10)</strong></p>
+            <ol id="gov-ranking" class="gov-ranking"></ol>
+            <div class="boletim-acoes">
+              <button id="btn-ranking-csv" class="btn-action" type="button">Baixar ranking (CSV)</button>
+              <button id="btn-ver-vuln-mapa" class="btn-action" type="button">Ver no mapa</button>
+              <button id="btn-ativos-mapa" class="btn-action" type="button">Ativos (escolas e UBS)</button>
+            </div>
+            <p class="meta" id="ativos-nota"></p>
+          </details>
         </section>
 
         <section class="chart-card guia-card" id="guia-card" hidden>
@@ -245,7 +258,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=16"></script>
-  <script src="/app.js?v=16"></script>
+  <script src="/api-local.js?v=21"></script>
+  <script src="/app.js?v=21"></script>
 </body>
 </html>
