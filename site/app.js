@@ -514,6 +514,7 @@
       add('vulnerabilidade', 'Social', '', '0-100', '', '', v.dimensoes?.social);
       add('vulnerabilidade', 'Habitação e saneamento', '', '0-100', '', '', v.dimensoes?.habitacional);
       add('vulnerabilidade', 'Capacidade institucional', '', '0-100', '', '', v.dimensoes?.institucional);
+      add('vulnerabilidade', 'Rendimento domiciliar nominal mensal per capita', '', 'R$/mês', '', '', v.indicadores?.renda, 'Censo 2022; maior renda = menor vulnerabilidade no índice');
       add('vulnerabilidade', 'Pessoas de 15 anos ou mais não alfabetizadas', '', '%', '', '', v.indicadores?.analfabetismo);
       add('vulnerabilidade', 'Domicílios sem ligação à rede de água', '', '%', '', '', v.indicadores?.semAgua);
       add('vulnerabilidade', 'Domicílios com esgotamento inadequado', '', '%', '', '', v.indicadores?.esgotoInad);
@@ -567,6 +568,7 @@
         <tr><th>Índice (0–100)</th><td>${nf0.format(v.indice)} (${esc(v.classes?.find((c) => c.id === v.classe)?.rotulo || '—')})</td><th>Posição</th><td>${nf0.format(v.posicao)}º de ${nf0.format(v.avaliados)} municípios</td></tr>
         <tr><th>Exposição climática</th><td>${Number.isFinite(v.dimensoes?.exposicao) ? nf0.format(v.dimensoes.exposicao) : '—'}</td><th>Social</th><td>${Number.isFinite(v.dimensoes?.social) ? nf0.format(v.dimensoes.social) : '—'}</td></tr>
         <tr><th>Habitação e saneamento</th><td>${Number.isFinite(v.dimensoes?.habitacional) ? nf0.format(v.dimensoes.habitacional) : '—'}</td><th>Capacidade institucional</th><td>${Number.isFinite(v.dimensoes?.institucional) ? nf0.format(v.dimensoes.institucional) : '—'}</td></tr>
+        <tr><th>Renda domiciliar per capita</th><td>${Number.isFinite(v.indicadores?.renda) ? 'R$ ' + nf1.format(v.indicadores.renda) : '—'}</td><th>Pessoas de 15+ não alfabetizadas</th><td>${Number.isFinite(v.indicadores?.analfabetismo) ? nf1.format(v.indicadores.analfabetismo) + '%' : '—'}</td></tr>
       </tbody></table>` : '';
     const agora = new Date().toLocaleString('pt-BR');
     return `
@@ -707,6 +709,7 @@
         ['Meses com chuva muito acima do normal', pct(ex.chuvaPct)],
       ]],
       ['Social', [
+        ['Rendimento domiciliar per capita (Censo 2022)', Number.isFinite(ind.renda) ? 'R$ ' + nf1.format(ind.renda) : '—'],
         ['Pessoas de 15+ não alfabetizadas', pct(ind.analfabetismo)],
         ['Índice de envelhecimento (idosos/100 jovens)', num1(ind.envelhecimento)],
         ['População preta e parda', pct(ind.racaPP)],
@@ -897,7 +900,7 @@
         <li><b>Eventos extremos:</b> base observada 1985–2014 com NASA POWER (série diária de T2M_MAX e PRECTOTCORR, reanálise MERRA-2, no ponto da célula) e CHIRPS v3.0 (chuva mensal, média da área da célula). Projetado com CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5 — séries diárias de tasmax e pr e mensais de pr, via OPeNDAP do ESGF/NCI (mesmo modelo e cenário dos análogos). <b>SPI-12:</b> somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014 (CHIRPS no observado; CMIP6 no projetado); seca severa ou extrema = SPI-12 ≤ −1,5; chuva muito acima do normal = SPI-12 ≥ +1,5. <b>Dias secos consecutivos:</b> maior sequência anual de dias com chuva < 1 mm (média anual e maior do período). <b>Ondas de calor:</b> 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. A API de projeção do NASA POWER não tem dados para o Brasil.</li>
       </ul>
       <h3>Painel de governança (vulnerabilidade)</h3>
-      <p>Índice de 0 a 100 por município (100 = mais vulnerável), calculado com IBGE Censo 2022 (analfabetismo, envelhecimento, população preta e parda, favelas, água, esgoto, lixo e paredes), IBGE MUNIC 2020/2021 (Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação ambiental) e a exposição climática do próprio app (alerta, ΔT, ondas de calor, seca e chuva extrema). Cada indicador vira percentil nacional (100 = pior). O índice é a média ponderada: exposição 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice em cada horizonte). No mapa, a camada "Vulnerabilidade" colore os municípios por classe.</p>
+      <p>Índice de 0 a 100 por município (100 = mais vulnerável), calculado com IBGE Censo 2022 (rendimento domiciliar per capita, analfabetismo, envelhecimento, população preta e parda, favelas, água, esgoto, lixo e paredes), IBGE MUNIC 2020/2021 (Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação ambiental) e a exposição climática do próprio app (alerta, ΔT, ondas de calor, seca e chuva extrema). Cada indicador vira percentil nacional (100 = pior); a renda domiciliar per capita usa o percentil invertido (maior renda = menor vulnerabilidade). O índice é a média ponderada: exposição 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice em cada horizonte). No mapa, a camada "Vulnerabilidade" colore os municípios por classe.</p>
       <h3>Método</h3>
       <ul>
         <li>${esc(m.distancia)}</li>

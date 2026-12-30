@@ -13,7 +13,9 @@
 // Dimensões:
 //   exposição climática (30%)  - percentil de alerta, ΔT média, dias de calor,
 //                                meses de seca severa e de chuva muito acima do normal;
-//   social (25%)               - analfabetismo, envelhecimento, % preta+parda, favelas;
+//   social (25%)               - analfabetismo, envelhecimento, % preta+parda, favelas
+//                                e rendimento domiciliar per capita (invertido:
+//                                maior renda = menor vulnerabilidade);
 //   habitação e saneamento (25%) - % sem água de rede, esgoto inadequado,
 //                                lixo sem coleta, paredes precárias;
 //   capacidade institucional (20%) - 100 × (1 − média de Plano Diretor,
@@ -55,6 +57,7 @@ const FONTES = [
       { k: 'lixo', url: '/9814/periodos/2022/variaveis/381?localidades=N6[all]&classificacao=67[10972,72120,72121]|2661[32776]' },
       { k: 'paredes', url: '/9928/periodos/2022/variaveis/381?localidades=N6[all]&classificacao=137[13233,73074,73075,73076,2876,13226]|63[95826]|125[2932]' },
       { k: 'favela', url: '/9887/periodos/2022/variaveis/1009612?localidades=N6[all]&classificacao=3[59993]' },
+      { k: 'renda', url: '/10295/periodos/2022/variaveis/13431?localidades=N6[all]&classificacao=2[6794]|86[95251]|58[95253]' },
     ],
   },
   {
@@ -112,16 +115,18 @@ function extrair(json, ano) {
 let cache = null;
 try { cache = JSON.parse(await fs.readFile(CACHE, 'utf8')); } catch (e) {}
 if (!cache || !cache.agregados || FORCE) {
-  console.log('Baixando dados oficiais do IBGE (Censo 2022 e MUNIC 2021)...');
   cache = { coletadoEm: new Date().toISOString(), agregados: {} };
-  for (const f of FONTES) {
-    for (const a of f.agregados) {
-      process.stdout.write(`  ${a.k}... `);
-      const json = await baixarAgregado(a.url);
-      cache.agregados[a.k] = extrair(json, a.ano || f.ano);
-      console.log(`${Object.keys(cache.agregados[a.k]).length} municípios`);
-    }
+}
+const faltando = FONTES.flatMap((f) => f.agregados.filter((a) => !cache.agregados[a.k]).map((a) => ({ ...a, ano: a.ano || f.ano })));
+if (faltando.length) {
+  console.log('Baixando dados oficiais do IBGE (Censo 2022 e MUNIC 2021)...');
+  for (const a of faltando) {
+    process.stdout.write(`  ${a.k}... `);
+    const json = await baixarAgregado(a.url);
+    cache.agregados[a.k] = extrair(json, a.ano);
+    console.log(`${Object.keys(cache.agregados[a.k]).length} municípios`);
   }
+  cache.coletadoEm = new Date().toISOString();
   await fs.mkdir(path.dirname(CACHE), { recursive: true });
   await fs.writeFile(CACHE, JSON.stringify(cache));
   console.log(`Cache: ${path.relative(ROOT, CACHE)}`);
@@ -175,6 +180,9 @@ function indicadoresDe(cod) {
   const fav = val('favela', cod);
   const favela = Object.keys(fav).length ? round1(pick(fav, '3_59993') ?? 0) : 0;
 
+  const ren = val('renda', cod);
+  const renda = Object.values(ren)[0] ?? null;
+
   const sim = (o, chave) => (Object.keys(o).length ? (Number(pick(o, chave)) === 1 ? 1 : 0) : null);
   const planoDiretor = sim(val('planoDiretor', cod), '1480_58279');
   const gestaoRisco = sim(val('gestaoRisco', cod), '1235_51165');
@@ -182,7 +190,7 @@ function indicadoresDe(cod) {
   const legislacaoAmb = sim(val('legislacaoAmb', cod), '1169_50657');
 
   return {
-    populacao: pop, envelhecimento, analfabetismo, racaPP, favela,
+    populacao: pop, envelhecimento, analfabetismo, racaPP, favela, renda,
     semAgua, esgotoInad, lixoInad, paredeInad,
     planoDiretor, gestaoRisco, conselhoMA, legislacaoAmb,
   };
@@ -215,7 +223,7 @@ for (const m of municipios) indPorMunicipio[m.codigo] = indicadoresDe(m.codigo);
 
 // Percentis fixos (Censo e MUNIC).
 const mapasSociais = {
-  analfabetismo: new Map(), envelhecimento: new Map(), racaPP: new Map(), favela: new Map(),
+  analfabetismo: new Map(), envelhecimento: new Map(), racaPP: new Map(), favela: new Map(), renda: new Map(),
 };
 const mapasHab = { semAgua: new Map(), esgotoInad: new Map(), lixoInad: new Map(), paredeInad: new Map() };
 for (const m of municipios) {
@@ -224,6 +232,7 @@ for (const m of municipios) {
   mapasSociais.envelhecimento.set(m.codigo, i.envelhecimento);
   mapasSociais.racaPP.set(m.codigo, i.racaPP);
   mapasSociais.favela.set(m.codigo, i.favela);
+  mapasSociais.renda.set(m.codigo, i.renda);
   mapasHab.semAgua.set(m.codigo, i.semAgua);
   mapasHab.esgotoInad.set(m.codigo, i.esgotoInad);
   mapasHab.lixoInad.set(m.codigo, i.lixoInad);
@@ -235,7 +244,13 @@ const pHab = Object.fromEntries(Object.entries(mapasHab).map(([k, m]) => [k, per
 const socialDe = {}, habitDe = {}, institDe = {};
 for (const m of municipios) {
   const c = m.codigo;
-  socialDe[c] = media(['analfabetismo', 'envelhecimento', 'racaPP', 'favela'].map((k) => pSociais[k].get(c)));
+  // Renda entra invertida: maior renda = menor vulnerabilidade.
+  const pRenda = pSociais.renda.get(c);
+  socialDe[c] = media([
+    pSociais.analfabetismo.get(c), pSociais.envelhecimento.get(c),
+    pSociais.racaPP.get(c), pSociais.favela.get(c),
+    Number.isFinite(pRenda) ? 100 - pRenda : undefined,
+  ]);
   habitDe[c] = media(['semAgua', 'esgotoInad', 'lixoInad', 'paredeInad'].map((k) => pHab[k].get(c)));
   const i = indPorMunicipio[c];
   const cap = media([i.planoDiretor, i.gestaoRisco, i.conselhoMA, i.legislacaoAmb]);
@@ -328,16 +343,17 @@ for (const h of HORIZONTES) {
 const out = {
   titulo: 'Índice de vulnerabilidade climática municipal — painel de governança',
   geradoEm: new Date().toISOString(),
-  fonte: 'IBGE — Censo Demográfico 2022 (Universo) e Pesquisa de Informações Básicas Municipais (MUNIC 2021); exposição climática do próprio Geo Clima (CMIP6 MRI-ESM2-0, SSP5-8,5; NASA POWER e CHIRPS).',
+  fonte: 'IBGE — Censo Demográfico 2022 (Universo e rendimento domiciliar per capita) e Pesquisa de Informações Básicas Municipais (MUNIC 2021); exposição climática do próprio Geo Clima (CMIP6 MRI-ESM2-0, SSP5-8,5; NASA POWER e CHIRPS).',
   fontes: [
     { id: 'censo', nome: 'IBGE — Censo Demográfico 2022 (Universo)', url: 'https://sidra.ibge.gov.br/tabela/9514' },
+    { id: 'renda', nome: 'IBGE — Censo Demográfico 2022 (Rendimento domiciliar per capita)', url: 'https://sidra.ibge.gov.br/tabela/10295' },
     { id: 'munic', nome: 'IBGE — Pesquisa de Informações Básicas Municipais (MUNIC 2021)', url: 'https://sidra.ibge.gov.br/pesquisa/munic/tabelas' },
     { id: 'clima', nome: 'Geo Clima — eventos extremos e alerta (CMIP6 MRI-ESM2-0, SSP5-8,5; NASA POWER; CHIRPS)', url: 'data/extremos.json' },
   ],
-  metodo: 'Cada indicador é convertido em percentil nacional (0 a 100; 100 = pior). As dimensões são a média dos seus indicadores. O índice final é a média ponderada: exposição climática 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. Capacidade institucional = 100 × (1 − média de Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação/instrumento de gestão ambiental). As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice de cada horizonte). A posição é o lugar entre os municípios avaliados (1 = mais vulnerável).',
+  metodo: 'Cada indicador é convertido em percentil nacional (0 a 100; 100 = pior). O rendimento domiciliar per capita usa o percentil invertido (maior renda = menor vulnerabilidade). As dimensões são a média dos seus indicadores. O índice final é a média ponderada: exposição climática 30%, social 25%, habitação e saneamento 25%, capacidade institucional 20%. Capacidade institucional = 100 × (1 − média de Plano Diretor, instrumento de gestão de riscos e desastres, Conselho Municipal de Meio Ambiente e legislação/instrumento de gestão ambiental). As classes (Baixa, Média, Alta e Muito alta) dividem os municípios em quatro grupos de tamanho semelhante (quartis do índice de cada horizonte). A posição é o lugar entre os municípios avaliados (1 = mais vulnerável).',
   dimensoes: [
     { id: 'exposicao', nome: 'Exposição climática', peso: PESOS.exposicao, descricao: 'Alerta, aquecimento, dias de calor, meses de seca severa e de chuva muito acima do normal no horizonte.' },
-    { id: 'social', nome: 'Social', peso: PESOS.social, descricao: 'Analfabetismo, envelhecimento, população preta e parda e população em favelas e comunidades urbanas.' },
+    { id: 'social', nome: 'Social', peso: PESOS.social, descricao: 'Rendimento domiciliar per capita, analfabetismo, envelhecimento, população preta e parda e população em favelas e comunidades urbanas.' },
     { id: 'habitacional', nome: 'Habitação e saneamento', peso: PESOS.habitacional, descricao: 'Domicílios sem água de rede, com esgoto inadequado, sem coleta de lixo e com paredes precárias.' },
     { id: 'institucional', nome: 'Capacidade institucional', peso: PESOS.institucional, descricao: 'Instrumentos de planejamento e gestão (quanto mais instrumentos, menor a vulnerabilidade).' },
   ],
@@ -352,6 +368,7 @@ const out = {
     { id: 'envelhecimento', nome: 'Índice de envelhecimento', fonte: 'IBGE Censo 2022', unidade: 'idosos por 100 jovens' },
     { id: 'racaPP', nome: 'População preta e parda', fonte: 'IBGE Censo 2022', unidade: '%' },
     { id: 'favela', nome: 'População em favelas e comunidades urbanas', fonte: 'IBGE Censo 2022', unidade: '%' },
+    { id: 'renda', nome: 'Rendimento domiciliar nominal mensal per capita', fonte: 'IBGE Censo 2022', unidade: 'R$ por mês' },
     { id: 'semAgua', nome: 'Domicílios sem ligação à rede de água', fonte: 'IBGE Censo 2022', unidade: '%' },
     { id: 'esgotoInad', nome: 'Domicílios com esgotamento inadequado', fonte: 'IBGE Censo 2022', unidade: '%' },
     { id: 'lixoInad', nome: 'Domicílios sem coleta de lixo', fonte: 'IBGE Censo 2022', unidade: '%' },
