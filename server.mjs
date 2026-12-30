@@ -46,7 +46,7 @@ function vulnerabilidadePara(codigo, hKey) {
     indicadores: v.ind,
     expo: {
       nivelAlerta: al ? al.nivel : null,
-      dT: perfil?.base && perfil?.[hKey] ? +(tmeanP(perfil[hKey]) - tmeanP(perfil.base)).toFixed(1) : null,
+      dT: perfil?.modeloBase && perfil?.[hKey] ? +(tmeanP(perfil[hKey]) - tmeanP(perfil.modeloBase)).toFixed(1) : null,
       calorDias: Number.isFinite(ext?.ondasCalor?.diasAno) ? ext.ondasCalor.diasAno : null,
       secoPct: Number.isFinite(ext?.spi12?.secoPct) ? ext.spi12.secoPct : null,
       chuvaPct: Number.isFinite(ext?.spi12?.chuvaPct) ? ext.spi12.chuvaPct : null,
@@ -144,6 +144,7 @@ function meta() {
   return {
     titulo: 'Geo Clima — Análogos Climáticos',
     fonteProjecoes: perfisData?.fonte ?? null,
+    fonteBase: perfisData?.fonteBase ?? null,
     fonteMunicipios: munisData?.fonte ?? null,
     endpoint: perfisData?.endpoint ?? null,
     modelo: perfisData?.modelo ?? null,
@@ -157,11 +158,13 @@ function meta() {
     municipiosComDados: perfisData ? municipios.filter((m) => { const c = celulaDe(m.codigo); return !!(c && perfisData.celulas[c]); }).length : 0,
     geradoEm: perfisData?.geradoEm ?? null,
     metodologia: {
-      perfil: 'Climatologia mensal (12 meses) de temperatura máxima, temperatura mínima e precipitação total mensal.',
-      distancia: 'Distância euclidiana entre z-scores de 36 dimensões (padronizados no período-base de todo o Brasil).',
+      perfil: 'Climatologia mensal (12 meses) de temperatura máxima, temperatura mínima e precipitação total mensal. Clima atual observado (NASA POWER) e futuro projetado (CMIP6).',
+      distancia: 'Distância euclidiana entre z-scores de 36 dimensões (padronizados no clima atual observado de todo o Brasil).',
       similaridade: '100 × (1 − distância / maior distância observada no Brasil). 100% = clima idêntico; 0% = mais distante do país.',
       base: '1985–2014',
-      aviso: 'São projeções de modelos climáticos (CMIP6, cenário SSP5-8,5), não previsões meteorológicas. O perfil vem da célula do modelo (~125 km) mais próxima do centroide municipal, não de uma estação.',
+      baseObservada: 'Clima atual: NASA POWER (reanálise MERRA-2), médias mensais observadas de T2M_MAX, T2M_MIN e PRECTOTCORR, 1985–2014, no ponto central da célula. Futuro: CMIP6 MRI-ESM2-0 (SSP5-8,5), mesmo ponto.',
+      anomalia: 'A mudança projetada (ΔTmax, ΔTmin, ΔT média e Δchuva) é o futuro do CMIP6 menos o CMIP6 em 1985–2014 (modeloBase). Assim o viés do modelo não se mistura com o sinal da mudança. O clima atual observado (NASA POWER) é a base dos análogos e do perfil atual exibido.',
+      aviso: 'São projeções de modelos climáticos (CMIP6, cenário SSP5-8,5), não previsões meteorológicas. O clima atual observado vem do NASA POWER (reanálise MERRA-2) e o futuro do CMIP6, no ponto central da célula de ~125 km mais próxima do centroide municipal, não de uma estação.',
     },
     horizontes: Object.entries(HORIZONTES).map(([k, v]) => ({ anos: +k, ...v })),
     gerador: analogosData?.geradoEm ?? null,
@@ -174,7 +177,7 @@ function respostaAnalogos(codigo, anos) {
   const h = HORIZONTES[anos];
   if (!h) return { status: 400, body: { status: 'erro', mensagem: 'Horizonte inválido. Use 10, 20 ou 50.' } };
   const municipio = { codigo: m.codigo, nome: m.nome, uf: m.uf, lat: m.lat, lon: m.lon, areaKm2: m.areaKm2 ?? null };
-  const baseInfo = { fonte: perfisData?.fonte ?? null, modelo: perfisData?.modelo ?? null, cenario: CENARIO, gradeGraus: perfisData?.gradeGraus ?? null, resolucaoAproxKm: perfisData?.resolucaoAproxKm ?? null };
+  const baseInfo = { fonte: perfisData?.fonte ?? null, fonteBase: perfisData?.fonteBase ?? null, modelo: perfisData?.modelo ?? null, cenario: CENARIO, gradeGraus: perfisData?.gradeGraus ?? null, resolucaoAproxKm: perfisData?.resolucaoAproxKm ?? null };
 
   if (!Number.isFinite(m.lat) || !Number.isFinite(m.lon)) {
     return {
@@ -197,20 +200,22 @@ function respostaAnalogos(codigo, anos) {
   }
 
   const base = celula.base;
+  const modBase = celula.modeloBase || base;
   const fut = celula[h.key];
   const best = lista[0];
   const bestBase = perfisData.celulas[best.cell]?.base ?? null;
 
   const tempMedia = (p) => mean(p.tmax.map((v, i) => (v + p.tmin[i]) / 2));
   const anomalia = {
-    tmaxMedia: +(mean(fut.tmax) - mean(base.tmax)).toFixed(1),
-    tminMedia: +(mean(fut.tmin) - mean(base.tmin)).toFixed(1),
-    tempMedia: +(tempMedia(fut) - tempMedia(base)).toFixed(1),
+    tmaxMedia: +(mean(fut.tmax) - mean(modBase.tmax)).toFixed(1),
+    tminMedia: +(mean(fut.tmin) - mean(modBase.tmin)).toFixed(1),
+    tempMedia: +(tempMedia(fut) - tempMedia(modBase)).toFixed(1),
     precipAnualBase: Math.round(sum(base.precip)),
+    precipAnualModeloBase: Math.round(sum(modBase.precip)),
     precipAnualFuturo: Math.round(sum(fut.precip)),
-    precipAnualPct: Math.round((sum(fut.precip) / sum(base.precip) - 1) * 100),
-    tmaxMensal: fut.tmax.map((v, i) => +(v - base.tmax[i]).toFixed(1)),
-    precipMensalPct: fut.precip.map((v, i) => Math.round((v / base.precip[i] - 1) * 100)),
+    precipAnualPct: Math.round((sum(fut.precip) / sum(modBase.precip) - 1) * 100),
+    tmaxMensal: fut.tmax.map((v, i) => +(v - modBase.tmax[i]).toFixed(1)),
+    precipMensalPct: fut.precip.map((v, i) => Math.round((v / modBase.precip[i] - 1) * 100)),
   };
 
   return {
@@ -223,15 +228,16 @@ function respostaAnalogos(codigo, anos) {
     metodologia: meta().metodologia,
     municipio: { ...municipio, celula: cell, centroCelula: { lat: celula.lat, lon: celula.lon }, estimativaEmGrade: true },
     perfil: {
-      base: { periodo: '1985–2014', tmax: base.tmax, tmin: base.tmin, precip: base.precip },
-      futuro: { periodo: h.futuro, tmax: fut.tmax, tmin: fut.tmin, precip: fut.precip },
+      base: { periodo: '1985–2014', fonte: perfisData?.fonteBase ?? null, tmax: base.tmax, tmin: base.tmin, precip: base.precip },
+      modeloBase: { periodo: '1985–2014', fonte: perfisData?.fonte ?? null, tmax: modBase.tmax, tmin: modBase.tmin, precip: modBase.precip },
+      futuro: { periodo: h.futuro, fonte: perfisData?.fonte ?? null, tmax: fut.tmax, tmin: fut.tmin, precip: fut.precip },
       anomalia,
     },
     analogo: {
       codigo: best.codigo, nome: best.nome, uf: best.uf, lat: best.lat, lon: best.lon,
       similaridade: best.similaridade, distanciaKm: best.distanciaKm,
       distanciaSelecionadoKm: Math.round(haversine(m, best)),
-      perfilBase: bestBase ? { periodo: '1985–2014', tmax: bestBase.tmax, tmin: bestBase.tmin, precip: bestBase.precip } : null,
+      perfilBase: bestBase ? { periodo: '1985–2014', fonte: perfisData?.fonteBase ?? null, tmax: bestBase.tmax, tmin: bestBase.tmin, precip: bestBase.precip } : null,
     },
     top: lista.slice(0, 5),
     enso: ensoParaCelula(cell),

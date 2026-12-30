@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compara a chuva histórica do UNIPLU-BR com o CHIRPS (e com a base CMIP6) por município.
+"""Compara a chuva histórica do UNIPLU-BR com o CHIRPS (e com o modeloBase do CMIP6) por município.
 
 Objetivo: avaliar se vale corrigir a linha de base de chuva dos análogos
 (data/perfis.json, base 1985–2014) usando as estações do UNIPLU-BR.
@@ -10,7 +10,8 @@ Fontes:
   city, state, network etc.);
 - CHIRPS v3.0 mensal já amostrado nas células do modelo em
   data/raw/enso/chirps/AAAA-MM.json (mm/mês por célula, 1985–2014);
-- base dos análogos: data/perfis.json (CMIP6 MRI-ESM2-0, 1985–2014).
+- referência CMIP6 (modeloBase): data/perfis.json (CMIP6 MRI-ESM2-0, 1985–2014).
+  A base dos análogos (perfis.json -> base) agora é observada (NASA POWER).
 
 Uso:
     python scripts/08-uniplu-chuva.py --codigo 5217401   # baixa os ZIPs UF_ano do UNIPLU-BR
@@ -51,7 +52,7 @@ def norm(s):
 
 
 def carregar_referencias(codigo, ini, fim):
-    """CHIRPS mensal da célula do município + base mensal do CMIP6 (perfis.json)."""
+    """CHIRPS mensal da célula do município + modeloBase mensal do CMIP6 (perfis.json)."""
     municipios = json.loads((ROOT / "data" / "municipios.json").read_text(encoding="utf-8"))
     mun = next((m for m in municipios["municipios"] if m["codigo"] == codigo), None)
     if not mun:
@@ -61,7 +62,7 @@ def carregar_referencias(codigo, ini, fim):
     if not celula:
         raise SystemExit(f"Município {codigo} sem célula em data/mapa-celulas.json")
     perfis = json.loads((ROOT / "data" / "perfis.json").read_text(encoding="utf-8"))
-    cmip6 = perfis["celulas"].get(celula, {}).get("base", {}).get("precip")
+    cmip6 = perfis["celulas"].get(celula, {}).get("modeloBase", {}).get("precip")
 
     chirps = {}
     faltando = []
@@ -356,7 +357,7 @@ def main():
         "fontes": [
             "UNIPLU-BR (estações pluviométricas; via pyuniplu / HuggingFace Filipeclemos/UNIPLU_BR)",
             "CHIRPS v3.0 mensal por célula (data/raw/enso/chirps)",
-            "CMIP6 MRI-ESM2-0 base 1985–2014 (data/perfis.json)",
+            "CMIP6 MRI-ESM2-0 1985–2014 (data/perfis.json -> modeloBase)",
         ],
         "criterio": {
             "viesAnualMinPct": vies_min,

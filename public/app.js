@@ -1,6 +1,7 @@
 /* Geo Clima — Análogos Climáticos (frontend)
    Funciona como site estático: lê data/*.json pelo api-local.js (sem servidor Node).
-   Dados reais: IBGE + CMIP6 MRI-ESM2-0 (SSP5-8,5, ESGF/NCI, grade ~125 km). */
+   Dados reais: IBGE + clima atual observado NASA POWER (1985–2014) + projeções CMIP6 MRI-ESM2-0
+   (SSP5-8,5, ESGF/NCI, grade ~125 km). */
 (() => {
   'use strict';
 
@@ -213,7 +214,7 @@
     const an = L.circleMarker([a.lat, a.lon], { radius: 9, color: '#ffffff', weight: 2, fillColor: '#0f9d76', fillOpacity: 0.95 }).addTo(hiLayer);
     L.polyline([[m.lat, m.lon], [a.lat, a.lon]], { color: '#e5484d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(hiLayer);
     sel.bindTooltip(`<b>${esc(m.nome)} (${esc(m.uf)})</b><br>Clima futuro ${esc(res.horizonte.futuro)}`, { direction: 'top', offset: [0, -8] });
-    an.bindTooltip(`<b>Análogo: ${esc(a.nome)} (${esc(a.uf)})</b><br>Clima atual 1985–2014`, { direction: 'top', offset: [0, -8] });
+    an.bindTooltip(`<b>Análogo: ${esc(a.nome)} (${esc(a.uf)})</b><br>Clima atual observado 1985–2014`, { direction: 'top', offset: [0, -8] });
     const bounds = L.latLngBounds([[m.lat, m.lon], [a.lat, a.lon]]).pad(0.35);
     map.fitBounds(bounds, { maxZoom: 6, animate: true });
   }
@@ -275,18 +276,18 @@
     const m = res.municipio, a = res.analogo, an = res.perfil.anomalia;
     $('cidade-nome').textContent = `${m.nome} — ${m.uf}`;
     const tendencia = an.tempMedia >= 0 ? 'mais quente' : 'mais frio';
-    const chuvaTxt = an.precipAnualPct > 0 ? `${Math.abs(an.precipAnualPct)}% mais chuvoso` : an.precipAnualPct < 0 ? `${Math.abs(an.precipAnualPct)}% mais seco` : 'chuva anual estável';
+    const chuvaTxt = an.precipAnualPct > 0 ? `${Math.abs(an.precipAnualPct)}% maior` : an.precipAnualPct < 0 ? `${Math.abs(an.precipAnualPct)}% menor` : 'estável';
     $('cidade-resumo').innerHTML =
       `Em cenário de altas emissões (SSP5-8,5), o clima projetado para ${esc(m.nome)} em <b>${esc(res.horizonte.futuro)}</b> tende a ser ` +
-      `<b>${nf1.format(Math.abs(an.tempMedia))} °C ${tendencia}</b> na temperatura média, com <b>${nf1.format(an.tmaxMedia)} °C</b> de aquecimento na máxima média e ` +
-      `chuva anual <b>${esc(chuvaTxt)}</b> (${nf0.format(an.precipAnualBase)} → ${nf0.format(an.precipAnualFuturo)} mm).`;
+      `<b>${nf1.format(Math.abs(an.tempMedia))} °C ${tendencia}</b> na temperatura média e <b>${fmtSigned(an.tmaxMedia, '°C')}</b> na máxima média, com ` +
+      `chuva anual <b>${esc(chuvaTxt)}</b> (mudança projetada pelo CMIP6). Clima atual observado (1985–2014, NASA POWER): ${nf0.format(an.precipAnualBase)} mm/ano.`;
     $('cidade-meta').textContent = `Perfil da célula de grade ${res.municipio.celula.replace('_', ' / ')} (${nf1.format(res.gradeGraus)}°) mais próxima do centroide municipal · código IBGE ${m.codigo}.`;
 
     $('analogo-nome').textContent = `${a.nome} — ${a.uf}`;
     $('analogo-resumo').innerHTML =
       `O clima futuro de ${esc(m.nome)} (${esc(res.horizonte.futuro)}) é mais parecido com o clima <b>atual</b> de ${esc(a.nome)} (${esc(a.uf)}). ` +
       `Similaridade de <b>${a.similaridade}%</b> entre perfis mensais de temperatura e chuva.`;
-    $('analogo-meta').textContent = `Distância entre cidades: ${nf0.format(a.distanciaSelecionadoKm)} km · código IBGE ${a.codigo} · base 1985–2014.`;
+    $('analogo-meta').textContent = `Distância entre cidades: ${nf0.format(a.distanciaSelecionadoKm)} km · código IBGE ${a.codigo} · base observada 1985–2014 (NASA POWER).`;
 
     const setStat = (id, text, cls = '') => { const el = $(id); el.textContent = text; el.className = 'stat-value ' + cls; };
     setStat('st-tempmedia', fmtSigned(an.tempMedia, '°C'), an.tempMedia > 0 ? 'up' : 'down');
@@ -297,11 +298,11 @@
     $('chart-fut-label').textContent = `Futuro ${res.horizonte.futuro}`;
     $('chart-fut-label2').textContent = `Futuro ${res.horizonte.futuro}`;
     lineChart($('chart-temp'), [
-      { name: 'Clima atual 1985–2014', values: res.perfil.base.tmax, color: '#8b97a8' },
+      { name: 'Clima atual observado 1985–2014', values: res.perfil.base.tmax, color: '#8b97a8' },
       { name: `Futuro ${res.horizonte.futuro}`, values: res.perfil.futuro.tmax, color: '#0f9d76', area: true },
     ], { unit: '°C', decimals: 1 });
     lineChart($('chart-precip'), [
-      { name: 'Clima atual 1985–2014', values: res.perfil.base.precip, color: '#8b97a8' },
+      { name: 'Clima atual observado 1985–2014', values: res.perfil.base.precip, color: '#8b97a8' },
       { name: `Futuro ${res.horizonte.futuro}`, values: res.perfil.futuro.precip, color: '#0f9d76', area: true },
     ], { unit: 'mm', decimals: 0, zeroBase: true });
 
@@ -567,20 +568,23 @@
     add('cabecalho', 'Cenário', '', '', '', '', res.cenario, res.modelo || '');
     add('cabecalho', 'Gerado em', '', '', '', '', new Date().toISOString(), 'Geo Clima — Análogos Climáticos');
     add('cabecalho', 'Nível de alerta', '', '', '', '', al?.alerta ? (al.niveis?.find((n) => n.nivel === al.alerta.nivel)?.rotulo || al.alerta.nivelTexto || '') : 'sem dados', (al?.alerta?.motivos || []).map((k) => k.texto).join(' | '));
-    add('cabecalho', 'Fonte observada', '', '', '', '', '', res.extremos?.fonteObservado || 'Base 1985–2014');
-    add('cabecalho', 'Fonte projetada', '', '', '', '', '', res.extremos?.fonteProjetado || res.fonte || '');
+    add('cabecalho', 'Fonte base (clima atual)', '', '', '', '', '', res.perfil?.base?.fonte || res.fonteBase || 'NASA POWER / MERRA-2 (1985–2014)');
+    add('cabecalho', 'Fonte projetada (perfil)', '', '', '', '', '', res.perfil?.futuro?.fonte || res.fonte || '');
+    add('cabecalho', 'Fonte observada (extremos)', '', '', '', '', '', res.extremos?.fonteObservado || 'Base 1985–2014');
+    add('cabecalho', 'Fonte projetada (extremos)', '', '', '', '', '', res.extremos?.fonteProjetado || res.fonte || '');
 
-    add('anomalia', 'Δ temperatura média', '', '°C', 0, '', a.tempMedia, 'Projetado − base 1985–2014');
-    add('anomalia', 'Δ temperatura máxima', '', '°C', 0, '', a.tmaxMedia);
-    add('anomalia', 'Δ temperatura mínima', '', '°C', 0, '', a.tminMedia);
-    add('anomalia', 'Chuva anual', '', 'mm/ano', a.precipAnualBase, '', a.precipAnualFuturo);
-    add('anomalia', 'Chuva anual', '', '%', 0, '', a.precipAnualPct, 'Variação percentual');
+    const obsDelta = 'Mudança projetada: CMIP6 futuro − CMIP6 1985–2014 (modelo_base). O viés do modelo não entra aqui.';
+    add('anomalia', 'Δ temperatura média', '', '°C', 0, '', a.tempMedia, obsDelta);
+    add('anomalia', 'Δ temperatura máxima', '', '°C', 0, '', a.tmaxMedia, obsDelta);
+    add('anomalia', 'Δ temperatura mínima', '', '°C', 0, '', a.tminMedia, obsDelta);
+    add('anomalia', 'Chuva anual', '', 'mm/ano', a.precipAnualBase, a.precipAnualModeloBase, a.precipAnualFuturo, 'Base: NASA POWER observado; modelo_base e futuro: CMIP6');
+    add('anomalia', 'Chuva anual', '', '%', 0, '', a.precipAnualPct, 'Mudança projetada: CMIP6 futuro − CMIP6 1985–2014 (modelo_base)');
 
     const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     for (let i = 0; i < 12; i++) {
-      add('perfil_mensal', 'Tmax', meses[i], '°C', res.perfil.base.tmax[i], '', res.perfil.futuro.tmax[i]);
-      add('perfil_mensal', 'Tmin', meses[i], '°C', res.perfil.base.tmin[i], '', res.perfil.futuro.tmin[i]);
-      add('perfil_mensal', 'Chuva', meses[i], 'mm', res.perfil.base.precip[i], '', res.perfil.futuro.precip[i]);
+      add('perfil_mensal', 'Tmax', meses[i], '°C', res.perfil.base.tmax[i], res.perfil.modeloBase?.tmax?.[i] ?? '', res.perfil.futuro.tmax[i]);
+      add('perfil_mensal', 'Tmin', meses[i], '°C', res.perfil.base.tmin[i], res.perfil.modeloBase?.tmin?.[i] ?? '', res.perfil.futuro.tmin[i]);
+      add('perfil_mensal', 'Chuva', meses[i], 'mm', res.perfil.base.precip[i], res.perfil.modeloBase?.precip?.[i] ?? '', res.perfil.futuro.precip[i]);
     }
 
     add('analogo', 'Melhor análogo', '', '', `${an.nome} — ${an.uf}`, '', '', `Código IBGE ${an.codigo}`);
@@ -808,12 +812,12 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>${esc(m.nome)} — ${esc(m.uf)}</h1>
-      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base observada 1985–2014 · Cenário ${esc(res.cenario)}</p>
       <div class="bd-alert bd-nivel-${nivel ?? 0}"><b>Nível de alerta: ${esc(rotulo)}</b>${motivos.length ? `<ul>${motivos.map((k) => `<li>${esc(k.texto)}</li>`).join('')}</ul>` : '<span> Nenhum critério de alerta foi atendido.</span>'}</div>
       <h2>Mudanças projetadas</h2>
       <table><tbody>
         <tr><th>Δ temperatura média</th><td>${sinal(a.tempMedia, '°C')}</td><th>Δ temperatura máxima</th><td>${sinal(a.tmaxMedia, '°C')}</td></tr>
-        <tr><th>Chuva anual</th><td>${nf0.format(a.precipAnualBase)} → ${nf0.format(a.precipAnualFuturo)} mm (${sinal(a.precipAnualPct, '%', 0)})</td><th>Análogo climático</th><td>${esc(an.nome)} — ${esc(an.uf)} (${an.similaridade}% de similaridade)</td></tr>
+        <tr><th>Chuva anual</th><td>${nf0.format(a.precipAnualBase)} mm (observado) → ${nf0.format(a.precipAnualFuturo)} mm (projetado); mudança projetada ${sinal(a.precipAnualPct, '%', 0)}</td><th>Análogo climático</th><td>${esc(an.nome)} — ${esc(an.uf)} (${an.similaridade}% de similaridade)</td></tr>
       </tbody></table>
       <h2>Eventos extremos: observado → projetado</h2>
       <table><thead><tr><th>Indicador</th><th>Observado 1985–2014</th><th>Projetado ${esc(res.horizonte.futuro)}</th><th>Mudança</th></tr></thead><tbody>${linhasExt}</tbody></table>
@@ -824,7 +828,7 @@
       <h2>Recomendações</h2>
       <ul>${recs}</ul>
       <h2>Fontes e limitações</h2>
-      <p class="bd-nota">Análogos e anomalias: CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5, grade ~125 km (ESGF/NCI), comparados com 1985–2014. Eventos extremos: observado com NASA POWER (série diária) e CHIRPS v3.0 (chuva mensal); projetado com CMIP6 (séries diárias e mensais). El Niño/La Niña: índice ONI da NOAA (só eventos fortes) com temperatura do NASA POWER e chuva do CHIRPS. São projeções de modelo climático e indicadores regionais: servem para orientar decisões e não preveem um ano específico. Alertas calculados por critérios simples: ${esc((al?.criterios || []).map((c) => c.texto).join(' '))}</p>
+      <p class="bd-nota">Análogos e anomalias: clima atual observado no NASA POWER (MERRA-2, 1985–2014) comparado ao projetado pelo CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5, grade ~125 km (ESGF/NCI). Eventos extremos: observado com NASA POWER (série diária) e CHIRPS v3.0 (chuva mensal); projetado com CMIP6 (séries diárias e mensais). El Niño/La Niña: índice ONI da NOAA (só eventos fortes) com temperatura do NASA POWER e chuva do CHIRPS. A mudança projetada (Δ) é o CMIP6 futuro menos o CMIP6 em 1985–2014 (modeloBase), para não misturar o viés do modelo; o clima atual observado (NASA POWER) é a base dos análogos e do gráfico. São projeções de modelo climático e indicadores regionais: servem para orientar decisões e não preveem um ano específico. Alertas calculados por critérios simples: ${esc((al?.criterios || []).map((c) => c.texto).join(' '))}</p>
       <p class="bd-nota">Gerado pelo Geo Clima — Análogos Climáticos. Dados e método em /?m=${esc(m.codigo)}&h=${esc(res.horizonte.anos)}.</p>
     `;
   }
@@ -859,7 +863,7 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>${esc(m.nome)} — ${esc(m.uf)}</h1>
-      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base observada 1985–2014 · Cenário ${esc(res.cenario)}</p>
       <div class="bd-alert bd-nivel-${nivel ?? 0}"><b>Nível de alerta: ${esc(rotulo)}</b>${(al?.alerta?.motivos || []).length ? `<ul>${al.alerta.motivos.map((k) => `<li>${esc(k.texto)}</li>`).join('')}</ul>` : '<span> Nenhum critério de alerta foi atendido.</span>'}</div>
       <h2>Prioridades sugeridas</h2>
       <ul>${prioridades.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
@@ -869,7 +873,7 @@
       <h2>Indicadores para acompanhar</h2>
       <table><tbody>${linhasIndicadores}</tbody></table>
       <h2>Fontes e limitações</h2>
-      <p class="bd-nota">Plano de adaptação gerado pelo Geo Clima a partir de projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km), eventos extremos (NASA POWER e CHIRPS v3.0), índice de vulnerabilidade (IBGE Censo 2022 e MUNIC 2020/2021) e alerta calculado por critérios públicos. As ações são sugestões para orientar o planejamento local e devem ser adaptadas à realidade do município. Projeções não preveem um ano específico.</p>
+      <p class="bd-nota">Plano de adaptação gerado pelo Geo Clima a partir de projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km) comparadas ao clima atual observado no NASA POWER (1985–2014), eventos extremos (NASA POWER e CHIRPS v3.0), índice de vulnerabilidade (IBGE Censo 2022 e MUNIC 2020/2021) e alerta calculado por critérios públicos. As ações são sugestões para orientar o planejamento local e devem ser adaptadas à realidade do município. Projeções não preveem um ano específico.</p>
       <p class="bd-nota">Dados e método em /?m=${esc(m.codigo)}&h=${esc(res.horizonte.anos)}.</p>
     `;
   }
@@ -886,7 +890,7 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>Clima e vulnerabilidade em ${esc(m.nome)} — ${esc(m.uf)}</h1>
-      <p class="bd-sub">Guia para professores do ensino fundamental II e médio · Horizonte ${esc(res.horizonte.futuro)} · Base 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <p class="bd-sub">Guia para professores do ensino fundamental II e médio · Horizonte ${esc(res.horizonte.futuro)} · Base observada 1985–2014 · Cenário ${esc(res.cenario)}</p>
       <h2>Objetivos de aprendizagem</h2>
       <ul>
         <li>Entender o que é um análogo climático e por que ele ajuda a imaginar o futuro do lugar.</li>
@@ -919,7 +923,7 @@
       <h2>Se a escola tiver pouca conexão</h2>
       <p>Baixe o boletim ou o material escolar em PDF antes da aula. Imprima um exemplar por dupla e use os dados da tabela acima. O app pode ser explorado em um único aparelho pelo professor.</p>
       <h2>Fontes e limitações</h2>
-      <p class="bd-nota">Projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km); eventos extremos com NASA POWER e CHIRPS v3.0; vulnerabilidade com IBGE Censo 2022 e MUNIC 2020/2021. São tendências de modelo climático, não previsão de um ano específico. A grade é regional: a escola pode ter diferenças locais.</p>
+      <p class="bd-nota">Projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km) comparadas ao clima atual observado no NASA POWER (1985–2014); eventos extremos com NASA POWER e CHIRPS v3.0; vulnerabilidade com IBGE Censo 2022 e MUNIC 2020/2021. São tendências de modelo climático, não previsão de um ano específico. A grade é regional: a escola pode ter diferenças locais.</p>
     `;
   }
 
@@ -935,7 +939,7 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>O clima da minha cidade no futuro</h1>
-      <p class="bd-sub">Atividade para ${esc(m.nome)} — ${esc(m.uf)} · Horizonte ${esc(res.horizonte.futuro)} · Base 1985–2014</p>
+      <p class="bd-sub">Atividade para ${esc(m.nome)} — ${esc(m.uf)} · Horizonte ${esc(res.horizonte.futuro)} · Base observada 1985–2014</p>
       <table><tbody><tr><th>Nome</th><td></td><th>Turma</th><td></td></tr><tr><th>Escola</th><td></td><th>Data</th><td></td></tr></tbody></table>
       <div class="bd-box"><b>Você sabia?</b> O clima futuro de ${esc(m.nome)} em ${esc(res.horizonte.futuro)} deve ficar cerca de ${nf1.format(Math.abs(an.tempMedia))} °C mais quente na média e a chuva anual deve ${an.precipAnualPct >= 0 ? 'aumentar' : 'diminuir'} cerca de ${nf1.format(Math.abs(an.precipAnualPct))}%. O lugar mais parecido com esse futuro é ${esc(a.nome)} — ${esc(a.uf)}.</div>
       <h2>1. O que muda no clima?</h2>
@@ -1475,7 +1479,7 @@ out geom;`;
     ctx.font = '600 30px Segoe UI, Arial, sans-serif'; ctx.fillStyle = '#e9f5f0'; ctx.fillText('Análogos Climáticos do Brasil', 70, 144);
     ctx.fillStyle = '#ffffff'; ctx.font = '800 52px Segoe UI, Arial, sans-serif'; ctx.fillText(`${m.nome} — ${m.uf}`, 92, 270);
     ctx.fillStyle = '#0b7a5c'; ctx.font = '600 30px Segoe UI, Arial, sans-serif';
-    ctx.fillText(`Horizonte ${res.horizonte.futuro} · base 1985–2014`, 92, 322);
+    ctx.fillText(`Horizonte ${res.horizonte.futuro} · base observada 1985–2014`, 92, 322);
     const nivel = al?.alerta ? (al.niveis?.find((n) => n.nivel === al.alerta.nivel)?.rotulo || al.alerta.nivelTexto || '') : '';
     const box = (x, y, w, h, rotulo, valor, cor) => {
       ctx.fillStyle = '#f2f7f5'; rr(x, y, w, h, 20); ctx.fill();
@@ -1679,13 +1683,14 @@ out geom;`;
     const m = meta.metodologia;
     $('modal-body').innerHTML = `
       <h3>O que o mapa mostra</h3>
-      <p>Para cada município, o sistema calcula o <b>perfil climático futuro</b> (12 meses de temperatura máxima, temperatura mínima e chuva mensal) em cenário de altas emissões e procura, entre os 5.570 municípios do Brasil, qual tem o <b>clima atual</b> (1985–2014) mais parecido com esse futuro.</p>
+      <p>Para cada município, o sistema calcula o <b>perfil climático futuro</b> (12 meses de temperatura máxima, temperatura mínima e chuva mensal) em cenário de altas emissões e procura, entre os 5.570 municípios do Brasil, qual tem o <b>clima atual observado</b> (1985–2014, NASA POWER) mais parecido com esse futuro.</p>
       <h3>Fonte dos dados</h3>
       <ul>
+        <li><b>Clima atual (base):</b> ${esc(meta.fonteBase || 'NASA POWER / MERRA-2 — 1985–2014')}</li>
         <li><b>Projeções:</b> ${esc(meta.fonteProjecoes || 'não disponível')} — modelo <code>${esc(meta.modelo || '—')}</code>, grade de ${esc(meta.gradeGraus)}° (célula de ~${meta.resolucaoAproxKm || Math.round(meta.gradeGraus * 111)} km).</li>
         <li><b>Cenário:</b> ${esc(meta.cenario)}.</li>
         <li><b>Municípios:</b> ${esc(meta.fonteMunicipios || 'IBGE')} — ${nf0.format(meta.municipios)} municípios, ${nf0.format(meta.municipiosComDados)} com perfil climático.</li>
-        <li><b>Períodos:</b> base 1985–2014; 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
+        <li><b>Períodos:</b> base observada 1985–2014 (NASA POWER; o CMIP6 em 1985–2014 fica guardado como <code>modeloBase</code> para auditoria); 10 anos: 2026–2035; 20 anos: 2041–2060; 50 anos: 2071–2100.</li>
         <li><b>El Niño/La Niña:</b> índice ONI da NOAA (CPC/PSL). Só eventos fortes entram na comparação: ONI ≥ +1,0 °C (El Niño) ou ≤ −1,0 °C (La Niña) por pelo menos 4 estações móveis consecutivas (~6 meses); o ano do evento é o do DJF (dez–fev) em que ele amadurece (o ano do pico, se o pico já é um DJF; senão o ano seguinte). Anos neutros ou de evento fraco/moderado ficam de fora. Temperatura: NASA POWER (reanálise MERRA-2, T2M, T2M_MAX, T2M_MIN) no ponto da célula, 1985–2014. Chuva: CHIRPS v3.0 (Climate Hazards Center, UCSB; observação por satélite e estações, 0,05°, total mensal) — média dos pixels válidos da área da célula, 1985–2014.</li>
         <li><b>Alerta e boletim municipal:</b> o alerta usa os mesmos indicadores de eventos extremos, sem dado novo: seca (SPI-12 ≤ −1,5 ≥ 10% dos meses ou aumento ≥ 5 p.p.), chuva extrema (SPI-12 ≥ +1,5 ≥ 15% ou aumento ≥ 5 p.p.), dias secos consecutivos (média anual ≥ 10 dias acima do CMIP6 em 1985–2014) e ondas de calor (≥ 15 dias por ano ou ≥ 3 eventos por ano acima de 1985–2014). Nível = número de critérios atendidos: 1 atenção, 2 alerta, 3 ou mais alerta severo. O boletim em PDF sai pela impressão do navegador; o CSV traz cabeçalho, anomalias, perfil mensal, análogo, eventos extremos e El Niño/La Niña.</li>
         <li><b>Eventos extremos:</b> base observada 1985–2014 com NASA POWER (série diária de T2M_MAX e PRECTOTCORR, reanálise MERRA-2, no ponto da célula) e CHIRPS v3.0 (chuva mensal, média da área da célula). Projetado com CMIP6 MRI-ESM2-0 (r1i1p1f1), SSP5-8,5 — séries diárias de tasmax e pr e mensais de pr, via OPeNDAP do ESGF/NCI (mesmo modelo e cenário dos análogos). <b>SPI-12:</b> somas móveis de 12 meses; distribuição gama ajustada por mês calendário na referência 1986–2014 (CHIRPS no observado; CMIP6 no projetado); seca severa ou extrema = SPI-12 ≤ −1,5; chuva muito acima do normal = SPI-12 ≥ +1,5. <b>Dias secos consecutivos:</b> maior sequência anual de dias com chuva < 1 mm (média anual e maior do período). <b>Ondas de calor:</b> 3 dias ou mais consecutivos com Tmax acima do percentil 90 de 1985–2014 (janela de ±7 dias em torno de cada dia do ano), com limiares do NASA POWER no observado e do próprio CMIP6 no projetado. A API de projeção do NASA POWER não tem dados para o Brasil.</li>
@@ -1698,6 +1703,8 @@ out geom;`;
       <p>A aba Gestão permite comparar até 3 municípios, baixar o ranking de vulnerabilidade e montar um plano de adaptação com metas, responsáveis e prazos editáveis, salvo neste navegador e exportado em PDF. A aba Orientações traz o guia rápido, a trilha de capacitação, o guia do professor, o material escolar e a imagem PNG. O CSV e o XLSX trazem os mesmos dados.</p>
       <h3>Método</h3>
       <ul>
+        <li>${esc(m.baseObservada || 'Clima atual observado (NASA POWER, 1985–2014) e futuro projetado (CMIP6, SSP5-8,5).')}</li>
+        <li>${esc(m.anomalia || 'A mudança projetada (Δ) é o futuro do CMIP6 menos o CMIP6 em 1985–2014 (modeloBase).')}</li>
         <li>${esc(m.distancia)}</li>
         <li>${esc(m.similaridade)}</li>
         <li>O próprio município (sua célula) é excluído da busca de análogos.</li>

@@ -1,11 +1,11 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: itens 5, 6, 8, 9, 10, 11, 12 (parcial), 13 e 14 (parcial) feitos, além de XLSX, comparação de municípios, plano de adaptação editável em PDF (metas, responsáveis e prazos), imagem PNG, abas no resultado, página de governança/LGPD/API e trilha de capacitação com guia do professor e material escolar. Os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: itens 2, 5, 6, 8, 9, 10, 11, 12 (parcial), 13 e 14 (parcial) feitos, além de XLSX, comparação de municípios, plano de adaptação editável em PDF (metas, responsáveis e prazos), imagem PNG, abas no resultado, página de governança/LGPD/API e trilha de capacitação com guia do professor e material escolar. Os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 
 1. **Vários modelos do CMIP6, não só um.** Hoje o análogo vem só do MRI-ESM2-0. Uma média de 5 a 10 modelos reduz o erro e mostra o quanto eles concordam. As projeções de chuva mudam bastante de modelo para modelo.
-2. **Separar a linha de base observada da projetada.** Hoje o "clima atual" também vem do modelo. Usar observado (ERA5 ou NASA POWER) como base deixa a comparação com o futuro mais honesta. Muda os análogos; precisa recalcular tudo.
+2. **Separar a linha de base observada da projetada.** FEITO: o "clima atual" dos perfis e análogos agora vem do **NASA POWER** (reanálise MERRA-2): médias mensais observadas de T2M_MAX, T2M_MIN e PRECTOTCORR, 1985–2014, no ponto central da célula (chuva mensal = mm/dia × dias do mês). O futuro continua no CMIP6 MRI-ESM2-0 (SSP5-8,5); o CMIP6 em 1985–2014 fica em `modeloBase` para auditoria. Foram recalculados `data/perfis.json`, `data/analogos.json` e `data/vulnerabilidade.json` (ΔT de exposição). A mudança projetada (Δ) é o CMIP6 futuro menos o CMIP6 em 1985–2014 (`modeloBase`), para não misturar o viés do modelo com o sinal da mudança. Ver `scripts/02-perfis.mjs`, `scripts/03-analogos.mjs` e o README.
 3. **Trabalhar em resolução menor.** A grade de ~125 km é grossa para cidades perto de serra ou litoral. Redução de escala (por exemplo, corrigir pelo relevo) melhora municípios pequenos, mas é mais trabalho.
 4. **Mostrar a incerteza.** Um intervalo entre modelos (ex.: "a similaridade varia de 80% a 95%") ajuda mais do que um número único.
 
@@ -33,4 +33,4 @@ Status: itens 5, 6, 8, 9, 10, 11, 12 (parcial), 13 e 14 (parcial) feitos, além 
 
 ## Próximo passo sugerido
 
-Itens 5, 6, 9 (CSV), 10, 11, 12 e 13 concluídos. Próximo: item 14 (mapa de ativos e territórios sensíveis) ou item 16 (painel de governança do consórcio, que pode usar este índice como linha de base).
+Itens 2, 5, 6, 9 (CSV), 10, 11, 12 e 13 concluídos. Próximo: item 1 (vários modelos do CMIP6) com o item 4 (incerteza entre modelos), item 14 (camada de ecossistemas/produção) ou item 16 (painel de governança do consórcio, que pode usar este índice como linha de base).

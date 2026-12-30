@@ -277,7 +277,9 @@ for (const h of HORIZONTES) {
     const perfil = perfis.celulas?.[cell];
     const ext = extremos.celulas?.[cell];
     const al = alertas.horizontes?.[h.key]?.celulas?.[cell];
-    if (perfil?.base && perfil?.[h.key]) mapas.dT.set(c, tempMedia(perfil[h.key]) - tempMedia(perfil.base));
+    // Mudança projetada: futuro do CMIP6 − CMIP6 1985–2014 (modeloBase), sem misturar o viés do modelo.
+    const baseModelo = perfil?.modeloBase || perfil?.base;
+    if (baseModelo && perfil?.[h.key]) mapas.dT.set(c, tempMedia(perfil[h.key]) - tempMedia(baseModelo));
     if (al) mapas.nivel.set(c, al.nivel);
     if (ext?.[h.key]) {
       const f = ext[h.key];

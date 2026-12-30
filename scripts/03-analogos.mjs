@@ -1,6 +1,7 @@
-// Calcula, para cada célula, o município com clima atual mais parecido com o clima futuro da célula.
+// Calcula, para cada célula, o município com clima atual observado mais parecido com o clima futuro projetado da célula.
 // Perfil = 36 variáveis: tmax(12), tmin(12), precipitação mensal(12).
-// Distância = euclidiana sobre z-scores (média/desvio de todo o Brasil no período-base).
+// Clima atual (base) = NASA POWER observado 1985-2014; futuro = CMIP6 (SSP5-8,5).
+// Distância = euclidiana sobre z-scores (média/desvio de todo o Brasil no clima atual observado).
 // Similaridade = 100 * (1 - distância / maior distância observada no Brasil).
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -84,8 +85,10 @@ for (const h of horizontes) {
 }
 
 await fs.writeFile(OUT, JSON.stringify({
-  metodo: 'Distância euclidiana de z-scores de 36 dimensões (tmax, tmin, precipitação mensal); similaridade = 100*(1 - d/dmax)',
+  metodo: 'Distância euclidiana de z-scores de 36 dimensões (tmax, tmin, precipitação mensal); similaridade = 100*(1 - d/dmax). Clima atual observado (NASA POWER) comparado ao clima futuro projetado (CMIP6).',
   periodoBase: '1985-2014',
+  fonteBase: perfisJson.fonteBase ?? null,
+  fonteProjetado: perfisJson.fonte ?? null,
   horizontes: { h10: '2026-2035', h20: '2041-2060', h50: '2071-2100' },
   cenario: perfisJson.cenario,
   geradoEm: new Date().toISOString(),

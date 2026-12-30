@@ -1,12 +1,12 @@
 # Geo Clima — Análogos Climáticos
 
-Módulo novo (criado nesta pasta, sem app anterior) que faz **mapeamento de análogos climáticos** para todos os municípios brasileiros: compara o clima futuro projetado de uma cidade (cenário de altas emissões, SSP5-8,5) com o clima **atual** (1985–2014) de outro município do país.
+Módulo novo (criado nesta pasta, sem app anterior) que faz **mapeamento de análogos climáticos** para todos os municípios brasileiros: compara o clima futuro projetado de uma cidade (cenário de altas emissões, SSP5-8,5) com o clima **atual observado** (1985–2014, NASA POWER) de outro município do país.
 
 ## Como rodar
 
 ```bash
 npm run data:municipios   # IBGE: lista oficial + centroide/área de cada município
-npm run data:perfis       # CMIP6 MRI-ESM2-0 (ESGF/NCI) -> climatologias mensais por célula
+npm run data:perfis       # NASA POWER (clima atual observado) + CMIP6 MRI-ESM2-0 (ESGF/NCI) -> climatologias mensais por célula
 npm run data:analogos     # calcula similaridade e melhores análogos
 node scripts/04-enso.mjs  # ONI (NOAA) + NASA POWER (temperatura) + CHIRPS (chuva) -> anomalias de El Niño/La Niña
 node scripts/05-extremos.mjs  # SPI-12, dias secos consecutivos e ondas de calor (NASA POWER/CHIRPS observado + CMIP6)
@@ -21,19 +21,21 @@ Não há dependências externas: só Node 24 (fetch nativo) e arquivos JSON em `
 | O quê | Fonte | Detalhes |
 |---|---|---|
 | Municípios, UF, centroide, área | IBGE — localidades + malhas/metadados (`servicodados.ibge.gov.br`) | Lista oficial retornou **5.571** municípios; **5.570 com centroide**. `Boa Esperança do Norte (MT, 5101837)` está na lista, mas o IBGE devolve HTTP 500 no metadado — fica sem coordenada e sem perfil (não inventamos coordenada). |
-| Projeções e linha de base | CMIP6 **MRI-ESM2-0** (mensal, Amon, r1i1p1f1): histórico 1850–2014 + cenário **SSP5-8,5** 2015–2100, via OPeNDAP do nó ESGF/NCI (`esgf.nci.org.au`) | Acesso aberto, sem chave. Variáveis: `tasmax`, `tasmin`, `pr`. Base e futuro vêm do mesmo modelo. |
-| Períodos | Base **1985–2014**; **2026–2035** (10 anos); **2041–2060** (20 anos); **2071–2100** (50 anos) | Todos disponíveis na fonte. |
+| Clima atual (linha de base dos perfis e análogos) | **NASA POWER** (reanálise MERRA-2): médias mensais observadas de `T2M_MAX`, `T2M_MIN` e `PRECTOTCORR`, 1985–2014, no ponto central da célula (`power.larc.nasa.gov/api/temporal/monthly/point`) | Base **observada**, separada do modelo. Chuva mensal = `PRECTOTCORR` (mm/dia) × dias do mês. Respostas em `data/raw/power-mensal/`. |
+| Projeções (futuro) | CMIP6 **MRI-ESM2-0** (mensal, Amon, r1i1p1f1): histórico 1850–2014 + cenário **SSP5-8,5** 2015–2100, via OPeNDAP do nó ESGF/NCI (`esgf.nci.org.au`) | Acesso aberto, sem chave. Variáveis: `tasmax`, `tasmin`, `pr`. O CMIP6 em 1985–2014 fica em `modeloBase` (auditoria); o futuro vem dos horizontes. |
+| Períodos | Base observada **1985–2014**; **2026–2035** (10 anos); **2041–2060** (20 anos); **2071–2100** (50 anos) | Todos disponíveis na fonte. |
 | Grade espacial | Grade nativa do modelo, **1,125°** (~125 km) | 503 células cobrem os municípios. 1 perfil por célula; cada município usa a célula mais próxima do centroide (o app avisa que é estimativa em grade, não estação). |
 
-Respostas originais ficam em `data/raw/ibge/` e `data/raw/cmip6/` para auditoria e reprocessamento. A coleta via OPeNDAP levou alguns minutos e ~60 MB.
+Respostas originais ficam em `data/raw/ibge/`, `data/raw/cmip6/` e `data/raw/power-mensal/` para auditoria e reprocessamento. A coleta via OPeNDAP levou alguns minutos e ~60 MB.
 
 ## Método
 
-1. Perfil climático = 36 números: temperatura máxima e mínima médias de cada mês + chuva total mensal (12 meses cada).
-2. Padronização (z-score) por variável usando todos os municípios no período-base.
-3. Distância euclidiana entre o perfil futuro (z) da célula e o perfil-base (z) de cada outra célula; a própria célula é excluída.
+1. Perfil climático = 36 números: temperatura máxima e mínima médias de cada mês + chuva total mensal (12 meses cada). Clima atual observado no NASA POWER; futuro projetado no CMIP6 (SSP5-8,5).
+2. Padronização (z-score) por variável usando todos os municípios no clima atual observado (1985–2014).
+3. Distância euclidiana entre o perfil futuro projetado (z) da célula e o perfil atual observado (z) de cada outra célula; a própria célula é excluída.
 4. Similaridade = `100 × (1 − distância / maior distância do Brasil)`. 100% = clima idêntico; 0% = mais distante.
 5. Análogo = município representativo da célula mais próxima (o município da célula mais perto do centro da célula).
+6. **Mudança projetada (Δ):** `anomalia = futuro (CMIP6) − modeloBase (CMIP6 em 1985–2014)`. O viés do modelo em relação à observação não entra no Δ. O clima atual observado (NASA POWER) é a base dos análogos e do perfil atual exibido. O CMIP6 tem viés grande no Brasil (Tmax do modelo ~3 °C abaixo do observado e Tmin ~3 °C acima); por isso o Δ não é calculado contra o observado.
 
 ## API local
 
@@ -98,7 +100,7 @@ O resultado agora é dividido em quatro abas para reduzir a poluição visual: *
 
 ## Avaliar a chuva histórica com o UNIPLU-BR
 
-`scripts/08-uniplu-chuva.py` (Python 3.9+) compara as séries diárias das estações do **UNIPLU-BR** (`pip install pyuniplu`; se a biblioteca não estiver instalada, o script lê os ZIPs `UF_ano` direto do HuggingFace) com o **CHIRPS v3.0** mensal da célula do município (cache em `data/raw/enso/chirps/`) e com a base do CMIP6 em `data/perfis.json`, no período 1985–2014.
+`scripts/08-uniplu-chuva.py` (Python 3.9+) compara as séries diárias das estações do **UNIPLU-BR** (`pip install pyuniplu`; se a biblioteca não estiver instalada, o script lê os ZIPs `UF_ano` direto do HuggingFace) com o **CHIRPS v3.0** mensal da célula do município (cache em `data/raw/enso/chirps/`) e com o `modeloBase` do CMIP6 em `data/perfis.json`, no período 1985–2014.
 
 ```bash
 python scripts/08-uniplu-chuva.py --codigo 5217401              # Pires do Rio (GO), padrão

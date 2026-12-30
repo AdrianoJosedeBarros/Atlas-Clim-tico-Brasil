@@ -1,14 +1,18 @@
-// Coleta projeções climáticas mensais reais do CMIP6 (MRI-ESM2-0, cenário SSP5-8,5, r1i1p1f1)
-// via OPeNDAP do nó ESGF/NCI (Austrália). Sem chave de API, dados de acesso aberto.
+// Coleta o clima atual observado e as projeções climáticas mensais reais.
 //
-// Fonte:
+// Clima atual (base 1985-2014): NASA POWER (reanálise MERRA-2), médias mensais de
+// T2M_MAX, T2M_MIN e PRECTOTCORR no ponto central da célula, 1985-2014
+// (https://power.larc.nasa.gov/api/temporal/monthly/point). Sem chave de API.
+//
+// Projeções: CMIP6 (MRI-ESM2-0, cenário SSP5-8,5, r1i1p1f1) via OPeNDAP do nó ESGF/NCI:
 //   histórico 1850-2014:  .../CMIP/MRI/MRI-ESM2-0/historical/r1i1p1f1/Amon/{var}/gn/v20190222/...
 //   projeção  2015-2100:  .../ScenarioMIP/MRI/MRI-ESM2-0/ssp585/r1i1p1f1/Amon/{var}/gn/v20191108/...
 // Variáveis: tasmax, tasmin (K -> °C), pr (kg m-2 s-1 -> mm/mês).
 //
-// Saída: climatologias mensais por célula do modelo, para
-//   base: 1985-2014 | h10: 2026-2035 | h20: 2041-2060 | h50: 2071-2100
-// Respostas originais (texto OPeNDAP) ficam em data/raw/cmip6/ para auditoria.
+// Saída por célula:
+//   base: NASA POWER observado 1985-2014 | modeloBase: CMIP6 histórico 1985-2014
+//   h10: 2026-2035 | h20: 2041-2060 | h50: 2071-2100
+// Respostas originais ficam em data/raw/cmip6/, data/raw/power-mensal/ e data/raw/enso/power/.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -17,6 +21,10 @@ const RAW = path.join(ROOT, 'data', 'raw', 'cmip6');
 const MUNI = path.join(ROOT, 'data', 'municipios.json');
 const OUT = path.join(ROOT, 'data', 'perfis.json');
 const OUT_MAPA = path.join(ROOT, 'data', 'mapa-celulas.json');
+const RAW_POWER = path.join(ROOT, 'data', 'raw', 'power-mensal');
+const POWER_URL = 'https://power.larc.nasa.gov/api/temporal/monthly/point';
+const ANO_OBS0 = 1985, ANO_OBS1 = 2014;
+const N_PONTOS_OBS = ANO_OBS1 - ANO_OBS0 + 1;
 
 const NCI = 'https://esgf.nci.org.au/thredds/dodsC/esgcet/replica/CMIP6';
 const FILES = {
@@ -30,7 +38,7 @@ const GRADE = 1.125;
 const LAT_IDX = [48, 85]; // lat -35,33 a +6,17 (cobre o Brasil)
 const LON_IDX = [253, 291]; // lon 284,625 a 327,375 (0-360 = -75,4 a -32,6)
 const PERIODOS = {
-  base: { exp: 'historical', ini: 1985, fim: 2014 },
+  modeloBase: { exp: 'historical', ini: 1985, fim: 2014 },
   h10: { exp: 'ssp585', ini: 2026, fim: 2035 },
   h20: { exp: 'ssp585', ini: 2041, fim: 2060 },
   h50: { exp: 'ssp585', ini: 2071, fim: 2100 },
@@ -142,7 +150,7 @@ for (const m of municipios) {
 }
 console.log(`  ${usados.size} células do modelo cobrem os municípios`);
 
-// 5) Climatologia mensal por célula.
+// 5) Climatologia mensal projetada por célula (CMIP6).
 const r4 = (x) => Math.round(x * 100) / 100;
 const r2 = (x) => Math.round(x * 100) / 100;
 const celulas = {};
@@ -176,16 +184,97 @@ for (const [id, c] of usados) {
   celulas[id] = cel;
 }
 
+// 6) Clima atual observado: NASA POWER (MERRA-2), médias mensais 1985-2014.
+// Chuva mensal = PRECTOTCORR (mm/dia) x dias do mês.
+async function powerMensal(id, lat, lon) {
+  const cache = path.join(RAW_POWER, `${id}.json`);
+  let j = null;
+  try { j = JSON.parse(await fs.readFile(cache, 'utf8')); } catch { /* baixa abaixo */ }
+  const p = j?.properties?.parameter;
+  if (p?.T2M_MAX && p?.T2M_MIN && p?.PRECTOTCORR) return j;
+  const qs = new URLSearchParams({
+    parameters: 'T2M_MAX,T2M_MIN,PRECTOTCORR', community: 'RE',
+    longitude: String(lon), latitude: String(lat),
+    start: String(ANO_OBS0), end: String(ANO_OBS1), format: 'JSON',
+  });
+  const url = `${POWER_URL}?${qs}`;
+  for (let i = 1; i <= 5; i++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'GeoClima-Analogos/0.1' }, signal: AbortSignal.timeout(90000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      const q = body?.properties?.parameter;
+      if (!q?.T2M_MAX || !q?.T2M_MIN || !q?.PRECTOTCORR) throw new Error('resposta sem T2M_MAX/T2M_MIN/PRECTOTCORR');
+      await fs.writeFile(cache, JSON.stringify(body));
+      return body;
+    } catch (err) {
+      if (i === 5) throw new Error(`POWER ${id} (${lat}, ${lon}): ${err.message}`);
+      await new Promise((r) => setTimeout(r, 2000 * i));
+    }
+  }
+}
+
+function climatologiaObservada(id, j) {
+  const p = j?.properties?.parameter;
+  if (!p?.T2M_MAX || !p?.T2M_MIN || !p?.PRECTOTCORR) throw new Error(`POWER sem dados: ${id}`);
+  const tmax = Array(12).fill(0), tmin = Array(12).fill(0), precip = Array(12).fill(0), cnt = Array(12).fill(0);
+  for (let ano = ANO_OBS0; ano <= ANO_OBS1; ano++) {
+    for (let mes = 1; mes <= 12; mes++) {
+      const k = `${ano}${String(mes).padStart(2, '0')}`;
+      const vx = p.T2M_MAX[k], vn = p.T2M_MIN[k], vp = p.PRECTOTCORR[k];
+      if (![vx, vn, vp].every((x) => Number.isFinite(x) && x > -900)) continue;
+      tmax[mes - 1] += vx; tmin[mes - 1] += vn; precip[mes - 1] += vp * diasNoMes(ano, mes); cnt[mes - 1]++;
+    }
+  }
+  const faltando = cnt.map((n, m) => (n < N_PONTOS_OBS ? m + 1 : 0)).filter(Boolean);
+  if (faltando.length) throw new Error(`POWER ${id}: faltam meses ${faltando.join(',')} (esperado ${N_PONTOS_OBS} anos por mês)`);
+  return {
+    tmax: tmax.map((v) => r4(v / N_PONTOS_OBS)),
+    tmin: tmin.map((v) => r4(v / N_PONTOS_OBS)),
+    precip: precip.map((v) => r2(v / N_PONTOS_OBS)),
+  };
+}
+
+await fs.mkdir(RAW_POWER, { recursive: true });
+console.log('Coletando NASA POWER mensal 1985-2014 (clima atual observado)...');
+const observado = {};
+const fila = [...usados.entries()].map(([id, c]) => ({ id, lat: c.lat, lon: c.lon }));
+let feito = 0;
+async function workerPower() {
+  while (fila.length) {
+    const atual = fila.shift();
+    const j = await powerMensal(atual.id, atual.lat, atual.lon);
+    observado[atual.id] = climatologiaObservada(atual.id, j);
+    feito++;
+    if (feito % 50 === 0) console.log(`  ${feito}/${usados.size} células com NASA POWER`);
+  }
+}
+await Promise.all(Array.from({ length: 4 }, () => workerPower()));
+console.log(`  ${Object.keys(observado).length} células com base observada (${ANO_OBS0}-${ANO_OBS1})`);
+
+// 7) Saída: base observada (NASA POWER), modeloBase (CMIP6 1985-2014) e horizontes.
+const celulasFinal = {};
+for (const [id, c] of Object.entries(celulas)) {
+  celulasFinal[id] = {
+    lat: c.lat, lon: c.lon,
+    base: observado[id],
+    modeloBase: c.modeloBase,
+    h10: c.h10, h20: c.h20, h50: c.h50,
+  };
+}
+
 await fs.writeFile(OUT, JSON.stringify({
-  fonte: 'CMIP6 — MRI-ESM2-0 (Amon, r1i1p1f1), histórico + SSP5-8,5, acessado via OPeNDAP do ESGF/NCI',
+  fonte: 'Projeções: CMIP6 — MRI-ESM2-0 (Amon, r1i1p1f1), histórico + SSP5-8,5, acessado via OPeNDAP do ESGF/NCI',
+  fonteBase: `Clima atual observado (${ANO_OBS0}–${ANO_OBS1}): NASA POWER (reanálise MERRA-2), médias mensais de T2M_MAX, T2M_MIN e PRECTOTCORR no ponto central da célula (${POWER_URL}). Chuva mensal = PRECTOTCORR (mm/dia) × dias do mês.`,
   endpoint: `${NCI}/ScenarioMIP/MRI/MRI-ESM2-0/ssp585/r1i1p1f1/Amon`,
   modelo: MODELO,
   cenario: CENARIO,
   gradeGraus: GRADE,
   resolucaoAproxKm: 125,
-  periodos: Object.fromEntries(Object.entries(PERIODOS).map(([k, p]) => [k, [p.ini, p.fim]])),
+  periodos: { base: [ANO_OBS0, ANO_OBS1], h10: [2026, 2035], h20: [2041, 2060], h50: [2071, 2100] },
+  modeloBasePeriodo: [1985, 2014],
   geradoEm: new Date().toISOString(),
-  celulas,
+  celulas: celulasFinal,
 }));
 await fs.writeFile(OUT_MAPA, JSON.stringify({ modelo: MODELO, celulas: mapa }));
 console.log(`OK: ${usados.size} células gravadas em ${path.relative(ROOT, OUT)}; mapa de células em ${path.relative(ROOT, OUT_MAPA)}`);

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f9d76" />
   <title>Geo Clima — Governança, LGPD e API</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
-  <link rel="stylesheet" href="/style.css?v=24" />
+  <link rel="stylesheet" href="/style.css?v=25" />
 </head>
 <body class="doc-body">
   <header class="topbar">
@@ -104,6 +104,7 @@ curl "https://geo-clima-analogos.onrender.com/api/mapa?horizonte=10"</pre>
       <ul>
         <li>Considere o limite de requisições e evite chamadas em massa sem cache.</li>
         <li>Cite a fonte, o cenário SSP5-8,5 e o período-base 1985–2014.</li>
+        <li>O clima atual observado é do NASA POWER (MERRA-2, 1985–2014). A mudança projetada (Δ) é o CMIP6 futuro menos o CMIP6 em 1985–2014 (<code>modeloBase</code>), para não misturar o viés do modelo com o sinal da mudança.</li>
         <li>Não apresente os valores como previsão meteorológica de um ano específico.</li>
         <li>Para diagnósticos locais, valide com dados de estações, Defesa Civil e comunidades.</li>
       </ul>
@@ -115,15 +116,16 @@ curl "https://geo-clima-analogos.onrender.com/api/mapa?horizonte=10"</pre>
         <thead><tr><th>Dado</th><th>Fonte</th><th>Observação</th></tr></thead>
         <tbody>
           <tr><td>Municípios, população e indicadores sociais</td><td>IBGE — Censo 2022 e MUNIC 2020/2021</td><td>Dados públicos agregados por município.</td></tr>
-          <tr><td>Projeções climáticas</td><td>CMIP6 MRI-ESM2-0 (ESGF/NCI)</td><td>SSP5-8,5; grade ~125 km; uso científico com citação.</td></tr>
-          <tr><td>Temperatura observada</td><td>NASA POWER / MERRA-2</td><td>Série diária e mensal no ponto da célula.</td></tr>
+          <tr><td>Projeções climáticas</td><td>CMIP6 MRI-ESM2-0 (ESGF/NCI)</td><td>SSP5-8,5; grade ~125 km; cenário futuro dos análogos e do perfil projetado.</td></tr>
+          <tr><td>Clima atual (base dos análogos)</td><td>NASA POWER / MERRA-2</td><td>Médias mensais observadas de T2M_MAX, T2M_MIN e PRECTOTCORR, 1985–2014, no ponto da célula.</td></tr>
+          <tr><td>Temperatura observada</td><td>NASA POWER / MERRA-2</td><td>Série diária e mensal no ponto da célula (eventos extremos e El Niño/La Niña).</td></tr>
           <tr><td>Chuva observada</td><td>CHIRPS v3.0 (UCSB)</td><td>Média mensal dos pixels válidos da célula.</td></tr>
           <tr><td>El Niño e La Niña</td><td>NOAA CPC/PSL — ONI</td><td>Apenas eventos fortes.</td></tr>
           <tr><td>Ativos e territórios sensíveis</td><td>OpenStreetMap e Overpass API</td><td>Dados da comunidade, podem estar incompletos; atribuição obrigatória.</td></tr>
         </tbody>
       </table>
       <p class="doc-note">Consulte as licenças e os termos de cada fonte antes de redistribuir os dados. O código e os dados processados do Geo Clima ficam no repositório do projeto: <a href="https://github.com/AdrianoJosedeBarros/Atlas-Clim-tico-Brasil" target="_blank" rel="noopener">Atlas-Clim-tico-Brasil</a>.</p>
-      <p class="doc-note">Versão da página: v24 · Dezembro de 2026.</p>
+      <p class="doc-note">Versão da página: v25 · Dezembro de 2026.</p>
     </section>
   </main>
 

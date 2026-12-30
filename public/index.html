@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=24" />
+  <link rel="stylesheet" href="/style.css?v=25" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -89,7 +89,7 @@
     <aside class="painel" id="painel">
       <div id="estado-inicial" class="empty">
         <h2>Escolha um município</h2>
-        <p>O sistema busca, entre os 5.570 municípios do IBGE, aquele cujo clima atual (1985–2014) mais se parece com o clima futuro projetado para a cidade selecionada.</p>
+        <p>O sistema busca, entre os 5.570 municípios do IBGE, aquele cujo clima atual observado (1985–2014, NASA POWER) mais se parece com o clima futuro projetado para a cidade selecionada.</p>
         <p class="muted">Clique em um ponto do mapa ou use a busca. Exemplos: Belo Horizonte (MG), Manaus (AM), São Paulo (SP), Recife (PE), Porto Alegre (RS).</p>
       </div>
 
@@ -287,7 +287,7 @@
         <section class="chart-card">
           <h2>Temperatura máxima mensal (°C)</h2>
           <div class="legend">
-            <span><i class="sw sw-base"></i> Clima atual 1985–2014</span>
+            <span><i class="sw sw-base"></i> Clima atual observado 1985–2014</span>
             <span><i class="sw sw-fut"></i> <span id="chart-fut-label">Futuro</span></span>
           </div>
           <svg id="chart-temp" viewBox="0 0 560 240" role="img" aria-label="Temperatura máxima mensal"></svg>
@@ -296,12 +296,13 @@
         <section class="chart-card">
           <h2>Chuva mensal (mm)</h2>
           <div class="legend">
-            <span><i class="sw sw-base"></i> Clima atual 1985–2014</span>
+            <span><i class="sw sw-base"></i> Clima atual observado 1985–2014</span>
             <span><i class="sw sw-fut"></i> <span id="chart-fut-label2">Futuro</span></span>
           </div>
           <svg id="chart-precip" viewBox="0 0 560 240" role="img" aria-label="Precipitação mensal"></svg>
         </section>
         </div>
+        <p class="meta">O clima atual é observado (NASA POWER, 1985–2014) e o futuro é projetado pelo CMIP6. A mudança projetada (Δ) é o futuro do CMIP6 menos o CMIP6 em 1985–2014, para não misturar o viés do modelo com o sinal da mudança.</p>
 
         <section class="top-list" data-tab="resumo">
           <h2>Outros análogos próximos</h2>
@@ -326,7 +327,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=24"></script>
-  <script src="/app.js?v=24"></script>
+  <script src="/api-local.js?v=25"></script>
+  <script src="/app.js?v=25"></script>
 </body>
 </html>
