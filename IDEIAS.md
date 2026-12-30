@@ -1,6 +1,6 @@
 # Ideias para o Geo Clima (backlog)
 
-Status: itens 5, 6, 8, 9, 10, 11, 12 (parcial), 13 e 14 (parcial) feitos, além de XLSX, comparação de municípios, plano de ação em PDF, imagem PNG e abas no resultado. Os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
+Status: itens 5, 6, 8, 9, 10, 11, 12 (parcial), 13 e 14 (parcial) feitos, além de XLSX, comparação de municípios, plano de adaptação editável em PDF (metas, responsáveis e prazos), imagem PNG, abas no resultado, página de governança/LGPD/API e trilha de capacitação com guia do professor e material escolar. Os demais apenas registrados. Ordem: da que mais muda o resultado para a que só melhora a apresentação.
 
 ## Dados (maior impacto)
 

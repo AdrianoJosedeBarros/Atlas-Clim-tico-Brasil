@@ -319,6 +319,7 @@
     renderExtremos(res.extremos, res.horizonte);
     renderBoletim(res);
     renderPainel(res);
+    renderPlano(res);
     renderGuia(res);
     if (state.comparacao[0] !== res.municipio.codigo) state.comparacao = [res.municipio.codigo];
     renderComparacao(res);
@@ -432,6 +433,98 @@
     lista.push('Manter o monitoramento dos indicadores e revisar este boletim a cada novo horizonte ou nova versão dos dados.');
     return lista;
   };
+
+  // Plano de adaptação: ações com metas, responsáveis e prazos editáveis.
+  const PLANO_ACOES = {
+    seca: {
+      acao: 'Criar plano de segurança hídrica e ampliar reservação de água',
+      meta: 'Reduzir em 20% os meses em seca severa ou extrema no horizonte',
+      responsavel: 'Secretaria de Meio Ambiente e Defesa Civil',
+      prazo: '12 meses',
+    },
+    chuva: {
+      acao: 'Atualizar o plano de drenagem e o mapa de áreas de alagamento',
+      meta: 'Mapear 100% das áreas de alagamento críticas e limpar a drenagem',
+      responsavel: 'Secretaria de Obras e Defesa Civil',
+      prazo: '12 meses',
+    },
+    diasSecos: {
+      acao: 'Adotar solo conservado e estoque de água na zona rural',
+      meta: 'Ampliar em 30% a área com cobertura vegetal ou plantio direto',
+      responsavel: 'Secretaria de Agricultura e assistência técnica',
+      prazo: '24 meses',
+    },
+    calor: {
+      acao: 'Criar abrigos climáticos e plano de saúde para ondas de calor',
+      meta: 'Ter abrigos climáticos em escolas, UBS e praças em todos os distritos',
+      responsavel: 'Secretarias de Saúde e Educação',
+      prazo: '12 meses',
+    },
+    monitoramento: {
+      acao: 'Implantar monitoramento anual dos indicadores e revisar o plano',
+      meta: 'Revisar o painel e o plano a cada 12 meses',
+      responsavel: 'Prefeitura, Defesa Civil e conselho municipal',
+      prazo: '48 meses',
+    },
+  };
+
+  function acoesPlanoPadrao(res) {
+    const tipos = [...new Set((res.alertas?.alerta?.motivos || []).map((m) => m.tipo))];
+    const ids = tipos.filter((t) => PLANO_ACOES[t]);
+    ids.push('monitoramento');
+    return ids.map((id) => ({ id, ...PLANO_ACOES[id] }));
+  }
+
+  function planoChave(res) {
+    return `geoclima-plano-v1:${res.municipio.codigo}:${res.horizonte.anos}`;
+  }
+
+  function lerPlanoSalvo(res) {
+    try { return JSON.parse(localStorage.getItem(planoChave(res)) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+
+  function salvarPlano(res, dados) {
+    try { localStorage.setItem(planoChave(res), JSON.stringify(dados)); } catch (e) {}
+  }
+
+  function acoesPlanoComValores(res) {
+    const salvo = lerPlanoSalvo(res);
+    return acoesPlanoPadrao(res).map((a) => ({ ...a, ...(salvo[a.id] || {}) }));
+  }
+
+  function salvarPlanoDoDom(avisar = true) {
+    const res = state.ultimo;
+    const box = $('plano-acoes');
+    if (!res || !box) return;
+    const dados = {};
+    box.querySelectorAll('.plano-item').forEach((item) => {
+      const campo = (nome) => item.querySelector(`[data-campo="${nome}"]`)?.value?.trim() || '';
+      dados[item.dataset.id] = { meta: campo('meta'), responsavel: campo('responsavel'), prazo: campo('prazo') };
+    });
+    salvarPlano(res, dados);
+    const fb = $('plano-feedback');
+    if (fb && avisar) fb.textContent = 'Plano salvo neste navegador.';
+  }
+
+  function renderPlano(res) {
+    const box = $('plano-acoes');
+    if (!box) return;
+    const acoes = acoesPlanoComValores(res);
+    box.innerHTML = acoes.map((a, i) =>
+      `<div class="plano-item" data-id="${esc(a.id)}">` +
+        `<p class="plano-acao"><b>${i + 1}.</b> ${esc(a.acao)}</p>` +
+        `<div class="plano-fields">` +
+          `<label><span>Meta</span><input data-campo="meta" type="text" value="${esc(a.meta)}" /></label>` +
+          `<label><span>Responsável</span><input data-campo="responsavel" type="text" value="${esc(a.responsavel)}" /></label>` +
+          `<label><span>Prazo</span><input data-campo="prazo" type="text" value="${esc(a.prazo)}" /></label>` +
+        `</div>` +
+      `</div>`
+    ).join('');
+    box.oninput = () => salvarPlanoDoDom(true);
+    const fb = $('plano-feedback');
+    if (fb) fb.textContent = '';
+  }
 
   function renderBoletim(res) {
     const card = $('boletim-card');
@@ -747,7 +840,8 @@
     if (Number.isFinite(d.institucional) && d.institucional >= 60) prioridades.push('Capacidade institucional: falta de plano, conselho ou legislação ambiental. Priorizar plano de gestão de riscos e conselho municipal.');
     if (Number.isFinite(d.exposicao) && d.exposicao >= 60) prioridades.push('Exposição climática: alertas, ondas de calor ou secas acima da média. Priorizar monitoramento e alerta precoce.');
     if (!prioridades.length) prioridades.push('Vulnerabilidade geral baixa. Manter monitoramento e revisar periodicamente.');
-    const acoes = recomendacoesDe(al);
+    const acoes = acoesPlanoComValores(res);
+    const linhasAcoes = acoes.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.acao)}</td><td>${esc(a.meta)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.prazo)}</td></tr>`).join('');
     const agora = new Date().toLocaleString('pt-BR');
     const ev = x?.futuro || {};
     const linhasIndicadores = [
@@ -761,7 +855,7 @@
     ].map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('');
     return `
       <header class="bd-head">
-        <div class="bd-brand">GEO<span>CLIMA</span> · Plano de Ação Municipal</div>
+        <div class="bd-brand">GEO<span>CLIMA</span> · Plano de Adaptação Municipal</div>
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>${esc(m.nome)} — ${esc(m.uf)}</h1>
@@ -769,13 +863,101 @@
       <div class="bd-alert bd-nivel-${nivel ?? 0}"><b>Nível de alerta: ${esc(rotulo)}</b>${(al?.alerta?.motivos || []).length ? `<ul>${al.alerta.motivos.map((k) => `<li>${esc(k.texto)}</li>`).join('')}</ul>` : '<span> Nenhum critério de alerta foi atendido.</span>'}</div>
       <h2>Prioridades sugeridas</h2>
       <ul>${prioridades.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      <h2>Ações recomendadas</h2>
-      <ol>${acoes.map((a) => `<li>${esc(a)}</li>`).join('')}</ol>
+      <h2>Ações, metas, responsáveis e prazos</h2>
+      <table><thead><tr><th>#</th><th>Ação</th><th>Meta</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody>${linhasAcoes || '<tr><td colspan="5">Nenhuma ação sugerida para este horizonte.</td></tr>'}</tbody></table>
+      <p class="bd-nota">Metas, responsáveis e prazos são sugestões editáveis no painel e ficam salvas apenas neste navegador. Ajuste conforme a realidade, o orçamento e as competências locais.</p>
       <h2>Indicadores para acompanhar</h2>
       <table><tbody>${linhasIndicadores}</tbody></table>
       <h2>Fontes e limitações</h2>
-      <p class="bd-nota">Plano gerado pelo Geo Clima a partir de projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km), eventos extremos (NASA POWER e CHIRPS v3.0), índice de vulnerabilidade (IBGE Censo 2022 e MUNIC 2020/2021) e alerta calculado por critérios públicos. As ações são sugestões para orientar o planejamento local e devem ser adaptadas à realidade do município. Projeções não preveem um ano específico.</p>
+      <p class="bd-nota">Plano de adaptação gerado pelo Geo Clima a partir de projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km), eventos extremos (NASA POWER e CHIRPS v3.0), índice de vulnerabilidade (IBGE Censo 2022 e MUNIC 2020/2021) e alerta calculado por critérios públicos. As ações são sugestões para orientar o planejamento local e devem ser adaptadas à realidade do município. Projeções não preveem um ano específico.</p>
       <p class="bd-nota">Dados e método em /?m=${esc(m.codigo)}&h=${esc(res.horizonte.anos)}.</p>
+    `;
+  }
+
+  function buildProfessorHtml(res) {
+    const m = res.municipio, an = res.perfil.anomalia, a = res.analogo, al = res.alertas, v = res.vulnerabilidade;
+    const nivel = al?.alerta ? al.alerta.nivel : null;
+    const rotulo = nivel != null ? (al.niveis?.find((n) => n.nivel === nivel)?.rotulo || al.alerta.nivelTexto || '—') : 'Sem dados';
+    const vuln = v ? `${nf0.format(v.indice)} (${v.classes?.find((c) => c.id === v.classe)?.rotulo || '—'})` : '—';
+    const agora = new Date().toLocaleString('pt-BR');
+    return `
+      <header class="bd-head">
+        <div class="bd-brand">GEO<span>CLIMA</span> · Guia do Professor</div>
+        <div class="bd-date">Emitido em ${esc(agora)}</div>
+      </header>
+      <h1>Clima e vulnerabilidade em ${esc(m.nome)} — ${esc(m.uf)}</h1>
+      <p class="bd-sub">Guia para professores do ensino fundamental II e médio · Horizonte ${esc(res.horizonte.futuro)} · Base 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <h2>Objetivos de aprendizagem</h2>
+      <ul>
+        <li>Entender o que é um análogo climático e por que ele ajuda a imaginar o futuro do lugar.</li>
+        <li>Ler um gráfico de temperatura e chuva e um nível de alerta climático.</li>
+        <li>Relacionar o clima projetado com a vulnerabilidade e a vida das pessoas.</li>
+        <li>Propor uma ação possível para a escola ou o bairro.</li>
+      </ul>
+      <h2>Dados do município para usar em aula</h2>
+      <table><tbody>
+        <tr><th>Horizonte projetado</th><td>${esc(res.horizonte.futuro)}</td><th>Nível de alerta</th><td>${esc(rotulo)}</td></tr>
+        <tr><th>Δ temperatura média</th><td>${esc(fmtSigned(an.tempMedia, '°C'))}</td><th>Δ chuva anual</th><td>${esc(fmtSigned(an.precipAnualPct, '%'))}</td></tr>
+        <tr><th>Análogo climático</th><td>${esc(a.nome)} — ${esc(a.uf)} (${a.similaridade}% de similaridade)</td><th>Índice de vulnerabilidade</th><td>${esc(vuln)}</td></tr>
+      </tbody></table>
+      <h2>Roteiro em 4 etapas (2 aulas de 50 min ou 1 oficina de 2h)</h2>
+      <table><thead><tr><th>Etapa</th><th>Tempo</th><th>O que fazer</th></tr></thead><tbody>
+        <tr><td>1. Acolhimento</td><td>10 min</td><td>Pergunte: como era o clima da cidade quando seus avós eram jovens? O que mudou?</td></tr>
+        <tr><td>2. Explorar o app</td><td>20 min</td><td>Em duplas, abra o Geo Clima, leia o Resumo e veja o análogo climático e os gráficos.</td></tr>
+        <tr><td>3. Atividade</td><td>15 min</td><td>Use o material escolar para registrar o que muda, quem é mais afetado e uma proposta de ação.</td></tr>
+        <tr><td>4. Plenária</td><td>10 min</td><td>Cada dupla apresenta uma proposta. A turma escolhe uma prioridade para a escola.</td></tr>
+      </tbody></table>
+      <h2>Perguntas para discussão</h2>
+      <ol>
+        <li>O clima futuro de ${esc(m.nome)} será mais parecido com o clima atual de qual cidade? Por quê?</li>
+        <li>O que significa o nível de alerta ${esc(rotulo)} neste horizonte?</li>
+        <li>Quais grupos do município sofrem mais com calor, seca ou chuva forte?</li>
+        <li>Qual ação está ao alcance da escola ou do bairro agora?</li>
+      </ol>
+      <h2>Avaliação sugerida</h2>
+      <p>Observe a participação na leitura do gráfico, o uso correto das palavras do glossário, a relação entre clima e vulnerabilidade e a viabilidade da ação proposta. Não é necessário nota: o material funciona como avaliação formativa.</p>
+      <h2>Se a escola tiver pouca conexão</h2>
+      <p>Baixe o boletim ou o material escolar em PDF antes da aula. Imprima um exemplar por dupla e use os dados da tabela acima. O app pode ser explorado em um único aparelho pelo professor.</p>
+      <h2>Fontes e limitações</h2>
+      <p class="bd-nota">Projeções CMIP6 MRI-ESM2-0 (SSP5-8,5, grade ~125 km); eventos extremos com NASA POWER e CHIRPS v3.0; vulnerabilidade com IBGE Censo 2022 e MUNIC 2020/2021. São tendências de modelo climático, não previsão de um ano específico. A grade é regional: a escola pode ter diferenças locais.</p>
+    `;
+  }
+
+  function buildMaterialEscolarHtml(res) {
+    const m = res.municipio, an = res.perfil.anomalia, a = res.analogo, al = res.alertas;
+    const nivel = al?.alerta ? al.alerta.nivel : null;
+    const rotulo = nivel != null ? (al.niveis?.find((n) => n.nivel === nivel)?.rotulo || al.alerta.nivelTexto || '—') : 'Sem dados';
+    const agora = new Date().toLocaleString('pt-BR');
+    const linhas = (n = 3) => Array.from({ length: n }, () => '<div class="bd-lines"></div>').join('');
+    return `
+      <header class="bd-head">
+        <div class="bd-brand">GEO<span>CLIMA</span> · Material Escolar</div>
+        <div class="bd-date">Emitido em ${esc(agora)}</div>
+      </header>
+      <h1>O clima da minha cidade no futuro</h1>
+      <p class="bd-sub">Atividade para ${esc(m.nome)} — ${esc(m.uf)} · Horizonte ${esc(res.horizonte.futuro)} · Base 1985–2014</p>
+      <table><tbody><tr><th>Nome</th><td></td><th>Turma</th><td></td></tr><tr><th>Escola</th><td></td><th>Data</th><td></td></tr></tbody></table>
+      <div class="bd-box"><b>Você sabia?</b> O clima futuro de ${esc(m.nome)} em ${esc(res.horizonte.futuro)} deve ficar cerca de ${nf1.format(Math.abs(an.tempMedia))} °C mais quente na média e a chuva anual deve ${an.precipAnualPct >= 0 ? 'aumentar' : 'diminuir'} cerca de ${nf1.format(Math.abs(an.precipAnualPct))}%. O lugar mais parecido com esse futuro é ${esc(a.nome)} — ${esc(a.uf)}.</div>
+      <h2>1. O que muda no clima?</h2>
+      <p>Leia o gráfico com seu professor. Depois escreva duas mudanças que você entendeu.</p>
+      ${linhas(2)}
+      <h2>2. Quem sente mais?</h2>
+      <p>O nível de alerta é <b>${esc(rotulo)}</b>. Escreva quem pode sofrer mais com calor, seca ou chuva forte no município.</p>
+      ${linhas(2)}
+      <h2>3. Um lugar parecido</h2>
+      <p>O clima futuro da nossa cidade será mais parecido com o clima atual de <b>${esc(a.nome)} — ${esc(a.uf)}</b>. Escreva uma coisa que você gostaria de saber sobre essa cidade.</p>
+      ${linhas(2)}
+      <h2>4. Minha proposta</h2>
+      <p>Pense em uma ação que a escola ou o bairro pode fazer para se preparar melhor.</p>
+      ${linhas(2)}
+      <div class="bd-draw"><span>Desenhe aqui a sua ideia.</span></div>
+      <h2>Glossário</h2>
+      <table><tbody>
+        <tr><th>Análogo climático</th><td>Cidade de hoje que tem o clima parecido com o futuro da nossa cidade.</td></tr>
+        <tr><th>Alerta climático</th><td>Sinal de que calor, seca ou chuva forte podem aumentar.</td></tr>
+        <tr><th>Vulnerabilidade</th><td>O quanto as pessoas e a estrutura da cidade estão expostas e sem proteção.</td></tr>
+      </tbody></table>
+      <div class="bd-box"><b>Para levar para casa:</b> converse com sua família sobre o que pode ser feito para enfrentar mais calor, seca ou chuva forte. Anote uma ideia.</div>
     `;
   }
 
@@ -805,7 +987,31 @@
     if (btnPlano) btnPlano.addEventListener('click', () => {
       const res = state.ultimo;
       if (!res) return;
+      salvarPlanoDoDom(false);
       $('print-area').innerHTML = buildPlanoHtml(res);
+      window.print();
+    });
+    const btnResetPlano = $('btn-plano-reset');
+    if (btnResetPlano) btnResetPlano.addEventListener('click', () => {
+      const res = state.ultimo;
+      if (!res) return;
+      try { localStorage.removeItem(planoChave(res)); } catch (e) {}
+      renderPlano(res);
+      const fb = $('plano-feedback');
+      if (fb) fb.textContent = 'Sugestões restauradas.';
+    });
+    const btnProf = $('btn-guia-professor');
+    if (btnProf) btnProf.addEventListener('click', () => {
+      const res = state.ultimo;
+      if (!res) { const fb = $('cap-feedback'); if (fb) fb.textContent = 'Escolha um município primeiro.'; return; }
+      $('print-area').innerHTML = buildProfessorHtml(res);
+      window.print();
+    });
+    const btnEscolar = $('btn-material-escolar');
+    if (btnEscolar) btnEscolar.addEventListener('click', () => {
+      const res = state.ultimo;
+      if (!res) { const fb = $('cap-feedback'); if (fb) fb.textContent = 'Escolha um município primeiro.'; return; }
+      $('print-area').innerHTML = buildMaterialEscolarHtml(res);
       window.print();
     });
   }
@@ -1489,7 +1695,7 @@ out geom;`;
       <h3>Ativos e territórios sensíveis</h3>
       <p>O painel busca no OpenStreetMap, em até 20 km do município selecionado, escolas, unidades de saúde, rodovias principais, hidrografia (rios, canais e massas d'água) e unidades de conservação. Os dados são da comunidade e podem estar incompletos. A busca tem limite de 15 segundos e fica em cache por 10 minutos. Áreas de risco (enchentes, deslizamentos) não estão disponíveis de forma padronizada no OpenStreetMap.</p>
       <h3>Comparar, exportar e agir</h3>
-      <p>A aba Gestão permite comparar até 3 municípios no mesmo horizonte, baixar o ranking de vulnerabilidade e gerar um plano de ação municipal em PDF. O boletim em PDF inclui o guia rápido; o CSV e o XLSX trazem os mesmos dados; a imagem PNG resume os principais números para divulgação.</p>
+      <p>A aba Gestão permite comparar até 3 municípios, baixar o ranking de vulnerabilidade e montar um plano de adaptação com metas, responsáveis e prazos editáveis, salvo neste navegador e exportado em PDF. A aba Orientações traz o guia rápido, a trilha de capacitação, o guia do professor, o material escolar e a imagem PNG. O CSV e o XLSX trazem os mesmos dados.</p>
       <h3>Método</h3>
       <ul>
         <li>${esc(m.distancia)}</li>
@@ -1555,7 +1761,8 @@ out geom;`;
       $('foot-info').innerHTML =
         `<p class="foot-line">${nf0.format(meta.municipios)} municípios (IBGE) · ${nf0.format(meta.municipiosComDados)} com perfil climático · ` +
         `${nf0.format(meta.celulas)} células de grade · ${esc(meta.fonteProjecoes || '')} · gerado em ${meta.geradoEm ? esc(new Date(meta.geradoEm).toLocaleString('pt-BR')) : '—'}</p>` +
-        `<p class="foot-sources"><b>Fontes:</b> ${fontes.map(([nome, url]) => `<a href="${url}" target="_blank" rel="noopener">${esc(nome)}</a>`).join(' · ')}. Projeções climáticas não são previsão de um ano específico.</p>`;
+        `<p class="foot-sources"><b>Fontes:</b> ${fontes.map(([nome, url]) => `<a href="${url}" target="_blank" rel="noopener">${esc(nome)}</a>`).join(' · ')}. Projeções climáticas não são previsão de um ano específico.</p>` +
+        `<p class="foot-sources"><a href="governanca.html">Governança, LGPD e API pública</a></p>`;
 
       await renderMapa();
 

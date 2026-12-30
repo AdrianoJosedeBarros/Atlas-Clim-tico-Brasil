@@ -77,14 +77,21 @@ Gerado por `node scripts/06-alertas.mjs` em `data/alertas.json` (sem download no
 - **Boletim em PDF:** o botão abre a janela de impressão do navegador; escolha "Salvar como PDF". O boletim traz município, horizonte, alerta, mudanças projetadas, análogo, tabela de eventos extremos, El Niño/La Niña fortes, recomendações por tipo de risco e fontes.
 - **CSV:** `geoclima-<código IBGE>-h<horizonte>.csv`, com separador `;` e BOM para Excel em português, com cabeçalho, anomalias, perfil mensal (Tmax, Tmin, chuva), análogo, eventos extremos (base, modelo-base e futuro) e El Niño/La Niña.
 
-## Comparar, exportar, plano de ação e ativos
+## Governança, LGPD, API e capacitação
 
-O resultado agora é dividido em quatro abas para reduzir a poluição visual: **Resumo** (cidade, análogo, alerta, gráficos e lista), **Clima** (El Niño/La Niña e eventos extremos), **Gestão** (vulnerabilidade, simulação, comparação e plano de ação) e **Orientações** (guia, compartilhamento e ativos no mapa). Detalhes técnicos ficam em blocos recolhíveis.
+- **Página de governança:** `/governanca.html` descreve papéis, rotina de manutenção, LGPD e privacidade, endpoints da API pública e fontes/licenças. O rodapé do app tem um link direto.
+- **Plano de adaptação:** a aba Gestão permite editar metas, responsáveis e prazos das ações sugeridas. Os campos ficam no `localStorage` por município e horizonte e entram no PDF.
+- **Capacitação:** a aba Orientações traz uma trilha curta e gera dois PDFs pela impressão do navegador: **Guia do professor** e **Material escolar**.
+- **API:** no Render, os endpoints `GET /api/health`, `/api/meta`, `/api/municipios`, `/api/mapa`, `/api/mapa-vulnerabilidade` e `/api/analogos/{codigoIBGE}` respondem em JSON. No site estático, `api-local.js` reproduz as mesmas rotas no navegador.
+
+## Comparar, exportar, plano de adaptação e ativos
+
+O resultado agora é dividido em quatro abas para reduzir a poluição visual: **Resumo** (cidade, análogo, alerta, gráficos e lista), **Clima** (El Niño/La Niña e eventos extremos), **Gestão** (vulnerabilidade, simulação, comparação e plano de adaptação) e **Orientações** (guia, capacitação, compartilhamento e ativos no mapa). Detalhes técnicos ficam em blocos recolhíveis.
 
 - **Comparar municípios:** até 3 municípios no mesmo horizonte e cenário, com temperatura, chuva, alerta, vulnerabilidade e análogo. O município selecionado entra primeiro.
 - **XLSX:** o botão "Baixar XLSX" gera um arquivo `.xlsx` com as mesmas linhas do CSV, sem biblioteca externa.
 - **Imagem PNG:** o botão "Baixar imagem" desenha um cartão-resumo em Canvas (1080×1350) para divulgação.
-- **Plano de ação em PDF:** gerado pela impressão do navegador, com prioridades, ações recomendadas e indicadores para acompanhar.
+- **Plano de adaptação em PDF:** gerado pela impressão do navegador, com prioridades, ações, metas, responsáveis, prazos e indicadores para acompanhar. Os campos são editáveis e ficam salvos no navegador.
 - **Guia no boletim:** o guia rápido em linguagem simples agora também entra no boletim em PDF.
 - **Ativos no mapa:** escolas, UBS, rodovias (trechos motorway/trunk, até 300 no mapa), hidrografia e unidades de conservação do OpenStreetMap em até 20 km, com legenda e contagem. As áreas de risco (enchentes e deslizamentos) continuam sem cobertura padronizada no OpenStreetMap.
 - **Fontes no rodapé:** links diretos para IBGE, ESGF/NCI, NASA POWER, CHIRPS, NOAA ONI e OpenStreetMap.

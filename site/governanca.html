@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f9d76" />
+  <title>Geo Clima — Governança, LGPD e API</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="stylesheet" href="/style.css?v=24" />
+</head>
+<body class="doc-body">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">GEO<span>CLIMA</span></div>
+      <div>
+        <h1>Governança, LGPD e API pública</h1>
+        <p>Como o Geo Clima organiza dados, privacidade e acesso técnico</p>
+      </div>
+    </div>
+    <div class="badges">
+      <a class="badge badge-btn doc-back" href="./">← Voltar ao app</a>
+    </div>
+  </header>
+
+  <main class="doc-page">
+    <nav class="doc-nav" aria-label="Seções desta página">
+      <a href="#governanca">Governança</a>
+      <a href="#lgpd">LGPD e privacidade</a>
+      <a href="#api">API pública</a>
+      <a href="#fontes">Fontes e licenças</a>
+    </nav>
+
+    <p class="doc-intro">Esta página descreve a governança do Geo Clima, o tratamento de dados pessoais e os endpoints públicos. Ela faz parte do esforço de transparência e de aderência à Chamada CNPq/MCTI/FNDCT CT-HIDRO nº 27/2026, sem substituir a proposta, o consórcio e o Termo de Anuência Prévia exigidos no edital.</p>
+
+    <section id="governanca">
+      <h2>1. Governança do projeto</h2>
+      <p>O Geo Clima é uma plataforma pública de diagnóstico climático, vulnerabilidade municipal, alerta e comunicação de risco. Os dados são versionados e os scripts de coleta e processamento ficam no repositório do projeto.</p>
+      <h3>Papéis previstos</h3>
+      <ul>
+        <li><b>Coordenação científica e técnica:</b> instituição de ciência e tecnologia (ICT) executora, responsável pelo método, validação e manutenção dos dados.</li>
+        <li><b>Parceiros de PD&amp;I:</b> outra instituição de pesquisa e desenvolvimento, responsável por validação, formação ou módulos complementares.</li>
+        <li><b>Gestão local:</b> prefeitura ou consórcio municipal, responsável por validar prioridades, aplicar o plano de adaptação e mobilizar a comunidade.</li>
+        <li><b>Controle social:</b> conselhos municipais, escolas, agentes de saúde e Defesa Civil, ouvidos na definição de prioridades e no uso do material de capacitação.</li>
+      </ul>
+      <p class="doc-note">A composição formal do consórcio deve constar da proposta submetida ao CNPq. Esta página não declara consórcio firmado.</p>
+      <h3>Rotina de manutenção</h3>
+      <ul>
+        <li>Revisão dos dados e do método a cada nova versão publicada.</li>
+        <li>Registro de fontes, período-base, cenário e limitações em “Sobre os dados”.</li>
+        <li>Monitoramento dos indicadores do painel de governança municipal.</li>
+        <li>Revisão do plano de adaptação e do material de capacitação a cada novo horizonte ou nova versão.</li>
+      </ul>
+      <h3>Uso responsável</h3>
+      <p>Os resultados são projeções de modelo climático, não previsão de um ano específico. A grade de ~125 km é regional e pode diferir da realidade local. As decisões públicas devem considerar as incertezas, ouvir a comunidade e cruzar os dados com informações locais.</p>
+    </section>
+
+    <section id="lgpd">
+      <h2>2. LGPD e privacidade</h2>
+      <p>O Geo Clima foi desenhado para funcionar sem cadastro e sem login. O app não pede nome, e-mail, telefone ou documento para gerar os resultados.</p>
+      <h3>Dados salvos no navegador</h3>
+      <ul>
+        <li>Preferência de visualização (celular, tablet ou desktop).</li>
+        <li>Metas, responsáveis e prazos do plano de adaptação, quando o usuário edita os campos.</li>
+        <li>Esses dados ficam no armazenamento local (<code>localStorage</code>) do próprio navegador e não são enviados ao servidor do Geo Clima.</li>
+        <li>O campo “Responsável” pode conter nome ou cargo. Ele só aparece no aparelho do usuário e no PDF gerado.</li>
+      </ul>
+      <p>Para apagar esses dados, use a opção de limpar dados do site no navegador ou o botão “Restaurar sugestões” do plano.</p>
+      <h3>Registros de acesso</h3>
+      <p>Os provedores de hospedagem (Render e Freebuff) podem registrar endereço IP, data e hora, página acessada e navegador, para segurança, funcionamento e diagnóstico de falhas. O Geo Clima não usa esses registros para perfilamento nem os cruza com os dados do app.</p>
+      <h3>Serviços de terceiros</h3>
+      <p>Ao abrir o app, o navegador faz requisições a serviços externos: Leaflet (CDN), tiles do OpenStreetMap, Overpass API (quando o usuário pede os ativos) e provedores de hospedagem. Essas requisições incluem o endereço IP do usuário e seguem as políticas dos respectivos serviços.</p>
+      <h3>Dados agregados</h3>
+      <p>Os índices, alertas e boletins usam dados públicos e agregados por município ou por célula de grade. O app não toma decisões individuais sobre pessoas nem impede acesso a serviços públicos.</p>
+      <h3>Direitos do titular</h3>
+      <p>A LGPD garante confirmação, acesso, correção, eliminação e informação sobre o tratamento. Como o app não mantém banco de usuários, os dados locais podem ser apagados no próprio navegador. O canal institucional de contato deve ser informado pela instituição executora na proposta e na página do projeto.</p>
+    </section>
+
+    <section id="api">
+      <h2>3. API pública documentada</h2>
+      <p>No servidor Render, os endpoints abaixo respondem em JSON, sem chave de acesso. No site estático do Freebuff, as mesmas rotas são calculadas no navegador por <code>api-local.js</code>; não há endpoint HTTP público nesse ambiente.</p>
+      <p><b>Base URL (Render):</b> <code>https://geo-clima-analogos.onrender.com</code></p>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Método</th><th>Rota</th><th>Parâmetros</th><th>O que retorna</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GET</td><td><code>/api/health</code></td><td>—</td><td>Status do serviço.</td></tr>
+          <tr><td>GET</td><td><code>/api/meta</code></td><td>—</td><td>Modelo, cenário, grade, períodos, contagens e metodologia.</td></tr>
+          <tr><td>GET</td><td><code>/api/municipios</code></td><td>—</td><td>Lista dos municípios do IBGE com código, UF, coordenadas e área.</td></tr>
+          <tr><td>GET</td><td><code>/api/mapa</code></td><td><code>horizonte=10|20|50</code></td><td>Pontos por município com o análogo climático e a similaridade.</td></tr>
+          <tr><td>GET</td><td><code>/api/mapa-vulnerabilidade</code></td><td><code>horizonte=10|20|50</code></td><td>Pontos por município com o índice e a classe de vulnerabilidade.</td></tr>
+          <tr><td>GET</td><td><code>/api/analogos/{codigoIBGE}</code></td><td><code>horizonte=10|20|50</code></td><td>Perfil mensal, anomalias, melhor análogo, top 5, El Niño/La Niña, eventos extremos, alerta e vulnerabilidade.</td></tr>
+        </tbody>
+      </table>
+      <h3>Exemplos</h3>
+      <pre class="doc-code">curl https://geo-clima-analogos.onrender.com/api/meta
+
+curl "https://geo-clima-analogos.onrender.com/api/analogos/5217401?horizonte=50"
+
+curl "https://geo-clima-analogos.onrender.com/api/mapa?horizonte=10"</pre>
+      <h3>Link direto do app</h3>
+      <p><code>https://geo-clima-analogos.onrender.com/?m=5217401&amp;h=50</code> abre o município de código IBGE 5217401 no horizonte de 50 anos. O mesmo padrão funciona no Freebuff.</p>
+      <h3>Boas práticas de uso</h3>
+      <ul>
+        <li>Considere o limite de requisições e evite chamadas em massa sem cache.</li>
+        <li>Cite a fonte, o cenário SSP5-8,5 e o período-base 1985–2014.</li>
+        <li>Não apresente os valores como previsão meteorológica de um ano específico.</li>
+        <li>Para diagnósticos locais, valide com dados de estações, Defesa Civil e comunidades.</li>
+      </ul>
+    </section>
+
+    <section id="fontes">
+      <h2>4. Fontes e licenças</h2>
+      <table class="doc-table">
+        <thead><tr><th>Dado</th><th>Fonte</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>Municípios, população e indicadores sociais</td><td>IBGE — Censo 2022 e MUNIC 2020/2021</td><td>Dados públicos agregados por município.</td></tr>
+          <tr><td>Projeções climáticas</td><td>CMIP6 MRI-ESM2-0 (ESGF/NCI)</td><td>SSP5-8,5; grade ~125 km; uso científico com citação.</td></tr>
+          <tr><td>Temperatura observada</td><td>NASA POWER / MERRA-2</td><td>Série diária e mensal no ponto da célula.</td></tr>
+          <tr><td>Chuva observada</td><td>CHIRPS v3.0 (UCSB)</td><td>Média mensal dos pixels válidos da célula.</td></tr>
+          <tr><td>El Niño e La Niña</td><td>NOAA CPC/PSL — ONI</td><td>Apenas eventos fortes.</td></tr>
+          <tr><td>Ativos e territórios sensíveis</td><td>OpenStreetMap e Overpass API</td><td>Dados da comunidade, podem estar incompletos; atribuição obrigatória.</td></tr>
+        </tbody>
+      </table>
+      <p class="doc-note">Consulte as licenças e os termos de cada fonte antes de redistribuir os dados. O código e os dados processados do Geo Clima ficam no repositório do projeto: <a href="https://github.com/AdrianoJosedeBarros/Atlas-Clim-tico-Brasil" target="_blank" rel="noopener">Atlas-Clim-tico-Brasil</a>.</p>
+      <p class="doc-note">Versão da página: v24 · Dezembro de 2026.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-line">Geo Clima — Análogos Climáticos. Projeções climáticas não são previsão de um ano específico.</p>
+    <p class="foot-sources"><a href="./">Voltar ao app</a> · <a href="#governanca">Governança</a> · <a href="#lgpd">LGPD</a> · <a href="#api">API</a></p>
+  </footer>
+</body>
+</html>

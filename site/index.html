@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=23" />
+  <link rel="stylesheet" href="/style.css?v=24" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -236,11 +236,14 @@
         </section>
 
         <section class="chart-card plano-card" id="plano-card" data-tab="gestao">
-          <h2>Plano de ação municipal</h2>
-          <p class="meta">Gera um PDF curto com prioridades, ações recomendadas e indicadores para acompanhar.</p>
+          <h2>Plano de adaptação municipal</h2>
+          <p class="meta">Ajuste metas, responsáveis e prazos das ações sugeridas. Os campos ficam salvos neste navegador e entram no PDF.</p>
+          <div id="plano-acoes" class="plano-acoes"></div>
           <div class="boletim-acoes">
-            <button id="btn-plano" class="btn-action btn-primary" type="button">Plano de ação em PDF</button>
+            <button id="btn-plano" class="btn-action btn-primary" type="button">Plano de adaptação em PDF</button>
+            <button id="btn-plano-reset" class="btn-action" type="button">Restaurar sugestões</button>
           </div>
+          <p class="meta" id="plano-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <section class="chart-card guia-card" id="guia-card" data-tab="orientacoes" hidden>
@@ -253,6 +256,22 @@
             <button id="btn-imagem" class="btn-action" type="button">Baixar imagem</button>
           </div>
           <p class="meta" id="guia-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="chart-card capacitacao-card" id="capacitacao-card" data-tab="orientacoes">
+          <h2>Capacitação e material escolar</h2>
+          <p class="meta">Trilha curta para escolas, agentes de saúde, Defesa Civil e conselhos municipais. Usa os dados do município selecionado.</p>
+          <ol class="trilha-list">
+            <li><b>Passo 1 — Entender o clima local (20 min)</b><span>Leia o Resumo e os gráficos. Veja o que muda em temperatura e chuva.</span></li>
+            <li><b>Passo 2 — Ler o alerta (15 min)</b><span>Entenda o nível de alerta, os motivos e quem está mais exposto no município.</span></li>
+            <li><b>Passo 3 — Planejar a ação (15 min)</b><span>Escolha uma prioridade, uma meta, um responsável e um prazo no plano de adaptação.</span></li>
+            <li><b>Passo 4 — Comunicar e revisar (10 min)</b><span>Compartilhe o boletim, faça a atividade com a turma e revise os dados a cada novo horizonte.</span></li>
+          </ol>
+          <div class="boletim-acoes">
+            <button id="btn-guia-professor" class="btn-action btn-primary" type="button">Guia do professor (PDF)</button>
+            <button id="btn-material-escolar" class="btn-action" type="button">Material escolar (PDF)</button>
+          </div>
+          <p class="meta" id="cap-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <section class="chart-card ativos-card" id="ativos-card" data-tab="orientacoes">
@@ -307,7 +326,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=23"></script>
-  <script src="/app.js?v=23"></script>
+  <script src="/api-local.js?v=24"></script>
+  <script src="/app.js?v=24"></script>
 </body>
 </html>
