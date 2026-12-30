@@ -77,6 +77,17 @@ Gerado por `node scripts/06-alertas.mjs` em `data/alertas.json` (sem download no
 - **Boletim em PDF:** o botão abre a janela de impressão do navegador; escolha "Salvar como PDF". O boletim traz município, horizonte, alerta, mudanças projetadas, análogo, tabela de eventos extremos, El Niño/La Niña fortes, recomendações por tipo de risco e fontes.
 - **CSV:** `geoclima-<código IBGE>-h<horizonte>.csv`, com separador `;` e BOM para Excel em português, com cabeçalho, anomalias, perfil mensal (Tmax, Tmin, chuva), análogo, eventos extremos (base, modelo-base e futuro) e El Niño/La Niña.
 
+## Avaliar a chuva histórica com o UNIPLU-BR
+
+`scripts/08-uniplu-chuva.py` (Python 3.9+) compara as séries diárias das estações do **UNIPLU-BR** (`pip install pyuniplu`; se a biblioteca não estiver instalada, o script lê os ZIPs `UF_ano` direto do HuggingFace) com o **CHIRPS v3.0** mensal da célula do município (cache em `data/raw/enso/chirps/`) e com a base do CMIP6 em `data/perfis.json`, no período 1985–2014.
+
+```bash
+python scripts/08-uniplu-chuva.py --codigo 5217401              # Pires do Rio (GO), padrão
+python scripts/08-uniplu-chuva.py --uf SP --codigo 3550308      # outro município
+```
+
+O script calcula, por estação: média anual, viés anual e mensal contra o CHIRPS, correlação mensal e anual, anos válidos e fatores de correção por mês (CHIRPS ÷ UNIPLU). Considera mês válido com pelo menos 80% dos dias com registro e ano válido com pelo menos 10 meses; descarta estações com menos de 10 anos válidos. A saída fica em `data/raw/uniplu/avaliacao-<UF>-<codigo>.json` (fora do Git) e traz um parecer (`decisao.valeCorrigir`): viés anual mediano ≥ 10%, erro mensal mediano ≥ 15% ou correlação mensal mediana < 0,85 indicam que vale testar a correção sazonal.
+
 ## Publicar como site estático (sem Node)
 
 A pasta `site/` contém a cópia estática (`public/` + `data/*.json` + `worker.mjs`) e `deploy.json` é o manifesto do Freebuff Sites. O `public/api-local.js` faz no navegador os mesmos cálculos da API, lendo `data/*.json`.
