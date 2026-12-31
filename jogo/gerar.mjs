@@ -792,24 +792,26 @@ function estrelasFundo() {
   return `<svg viewBox="0 0 210 297" style="position:absolute;left:0;top:0;width:210mm;height:297mm" aria-hidden="true">${parts.join('')}</svg>`;
 }
 
-function raiosMeta() {
+function raiosMeta(fill = '#ffc93c', stroke = 'none') {
   const out = [];
   for (let i = 0; i < 12; i++) {
     const a = (i * 30) * Math.PI / 180;
     const da = 8 * Math.PI / 180;
     const p = (r, ang) => `${(50 + r * Math.cos(ang)).toFixed(2)} ${(50 + r * Math.sin(ang)).toFixed(2)}`;
-    out.push(`<path d="M${p(44, a - da)}L${p(52, a)}L${p(44, a + da)}Z" fill="#ffc93c"/>`);
+    out.push(`<path d="M${p(44, a - da)}L${p(52, a)}L${p(44, a + da)}Z" fill="${fill}" stroke="${stroke}" stroke-width="${stroke === 'none' ? 0 : 1.2}" stroke-linejoin="round"/>`);
   }
   return `<svg class="burn" viewBox="0 0 100 100" aria-hidden="true">${out.join('')}</svg>`;
 }
 
-function dadoDecor() {
-  const pip = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#13235b"/>`;
-  return `<svg viewBox="0 0 60 60" width="17mm" height="17mm" aria-hidden="true"><g transform="rotate(-8 30 30)"><rect x="6" y="6" width="48" height="48" rx="9" fill="#fff" stroke="#13235b" stroke-width="2.6"/>${pip(19, 19)}${pip(41, 19)}${pip(30, 30)}${pip(19, 41)}${pip(41, 41)}</g></svg>`;
+function dadoDecor(pb = false) {
+  const ink = pb ? '#111827' : '#13235b';
+  const pip = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${ink}"/>`;
+  return `<svg viewBox="0 0 60 60" width="17mm" height="17mm" aria-hidden="true"><g transform="rotate(-8 30 30)"><rect x="6" y="6" width="48" height="48" rx="9" fill="#fff" stroke="${ink}" stroke-width="2.6"/>${pip(19, 19)}${pip(41, 19)}${pip(30, 30)}${pip(19, 41)}${pip(41, 41)}</g></svg>`;
 }
 
-function cartazTabuleiro(res) {
+function cartazTabuleiro(res, pb = false) {
   const m = res.municipio;
+  const k = (c) => (pb ? '#111827' : c);
   const num = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
   const an1 = res.analogo ?? {};
   const an2 = (res.top ?? [])[1] ?? null;
@@ -852,11 +854,11 @@ function cartazTabuleiro(res) {
   const celula = (n) => {
     const d = defs[n];
     const tipo = d[0];
-    if (tipo === 'comum') return `<div class="c comum"><span class="n">${n}</span><span class="ic">${svgIco('estrela', '#f6b91f', 8.5)}</span></div>`;
+    if (tipo === 'comum') return `<div class="c comum"><span class="n">${n}</span><span class="ic">${svgIco('estrela', k('#f6b91f'), 8.5)}</span></div>`;
     if (tipo === 'desafio') return `<div class="c desafio"><span class="n">${n}</span><span class="q">?</span><span class="t">DESAFIO CLIMA!<small>Acerte: avance 1 casa. Errou: perca 1 turno.</small></span></div>`;
-    if (tipo === 'chuva') return `<div class="c chuva"><span class="n">${n}</span><span class="ic">${svgIco('chuva', '#c2255c', 9)}</span><span class="t">CHUVA FORTE!<small>Volte 2 casas.</small></span></div>`;
-    if (tipo === 'calor') return `<div class="c calor"><span class="n">${n}</span><span class="ic">${svgIco('sol', '#d9480f', 9)}</span><span class="t">ONDA DE CALOR!<small>Perca 1 turno.</small></span></div>`;
-    const info = tipo === 'adapta' ? { cls: 'adapta', ic: 'folha', cor: '#2b8a3e' } : { cls: 'analogo', ic: 'pin', cor: '#0b7285' };
+    if (tipo === 'chuva') return `<div class="c chuva"><span class="n">${n}</span><span class="ic">${svgIco('chuva', k('#c2255c'), 9)}</span><span class="t">CHUVA FORTE!<small>Volte 2 casas.</small></span></div>`;
+    if (tipo === 'calor') return `<div class="c calor"><span class="n">${n}</span><span class="ic">${svgIco('sol', k('#d9480f'), 9)}</span><span class="t">ONDA DE CALOR!<small>Perca 1 turno.</small></span></div>`;
+    const info = tipo === 'adapta' ? { cls: 'adapta', ic: 'folha', cor: k('#2b8a3e') } : { cls: 'analogo', ic: 'pin', cor: k('#0b7285') };
     return `<div class="c ${info.cls}"><span class="n">${n}</span><span class="ic">${svgIco(info.ic, info.cor, 8.5)}</span><span class="t">${esc(d[1])}<small>${esc(d[2])}</small></span></div>`;
   };
   const linha = (ns, cls) => `<div class="strip ${cls}">${ns.map(celula).join('')}</div>`;
@@ -869,17 +871,25 @@ function cartazTabuleiro(res) {
     ['folha', '#7bdc6a', 'Adaptação', 'Avance 2 casas.'],
   ];
   const itemLeg = ([ic, cor, nome, txt]) => {
-    const ico = ic === 'q' ? `<span class="lq" style="color:${cor}">?</span>` : svgIco(ic, cor, 5.8);
+    const c2 = k(cor);
+    const ico = ic === 'q' ? `<span class="lq" style="color:${c2}">?</span>` : svgIco(ic, c2, 5.8);
     return `<div class="li"><span class="lic">${ico}</span><span class="lt"><b>${nome}</b>${esc(txt)}</span></div>`;
   };
-  return `<div class="qr">
-    ${estrelasFundo()}
-    <div class="masc">${mascoteSvg('34mm')}</div>
-    <svg class="deco" viewBox="0 0 60 50" width="30mm" height="25mm" aria-hidden="true">
+  const deco = pb
+    ? `<svg class="deco" viewBox="0 0 60 50" width="30mm" height="25mm" aria-hidden="true">
+      <g stroke="#111827" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M26 4v6M26 36v6M8 23h6M38 23h6M13 10l4 4M35 32l4 4M39 10l-4 4M17 32l-4 4"/></g>
+      <circle cx="26" cy="23" r="11" fill="#fff" stroke="#111827" stroke-width="1.8"/><circle cx="26" cy="23" r="6" fill="none" stroke="#111827" stroke-width="1.4"/>
+      <path d="M36 40h14a5 5 0 0 0 .8-9.9A7.5 7.5 0 0 0 36.5 28 5.6 5.6 0 0 0 36 40Z" fill="#fff" stroke="#111827" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>`
+    : `<svg class="deco" viewBox="0 0 60 50" width="30mm" height="25mm" aria-hidden="true">
       <g stroke="#ffd43b" stroke-width="2.2" stroke-linecap="round"><path d="M26 4v6M26 36v6M8 23h6M38 23h6M13 10l4 4M35 32l4 4M39 10l-4 4M17 32l-4 4"/></g>
       <circle cx="26" cy="23" r="11" fill="#ffd43b"/><circle cx="26" cy="23" r="7" fill="#ffe066"/>
       <path d="M36 40h14a5 5 0 0 0 .8-9.9A7.5 7.5 0 0 0 36.5 28 5.6 5.6 0 0 0 36 40Z" fill="#e8f1ff"/>
-    </svg>
+    </svg>`;
+  return `<div class="qr${pb ? ' pb' : ''}">
+    ${pb ? '' : estrelasFundo()}
+    <div class="masc">${mascoteSvg('34mm')}</div>
+    ${deco}
     <div class="head">
       <div class="t1">GEO CLIMA</div>
       <div class="t2">EM JOGO</div>
@@ -887,14 +897,14 @@ function cartazTabuleiro(res) {
     </div>
     <div class="trilha">
       <div class="row row1">
-        <div class="inicio"><div class="ttl">INÍCIO</div><div class="sub">comece aqui</div><span class="gota">${svgIco('gota', '#ffffff', 5.4)}</span></div>
+        <div class="inicio"><div class="ttl">INÍCIO</div><div class="sub">comece aqui</div><span class="gota">${svgIco('gota', k('#ffffff'), 5.4)}</span></div>
         ${linha([1, 2, 3, 4, 5, 6, 7, 8], 's1')}
       </div>
       ${[['row2', [15, 14, 13, 12, 11, 10, 9]], ['row3', [16, 17, 18, 19, 20, 21, 22]], ['row4', [29, 28, 27, 26, 25, 24, 23]]]
         .map(([cls, ns]) => `<div class="row ${cls}">${linha(ns, '')}</div>`).join('\n      ')}
       <div class="row row5">
         ${linha([30, 31, 32, 33, 34], 's5')}
-        <div class="meta">${raiosMeta()}<div class="mcirc"><div class="mt">META</div><div class="mt2">CLIMA!</div><div class="ms">fim de jogo</div></div></div>
+        <div class="meta">${raiosMeta(pb ? '#ffffff' : '#ffc93c', pb ? '#111827' : 'none')}<div class="mcirc"><div class="mt">META</div><div class="mt2">CLIMA!</div><div class="ms">fim de jogo</div></div></div>
       </div>
     </div>
     <div class="paineis">
@@ -907,7 +917,7 @@ function cartazTabuleiro(res) {
             <li><span class="pn" style="background:#ef4444">3</span><span>Siga a instrução da casa em que cair.</span></li>
             <li><span class="pn" style="background:#8b5cf6">4</span><span>Ganha quem chegar primeiro à META CLIMA!</span></li>
           </ol>
-          <div class="dado">${dadoDecor()}<span>dado de 1 a 6</span></div>
+          <div class="dado">${dadoDecor(pb)}<span>dado de 1 a 6</span></div>
         </div>
         <div class="pnota">2 a 6 jogadores · 20 minutos · 6º ao 9º ano</div>
       </div>
@@ -981,14 +991,45 @@ const QCSS = `
 .qr .lt { font-family:'Nunito'; font-size:6pt; line-height:1.16; color:#cfe0ff; font-weight:600; }
 .qr .lt b { display:block; font-family:'Fredoka'; font-weight:700; font-size:7pt; color:#fff; line-height:1.1; margin-bottom:.3mm; }
 .qr .foot { position:absolute; left:5mm; right:5mm; bottom:4.5mm; display:flex; justify-content:space-between; font-size:5.7pt; color:rgba(255,255,255,.78); font-weight:600; }
+/* versao preto e branco (economia de tinta): fundo branco, contornos escuros, cinzas claros */
+.qr.pb { background:#fff; color:#111827; }
+.qr.pb .masc { filter:grayscale(1) contrast(1.08); }
+.qr.pb .t1 { color:#111827; text-shadow:none; }
+.qr.pb .t2 { color:#111827; text-shadow:none; }
+.qr.pb .pill { background:#fff; color:#111827; border:.4mm solid #111827; }
+.qr.pb .strip { background:#fff; border:.45mm solid #111827; }
+.qr.pb .c { border-left:.3mm solid #9ca3af; color:#111827; }
+.qr.pb .c .n { color:#111827; }
+.qr.pb .c.comum { background:#fff; }
+.qr.pb .c.desafio { background:#e9e9e9; }
+.qr.pb .c.chuva { background:#d4d4d4; }
+.qr.pb .c.calor { background:#f1f1f1; }
+.qr.pb .c.adapta { background:#fff; }
+.qr.pb .c.analogo { background:#e0e0e0; }
+.qr.pb .c.desafio .q { color:#111827; }
+.qr.pb .inicio { background:#fff; border:.8mm solid #111827; box-shadow:none; }
+.qr.pb .inicio .ttl { color:#111827; text-shadow:none; }
+.qr.pb .inicio .sub { color:#374151; }
+.qr.pb .mcirc { background:#fff; border:.8mm solid #111827; box-shadow:none; }
+.qr.pb .mcirc .mt, .qr.pb .mcirc .mt2 { color:#111827; text-shadow:none; }
+.qr.pb .mcirc .ms { color:#374151; }
+.qr.pb .painel { background:#fff; border:.5mm solid #111827; }
+.qr.pb .ph { background:#111827; color:#fff; }
+.qr.pb .passos li { color:#111827; }
+.qr.pb .pn { background:#111827 !important; }
+.qr.pb .dado span { color:#374151; }
+.qr.pb .pnota { color:#111827; }
+.qr.pb .lt { color:#374151; }
+.qr.pb .lt b { color:#111827; }
+.qr.pb .foot { color:#374151; }
 `;
 
-function quadroDocumento(res, fontes) {
+function quadroDocumento(res, fontes, pb = false) {
   return [
-    `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Geo Clima em Jogo — Tabuleiro (${esc(res.municipio.nome)}, ${esc(res.municipio.uf)})</title>`,
+    `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Geo Clima em Jogo — Tabuleiro${pb ? ' (preto e branco)' : ''} (${esc(res.municipio.nome)}, ${esc(res.municipio.uf)})</title>`,
     `<style>${fontes}${QCSS}</style>`,
     `</head><body>`,
-    cartazTabuleiro(res),
+    cartazTabuleiro(res, pb),
     `</body></html>`,
   ].join('');
 }
@@ -1355,33 +1396,39 @@ async function gerarTudo() {
   await fs.mkdir(OUTDIR, { recursive: true });
   const corHtml = documentoTodo(true, res, fontes, munPerguntas);
   const pbHtml  = documentoTodo(false, res, fontes, munPerguntas);
-  const qHtml   = quadroDocumento(res, fontes);
+  const qHtml   = quadroDocumento(res, fontes, false);
+  const qPbHtml = quadroDocumento(res, fontes, true);
   const corPdf  = path.join(OUTDIR, 'geo-clima-em-jogo-A4-colorido.pdf');
   const pbPdf   = path.join(OUTDIR, 'geo-clima-em-jogo-A4-preto-branco.pdf');
   const qPdf    = path.join(OUTDIR, 'geo-clima-em-jogo-tabuleiro-A4.pdf');
+  const qPbPdf  = path.join(OUTDIR, 'geo-clima-em-jogo-tabuleiro-A4-preto-branco.pdf');
   const tmpCor  = path.join(os.tmpdir(), 'geoclima-cor.html');
   const tmpPb   = path.join(os.tmpdir(), 'geoclima-pb.html');
   const tmpQ    = path.join(os.tmpdir(), 'geoclima-tabuleiro.html');
+  const tmpQpb  = path.join(os.tmpdir(), 'geoclima-tabuleiro-pb.html');
   await fs.writeFile(tmpQ, qHtml, 'utf8');
+  await fs.writeFile(tmpQpb, qPbHtml, 'utf8');
   if (!SO_TAB) {
     await fs.writeFile(tmpCor, corHtml, 'utf8');
     await fs.writeFile(tmpPb, pbHtml, 'utf8');
   }
   if (!NO_PDF) {
     await gerarPdf(tmpQ, qPdf);
+    await gerarPdf(tmpQpb, qPbPdf);
     if (!SO_TAB) {
       await gerarPdf(tmpCor, corPdf);
       await gerarPdf(tmpPb, pbPdf);
     }
   }
-  if (!ARGS.has('keep-html')) { try { await fs.rm(tmpCor, { force: true }); } catch {} try { await fs.rm(tmpPb, { force: true }); } catch {} try { await fs.rm(tmpQ, { force: true }); } catch {} }
+  if (!ARGS.has('keep-html')) { try { await fs.rm(tmpCor, { force: true }); } catch {} try { await fs.rm(tmpPb, { force: true }); } catch {} try { await fs.rm(tmpQ, { force: true }); } catch {} try { await fs.rm(tmpQpb, { force: true }); } catch {} }
   const countPages = (pdfPath) => {
     if (!existsSync(pdfPath)) return 0;
     const latin = readFileSync(pdfPath).toString('latin1');
     const nums = [...latin.matchAll(/\/Count\s+(\d+)/g)].map(m => Number(m[1]));
     return nums.length ? Math.max(...nums) : 0;
   };
-  console.log('tabuleiro: ' + qPdf + ' -> ' + countPages(qPdf) + ' pagina(s)');
+  console.log('tabuleiro cor: ' + qPdf + ' -> ' + countPages(qPdf) + ' pagina(s)');
+  console.log('tabuleiro pb : ' + qPbPdf + ' -> ' + countPages(qPbPdf) + ' pagina(s)');
   if (!SO_TAB) {
     console.log('cor : ' + corPdf + ' -> ' + countPages(corPdf) + ' pagina(s)');
     console.log('pb  : ' + pbPdf  + ' -> ' + countPages(pbPdf)  + ' pagina(s)');
