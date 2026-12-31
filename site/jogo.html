@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f9d76" />
+  <title>Geo Clima em Jogo — jogo educativo de tabuleiro (PDF para imprimir)</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="stylesheet" href="/style.css?v=27" />
+  <style>
+    .jogo-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+    .jogo-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 14px; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--accent); color: var(--accent-dark); background: #fff; }
+    .jogo-btn:hover { background: #eefaf4; }
+    .jogo-btn.primario { background: var(--accent); color: #fff; }
+    .jogo-btn.primario:hover { background: var(--accent-dark); }
+    .jogo-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0 6px; }
+    .jogo-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+    .jogo-card b { display: block; font-size: 13px; margin-bottom: 2px; }
+    .jogo-card span { font-size: 12px; color: var(--muted); }
+    .jogo-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--bar); border: 1px solid #bfe5d6; color: var(--accent-dark); margin: 2px 4px 2px 0; }
+  </style>
+</head>
+<body class="doc-body">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">GEO<span>CLIMA</span></div>
+      <div>
+        <h1>Geo Clima em Jogo</h1>
+        <p>Jogo de tabuleiro sobre o clima do Brasil · 6º ao 9º ano · PDF A4 para imprimir</p>
+      </div>
+    </div>
+    <div class="badges">
+      <a class="badge badge-btn doc-back" href="./">← Voltar ao app</a>
+    </div>
+  </header>
+
+  <main class="doc-page">
+    <p class="doc-intro">Material escolar gratuito para imprimir e jogar em sala de aula. Usa os mesmos dados reais do Geo Clima (NASA POWER 1985–2014 e CMIP6 MRI-ESM2-0, SSP5-8,5). Arte vetorial original, fontes livres (OFL) e textos em português do Brasil.</p>
+
+    <h2>Baixar os PDFs</h2>
+    <div class="jogo-acoes">
+      <a class="jogo-btn primario" href="/pdf/geo-clima-em-jogo-A4-colorido.pdf" download>⬇ Baixar versão colorida (A4)</a>
+      <a class="jogo-btn" href="/pdf/geo-clima-em-jogo-A4-preto-branco.pdf" download>⬇ Baixar versão preto e branco (econômica)</a>
+    </div>
+    <p class="doc-note">Edição Belo Horizonte — MG, horizonte de 10 anos. Cada arquivo tem 36 páginas A4. As duas versões têm o mesmo conteúdo: a preto e branco usa menos tinta.</p>
+
+    <h2>O que vem no PDF</h2>
+    <div class="jogo-grade">
+      <div class="jogo-card"><b>Capa e regras</b><span>Objetivo, preparação, regras, casas especiais, variante cooperativa e mini-desafio.</span></div>
+      <div class="jogo-card"><b>Tabuleiro de 40 casas</b><span>Trilha em zigue-zague, de “Hoje” até “Futuro”, com casas por categoria e casas especiais.</span></div>
+      <div class="jogo-card"><b>60 cartas de perguntas</b><span>10 perguntas por categoria (6 categorias), frente e verso, com resposta e explicação.</span></div>
+      <div class="jogo-card"><b>6 cartas “Seu município”</b><span>Perguntas com os dados reais de Belo Horizonte: chuva observada, análogo, ΔT, ONI e vulnerabilidade.</span></div>
+      <div class="jogo-card"><b>30 cartas especiais</b><span>Cidade análoga, alerta, ajude um colega, atalho de adaptação e onda de calor.</span></div>
+      <div class="jogo-card"><b>Dado e roleta de papel</b><span>Dado montável (6 faces) em duas versões e roleta de 6 setores com seta para recortar.</span></div>
+      <div class="jogo-card"><b>6 peões e 24 fichas</b><span>Personagens originais para recortar, dobrar e montar; fichas de gotas para pontuar.</span></div>
+      <div class="jogo-card"><b>Gabarito e manual</b><span>Gabarito das 66 perguntas, manual do professor com objetivos e BNCC, glossário e fontes.</span></div>
+    </div>
+
+    <h2>Como imprimir e montar</h2>
+    <ul>
+      <li>Imprima em papel A4, sem margens extras e com “imprimir o fundo gráfico” ligado na versão colorida.</li>
+      <li>As cartas de perguntas têm frente e verso: imprima nessa ordem e vire na borda longa.</li>
+      <li>Tabuleiro, dado, roleta, peões e fichas são cortados pelas linhas indicadas. As abas do dado e dos peões vão no verso.</li>
+      <li>Não é preciso comprar nada: o dado e a roleta são de papel e já estão no PDF.</li>
+    </ul>
+    <p class="doc-note">Tempo sugerido: 20 a 30 minutos · 2 a 6 jogadores · professor como mediador.</p>
+
+    <h2>Gerar para o seu município</h2>
+    <p>As cartas “Seu município” e a capa usam o município e o horizonte escolhidos. No repositório do projeto, rode:</p>
+    <pre class="doc-code">node jogo/gerar.mjs --m 3106200 --h 10 --o pdfs</pre>
+    <p>Troque <code>--m</code> pelo código IBGE do município e <code>--h</code> por 10, 20 ou 50 (anos). As perguntas conceituais ficam em <code>jogo/perguntas.json</code> e podem ser editadas.</p>
+
+    <h2>Fontes e créditos</h2>
+    <p>
+      <span class="jogo-pill">NASA POWER / MERRA-2</span>
+      <span class="jogo-pill">CMIP6 MRI-ESM2-0 (SSP5-8,5)</span>
+      <span class="jogo-pill">NOAA ONI</span>
+      <span class="jogo-pill">CHIRPS v3.0</span>
+      <span class="jogo-pill">IBGE</span>
+      <span class="jogo-pill">BNCC</span>
+    </p>
+    <p class="doc-note">Arte vetorial original em SVG. Fontes Fredoka e Nunito sob SIL Open Font License (OFL). Projeções de modelo climático não são previsão de um ano específico. Veja também <a href="governanca.html">Governança, LGPD e API pública</a>.</p>
+  </main>
+</body>
+</html>

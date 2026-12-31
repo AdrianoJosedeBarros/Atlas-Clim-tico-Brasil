@@ -1779,7 +1779,7 @@ out geom;`;
         `<p class="foot-line">${nf0.format(meta.municipios)} municípios (IBGE) · ${nf0.format(meta.municipiosComDados)} com perfil climático · ` +
         `${nf0.format(meta.celulas)} células de grade · ${esc(meta.fonteProjecoes || '')} · gerado em ${meta.geradoEm ? esc(new Date(meta.geradoEm).toLocaleString('pt-BR')) : '—'}</p>` +
         `<p class="foot-sources"><b>Fontes:</b> ${fontes.map(([nome, url]) => `<a href="${url}" target="_blank" rel="noopener">${esc(nome)}</a>`).join(' · ')}. Projeções climáticas não são previsão de um ano específico.</p>` +
-        `<p class="foot-sources"><a href="governanca.html">Governança, LGPD e API pública</a></p>`;
+        `<p class="foot-sources"><a href="jogo.html">Geo Clima em Jogo (PDF para imprimir)</a> · <a href="governanca.html">Governança, LGPD e API pública</a></p>`;
 
       await renderMapa();
 

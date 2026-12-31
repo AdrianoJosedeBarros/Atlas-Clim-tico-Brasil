@@ -51,6 +51,7 @@ button, input, select { font-family: inherit; }
 .badge {
   font-size: 10px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line);
   background: #f8fafc; color: var(--muted); white-space: normal; line-height: 1.25;
+  text-decoration: none;
 }
 .badge-scenario { background: #fdecec; border-color: #f5c2c2; color: #b42318; font-weight: 600; }
 .badge-btn { cursor: pointer; color: #0f7fb5; border-color: #b9dcf0; background: #f1f9fd; min-height: 36px; }

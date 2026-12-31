@@ -1,0 +1,431 @@
+{
+  "versao": 1,
+  "instrucoes": "Edite as perguntas neste arquivo e rode: node jogo/gerar.mjs. Cada pergunta tem: id, categoria (1 a 6), nivel (facil, medio ou dificil), pergunta, opcoes (4), resposta (A, B, C ou D) e explicacao (1 a 2 frases). Mantenha os textos curtos para caber na carta (pergunta ate ~95 caracteres, opcoes ate ~36, explicacao ate ~215).",
+  "perguntas": [
+    {
+      "id": "C1-01", "categoria": 1, "nivel": "facil",
+      "pergunta": "Tempo e clima são a mesma coisa?",
+      "opcoes": ["Sim, sempre", "Não: tempo é o agora; clima é o padrão de anos", "Só no Brasil", "Só no verão"],
+      "resposta": "B",
+      "explicacao": "Tempo é o estado da atmosfera em um momento (hoje chove). Clima é o padrão de muitos anos (quente e chuvoso no verão)."
+    },
+    {
+      "id": "C1-02", "categoria": 1, "nivel": "facil",
+      "pergunta": "Quantos anos, em geral, são usados para definir o clima de uma região?",
+      "opcoes": ["1 ano", "5 anos", "30 anos", "200 anos"],
+      "resposta": "C",
+      "explicacao": "A Organização Meteorológica Mundial usa períodos de 30 anos para as normais climáticas. O Geo Clima usa 1985–2014."
+    },
+    {
+      "id": "C1-03", "categoria": 1, "nivel": "facil",
+      "pergunta": "Qual instrumento mede a temperatura do ar?",
+      "opcoes": ["Pluviômetro", "Termômetro", "Anemômetro", "Barômetro"],
+      "resposta": "B",
+      "explicacao": "O pluviômetro mede chuva, o anemômetro mede o vento e o barômetro mede a pressão do ar."
+    },
+    {
+      "id": "C1-04", "categoria": 1, "nivel": "facil",
+      "pergunta": "Qual instrumento mede a quantidade de chuva?",
+      "opcoes": ["Pluviômetro", "Termômetro", "Biruta", "Higrômetro"],
+      "resposta": "A",
+      "explicacao": "O pluviômetro coleta a chuva e mede a altura da água em milímetros. O higrômetro mede a umidade do ar."
+    },
+    {
+      "id": "C1-05", "categoria": 1, "nivel": "medio",
+      "pergunta": "Qual região do Brasil tem clima tropical úmido, com chuvas abundantes e forte influência da floresta?",
+      "opcoes": ["Norte", "Centro-Oeste", "Sul", "Semiárido nordestino"],
+      "resposta": "A",
+      "explicacao": "A região Norte tem clima tropical úmido. A Floresta Amazônica recicla a umidade e ajuda a manter as chuvas."
+    },
+    {
+      "id": "C1-06", "categoria": 1, "nivel": "medio",
+      "pergunta": "O clima do sertão nordestino é marcado por...",
+      "opcoes": ["Chuvas regulares o ano todo", "Pouca chuva e longos períodos secos", "Neve no inverno", "Frio intenso o ano todo"],
+      "resposta": "B",
+      "explicacao": "O semiárido tem chuva escassa e irregular, com longos períodos secos. A caatinga é o bioma típico dessa região."
+    },
+    {
+      "id": "C1-07", "categoria": 1, "nivel": "medio",
+      "pergunta": "Por que faz mais calor perto do Equador?",
+      "opcoes": ["Porque a Terra fica mais perto do Sol", "Porque os raios solares chegam mais diretamente", "Porque não há atmosfera", "Porque a Terra gira mais rápido"],
+      "resposta": "B",
+      "explicacao": "Perto do Equador, os raios solares incidem mais verticais e aquecem mais a superfície. A distância ao Sol não é a causa."
+    },
+    {
+      "id": "C1-08", "categoria": 1, "nivel": "dificil",
+      "pergunta": "As estações do ano no Brasil ocorrem, principalmente, por causa...",
+      "opcoes": ["Da distância da Terra ao Sol", "Da inclinação do eixo da Terra", "Das fases da Lua", "Do movimento das marés"],
+      "resposta": "B",
+      "explicacao": "A inclinação do eixo terrestre muda a incidência de luz solar ao longo do ano. É isso que cria o verão e o inverno."
+    },
+    {
+      "id": "C1-09", "categoria": 1, "nivel": "dificil",
+      "pergunta": "A chuva de verão em boa parte do Brasil costuma ser do tipo...",
+      "opcoes": ["Frontal, com massas de ar frio", "Convectiva, com forte subida de ar quente", "Neve", "Sem nuvens"],
+      "resposta": "B",
+      "explicacao": "O calor do verão faz o ar quente subir, formar nuvens e cair chuva forte, muitas vezes no fim da tarde."
+    },
+    {
+      "id": "C1-10", "categoria": 1, "nivel": "dificil",
+      "pergunta": "O modelo climático usa uma grade de ~125 km. Isso quer dizer que o valor mostrado...",
+      "opcoes": ["É a temperatura exata da escola", "É uma estimativa regional; pode variar dentro do município", "Vem de uma estação na escola", "Não tem variação local"],
+      "resposta": "B",
+      "explicacao": "A grade representa uma área média de ~125 km. Relevo, vegetação e cidade criam diferenças locais que o modelo não mostra."
+    },
+
+    {
+      "id": "C2-01", "categoria": 2, "nivel": "facil",
+      "pergunta": "Um análogo climático é...",
+      "opcoes": ["Uma cidade com o mesmo nome", "Uma cidade que hoje tem o clima parecido com o futuro da nossa", "Um tipo de nuvem", "Um instrumento meteorológico"],
+      "resposta": "B",
+      "explicacao": "O análogo é uma cidade de hoje cujo clima observado se parece com o clima futuro projetado para a nossa cidade."
+    },
+    {
+      "id": "C2-02", "categoria": 2, "nivel": "facil",
+      "pergunta": "No Geo Clima, o análogo de uma cidade é escolhido comparando...",
+      "opcoes": ["A população das cidades", "O clima observado de hoje de todos os municípios do Brasil", "A distância entre as capitais", "A altitude"],
+      "resposta": "B",
+      "explicacao": "O site compara o perfil futuro projetado com o clima observado de hoje de todas as células do país."
+    },
+    {
+      "id": "C2-03", "categoria": 2, "nivel": "facil",
+      "pergunta": "O futuro do seu município é comparado com o clima...",
+      "opcoes": ["Do próprio município no passado", "Atual de outro município do Brasil", "De outro país da Europa", "Previsto para amanhã"],
+      "resposta": "B",
+      "explicacao": "O análogo é sempre outro lugar do Brasil: uma cidade que hoje vive um clima parecido com o futuro da nossa."
+    },
+    {
+      "id": "C2-04", "categoria": 2, "nivel": "medio",
+      "pergunta": "O que o percentual de similaridade do Geo Clima indica?",
+      "opcoes": ["A parcela da população na cidade", "O grau de semelhança entre dois climas (100% = idêntico)", "A chuva do dia", "A força do vento"],
+      "resposta": "B",
+      "explicacao": "Similaridade é o quanto dois climas se parecem: 100% seria um clima idêntico e 0% o mais diferente do país."
+    },
+    {
+      "id": "C2-05", "categoria": 2, "nivel": "medio",
+      "pergunta": "O análogo é procurado entre...",
+      "opcoes": ["Cidades de hoje, com clima observado na grade de ~125 km", "Cidades do futuro, que ainda não existem", "Capitais da Europa", "Só cidades do Sul do Brasil"],
+      "resposta": "A",
+      "explicacao": "O clima de hoje pode ser observado (NASA POWER). O futuro é uma projeção do modelo CMIP6, e não um lugar real."
+    },
+    {
+      "id": "C2-06", "categoria": 2, "nivel": "medio",
+      "pergunta": "Se o futuro de uma cidade se parece com o clima atual de uma cidade mais quente, isso sugere que...",
+      "opcoes": ["A cidade vai esfriar", "A cidade pode passar a ter um clima mais quente", "O clima não muda", "A chuva vai parar"],
+      "resposta": "B",
+      "explicacao": "Se o futuro projetado é parecido com o presente de uma cidade mais quente, é sinal de aquecimento local."
+    },
+    {
+      "id": "C2-07", "categoria": 2, "nivel": "dificil",
+      "pergunta": "O que entra no perfil climático usado para calcular a similaridade?",
+      "opcoes": ["Temperatura máxima, mínima e chuva mensal", "Número de escolas", "Renda por pessoa", "Número de semáforos"],
+      "resposta": "A",
+      "explicacao": "O perfil tem 36 números: Tmax, Tmin e chuva de cada um dos 12 meses. É isso que o site compara."
+    },
+    {
+      "id": "C2-08", "categoria": 2, "nivel": "dificil",
+      "pergunta": "Um análogo com 80% de similaridade significa que...",
+      "opcoes": ["80% das ruas são iguais", "O clima é parecido, mas não igual", "A cidade tem 80 mil habitantes", "A previsão acerta 80% dos dias"],
+      "resposta": "B",
+      "explicacao": "O percentual mede a semelhança do perfil climático. Mesmo com 80%, temperatura e chuva não são idênticas."
+    },
+    {
+      "id": "C2-09", "categoria": 2, "nivel": "dificil",
+      "pergunta": "Por que o análogo é uma cidade de hoje e não uma cidade do futuro?",
+      "opcoes": ["Porque ainda não existe clima futuro observado", "Porque cidades do futuro não têm nome", "Porque é mais fácil", "Porque o futuro é sempre igual"],
+      "resposta": "A",
+      "explicacao": "Só o clima atual pode ser observado (NASA POWER). O futuro é uma projeção do modelo, não um lugar para visitar."
+    },
+    {
+      "id": "C2-10", "categoria": 2, "nivel": "dificil",
+      "pergunta": "Qual pode ser uma utilidade de comparar o futuro da cidade com a cidade análoga de hoje?",
+      "opcoes": ["Prever o placar de um jogo", "Aprender com experiências e políticas de adaptação da outra cidade", "Descobrir o CEP da cidade", "Prever o tempo de amanhã"],
+      "resposta": "B",
+      "explicacao": "A cidade análoga já vive hoje um clima parecido com o nosso futuro. Ver o que ela faz ajuda a planejar a adaptação."
+    },
+
+    {
+      "id": "C3-01", "categoria": 3, "nivel": "facil",
+      "pergunta": "No Geo Clima, no cenário de altas emissões, a temperatura média deve...",
+      "opcoes": ["Subir", "Cair muito", "Ficar exatamente igual", "Sumir"],
+      "resposta": "A",
+      "explicacao": "O cenário SSP5-8,5 projeta aquecimento. No site, a temperatura média do futuro aparece acima da do período base."
+    },
+    {
+      "id": "C3-02", "categoria": 3, "nivel": "facil",
+      "pergunta": "O cenário SSP5-8,5, usado pelo site, representa...",
+      "opcoes": ["Um cenário de baixas emissões", "Um cenário de altas emissões de gases de efeito estufa", "Um cenário sem emissões", "Nenhum cenário"],
+      "resposta": "B",
+      "explicacao": "SSP5-8,5 é um caminho de altas emissões. Ele serve para mostrar um futuro possível, não o mais provável nem o único."
+    },
+    {
+      "id": "C3-03", "categoria": 3, "nivel": "facil",
+      "pergunta": "A 'mudança projetada' da chuva anual é calculada...",
+      "opcoes": ["Comparando o futuro com o mesmo modelo em 1985–2014", "Comparando com o tempo de amanhã", "Somando a chuva de todos os meses", "Sem usar dados"],
+      "resposta": "A",
+      "explicacao": "O Δ usa o CMIP6 futuro menos o CMIP6 de 1985–2014 (modeloBase), para não misturar o viés do modelo com o sinal da mudança."
+    },
+    {
+      "id": "C3-04", "categoria": 3, "nivel": "medio",
+      "pergunta": "Quando o site mostra 'ΔT +1,4 °C' na máxima, isso quer dizer que...",
+      "opcoes": ["A temperatura máxima aumenta 1,4 °C na projeção", "A temperatura é 1,4 °C hoje", "A temperatura diminui 1,4 °C", "A temperatura é de 1,4 °C"],
+      "resposta": "A",
+      "explicacao": "O símbolo Δ (delta) quer dizer mudança. ΔT +1,4 °C na máxima é um aumento de 1,4 °C em relação à base do modelo."
+    },
+    {
+      "id": "C3-05", "categoria": 3, "nivel": "medio",
+      "pergunta": "A chuva anual observada vem do NASA POWER (1985–2014). Para o futuro, o site usa...",
+      "opcoes": ["O mesmo observado", "Uma projeção do modelo CMIP6", "A média das capitais", "A previsão de amanhã"],
+      "resposta": "B",
+      "explicacao": "Clima atual observado e futuro projetado vêm de fontes diferentes: NASA POWER (observado) e CMIP6 (projetado)."
+    },
+    {
+      "id": "C3-06", "categoria": 3, "nivel": "medio",
+      "pergunta": "Qual combinação é típica de um clima que esquenta?",
+      "opcoes": ["Mais dias muito quentes e ondas de calor mais frequentes", "Menos dias de calor", "Neve no sertão", "Frio o ano todo"],
+      "resposta": "A",
+      "explicacao": "Com a média mais quente, os extremos de calor ficam mais frequentes. O site mostra ondas de calor e dias quentes do futuro."
+    },
+    {
+      "id": "C3-07", "categoria": 3, "nivel": "dificil",
+      "pergunta": "Por que o Δ do site não usa o observado como referência?",
+      "opcoes": ["Porque o modelo tem viés em relação ao observado", "Porque o observado não existe", "Porque o observado é sempre igual", "Porque o CMIP6 é observado"],
+      "resposta": "A",
+      "explicacao": "O CMIP6 tem viés no Brasil. Por isso o Δ é futuro do CMIP6 menos CMIP6 1985–2014 (modeloBase), para isolar a mudança."
+    },
+    {
+      "id": "C3-08", "categoria": 3, "nivel": "dificil",
+      "pergunta": "O Geo Clima tem horizontes de 10, 20 e 50 anos. Eles servem para...",
+      "opcoes": ["Ver a projeção em diferentes décadas futuras", "Ver o tempo de hoje", "Ver o passado dos dinossauros", "Medir a distância entre cidades"],
+      "resposta": "A",
+      "explicacao": "Cada horizonte olha um período futuro diferente. Os marcos do tabuleiro usam esses mesmos horizontes do site."
+    },
+    {
+      "id": "C3-09", "categoria": 3, "nivel": "dificil",
+      "pergunta": "Uma chuva anual de 1.000 mm que cai 10% passa a ser, aproximadamente...",
+      "opcoes": ["900 mm", "1.010 mm", "1.100 mm", "990 mm"],
+      "resposta": "A",
+      "explicacao": "10% de 1.000 mm são 100 mm. Tirando 100 mm, sobram 900 mm por ano."
+    },
+    {
+      "id": "C3-10", "categoria": 3, "nivel": "dificil",
+      "pergunta": "A grade do modelo tem ~125 km. Por que um bairro pode ter clima diferente do valor mostrado?",
+      "opcoes": ["Porque relevo, vegetação e cidade criam variações locais", "Porque o modelo é feito para cada casa", "Porque o Brasil é pequeno", "Porque não há dados"],
+      "resposta": "A",
+      "explicacao": "O valor representa uma área grande. Dentro dela, morros, rios, parques e áreas construídas mudam o clima local."
+    },
+
+    {
+      "id": "C4-01", "categoria": 4, "nivel": "facil",
+      "pergunta": "El Niño e La Niña são...",
+      "opcoes": ["Dois rios do Brasil", "Fases de aquecimento e resfriamento do oceano Pacífico equatorial", "Tipos de nuvem", "Vulcões"],
+      "resposta": "B",
+      "explicacao": "El Niño é o aquecimento anormal do Pacífico equatorial; La Niña é o resfriamento anormal dessa água."
+    },
+    {
+      "id": "C4-02", "categoria": 4, "nivel": "facil",
+      "pergunta": "O índice que acompanha o El Niño/La Niña se chama...",
+      "opcoes": ["ONI", "IBGE", "INMET", "SPI"],
+      "resposta": "A",
+      "explicacao": "ONI (Oceanic Niño Index) é o índice da NOAA que mede a temperatura do Pacífico equatorial."
+    },
+    {
+      "id": "C4-03", "categoria": 4, "nivel": "facil",
+      "pergunta": "O El Niño costuma estar ligado a...",
+      "opcoes": ["Águas mais quentes no Pacífico equatorial", "Águas mais frias no Pacífico equatorial", "Nem frias nem quentes", "Chuva de granizo no Sul"],
+      "resposta": "A",
+      "explicacao": "No El Niño, a água do Pacífico equatorial fica mais quente que o normal por vários meses."
+    },
+    {
+      "id": "C4-04", "categoria": 4, "nivel": "medio",
+      "pergunta": "O La Niña costuma estar ligado a...",
+      "opcoes": ["Águas mais quentes no Pacífico", "Águas mais frias no Pacífico equatorial", "O mesmo que o El Niño", "Ao aquecimento do Atlântico Norte"],
+      "resposta": "B",
+      "explicacao": "No La Niña, a água do Pacífico equatorial fica mais fria que o normal por vários meses."
+    },
+    {
+      "id": "C4-05", "categoria": 4, "nivel": "medio",
+      "pergunta": "No Brasil, o El Niño costuma aumentar as chuvas em qual região?",
+      "opcoes": ["Sul", "Nordeste seco", "Amapá", "Todas igualmente"],
+      "resposta": "A",
+      "explicacao": "O El Niño tende a aumentar a chuva no Sul do Brasil e a deixar o Norte e o Nordeste mais secos."
+    },
+    {
+      "id": "C4-06", "categoria": 4, "nivel": "medio",
+      "pergunta": "No Brasil, o El Niño costuma deixar qual região mais seca?",
+      "opcoes": ["Sul", "Norte e Nordeste", "São Paulo sempre", "Santa Catarina"],
+      "resposta": "B",
+      "explicacao": "Com o El Niño, é comum chover menos no Norte e no Nordeste e mais no Sul do país."
+    },
+    {
+      "id": "C4-07", "categoria": 4, "nivel": "dificil",
+      "pergunta": "No Geo Clima, só entram na comparação de El Niño/La Niña...",
+      "opcoes": ["Todos os anos", "Eventos fortes (ONI ≥ +1,0 ou ≤ −1,0 °C por vários meses)", "Apenas anos com neve", "Apenas anos pares"],
+      "resposta": "B",
+      "explicacao": "O site usa só eventos fortes, com ONI de pelo menos +1,0 °C (El Niño) ou −1,0 °C (La Niña) por várias estações."
+    },
+    {
+      "id": "C4-08", "categoria": 4, "nivel": "dificil",
+      "pergunta": "O que o Geo Clima compara nos eventos de El Niño/La Niña?",
+      "opcoes": ["Temperatura e chuva dos anos de evento forte com a média de 1985–2014", "O PIB dos estados", "O número de turistas", "A altura das montanhas"],
+      "resposta": "A",
+      "explicacao": "O site compara a média anual de temperatura e chuva nos anos de evento forte com a média do período base."
+    },
+    {
+      "id": "C4-09", "categoria": 4, "nivel": "dificil",
+      "pergunta": "O análogo climático do Geo Clima usa o El Niño de qual ano para montar o futuro?",
+      "opcoes": ["Do ano atual", "De nenhum: usa a climatologia média de longo prazo", "Do ano de 1998", "De 2050"],
+      "resposta": "B",
+      "explicacao": "O análogo usa a média de longo prazo das projeções e não inclui um evento individual de El Niño ou La Niña."
+    },
+    {
+      "id": "C4-10", "categoria": 4, "nivel": "dificil",
+      "pergunta": "Por que é difícil prever o El Niño com muitos anos de antecedência?",
+      "opcoes": ["Porque depende da interação entre oceano e atmosfera, que é complexa", "Porque o Pacífico é muito pequeno", "Porque ninguém estuda o mar", "Porque o Sol muda de lugar"],
+      "resposta": "A",
+      "explicacao": "O El Niño nasce da interação entre o oceano e a atmosfera, com muitas variáveis. Por isso a previsão é limitada a poucos meses."
+    },
+
+    {
+      "id": "C5-01", "categoria": 5, "nivel": "facil",
+      "pergunta": "Escolas, UBS e rodovias são exemplos de...",
+      "opcoes": ["Territórios sensíveis, que podem ser afetados por calor, seca ou chuva forte", "Lugares que não sentem o clima", "Parques aquáticos", "Áreas rurais apenas"],
+      "resposta": "A",
+      "explicacao": "São lugares essenciais para a vida da cidade e que ficam mais expostos em eventos extremos."
+    },
+    {
+      "id": "C5-02", "categoria": 5, "nivel": "facil",
+      "pergunta": "Em dias de calor extremo, o que protege melhor alunos e professores na escola?",
+      "opcoes": ["Sombra, ventilação e horários com menos sol", "Fechar a escola para sempre", "Retirar as árvores", "Desligar a água"],
+      "resposta": "A",
+      "explicacao": "Áreas sombreadas, ventilação e atividades em horários mais frescos reduzem o calor nas salas e no pátio."
+    },
+    {
+      "id": "C5-03", "categoria": 5, "nivel": "facil",
+      "pergunta": "Uma UBS precisa de atenção em ondas de calor porque...",
+      "opcoes": ["Recebe mais pessoas doentes, como idosos e crianças", "Ninguém procura a UBS", "O calor não afeta a saúde", "É um prédio sem pessoas"],
+      "resposta": "A",
+      "explicacao": "Idosos, crianças e pessoas com doenças sentem mais o calor e podem precisar de atendimento na UBS."
+    },
+    {
+      "id": "C5-04", "categoria": 5, "nivel": "medio",
+      "pergunta": "Por que as rodovias ficam mais sensíveis com chuvas fortes?",
+      "opcoes": ["Há risco de deslizamento, alagamento e queda de árvores", "Elas ficam mais rápidas", "Não passam carros", "A chuva não afeta o solo"],
+      "resposta": "A",
+      "explicacao": "Chuva forte encharca o solo e pode causar deslizamento, alagamento e queda de árvores nas estradas."
+    },
+    {
+      "id": "C5-05", "categoria": 5, "nivel": "medio",
+      "pergunta": "Rios e córregos em áreas urbanas, com chuva forte e solo impermeabilizado...",
+      "opcoes": ["Transbordam com mais facilidade", "Nunca enchem", "Secam na hora", "Ficam mais limpos"],
+      "resposta": "A",
+      "explicacao": "Com muito asfalto e concreto, a água da chuva não infiltra no solo e escoa rápido para os rios, que podem transbordar."
+    },
+    {
+      "id": "C5-06", "categoria": 5, "nivel": "medio",
+      "pergunta": "Uma unidade de conservação ajuda a...",
+      "opcoes": ["Proteger nascentes, biodiversidade e reduzir riscos de queimadas e enchentes", "Aumentar o asfalto", "Retirar as árvores", "Construir mais rodovias"],
+      "resposta": "A",
+      "explicacao": "As unidades de conservação protegem a natureza e também serviços como água, solo e clima local."
+    },
+    {
+      "id": "C5-07", "categoria": 5, "nivel": "dificil",
+      "pergunta": "Por que uma onda de calor é mais perigosa em áreas com pouca arborização?",
+      "opcoes": ["Porque a sombra e a evapotranspiração são menores e o calor fica mais intenso", "Porque as árvores esfriam o ar demais", "Porque a sombra aumenta a temperatura", "Porque a chuva aumenta"],
+      "resposta": "A",
+      "explicacao": "As árvores dão sombra e soltam vapor de água (evapotranspiração), o que alivia o calor. Sem elas, a cidade aquece mais."
+    },
+    {
+      "id": "C5-08", "categoria": 5, "nivel": "dificil",
+      "pergunta": "Quem costuma ser mais vulnerável em eventos de calor, seca ou chuva forte?",
+      "opcoes": ["Idosos, crianças, pessoas com doenças e quem tem menos recursos", "Só atletas", "Só empresas", "Ninguém"],
+      "resposta": "A",
+      "explicacao": "A vulnerabilidade depende da saúde, da idade, da moradia e do acesso a água, abrigo e informação."
+    },
+    {
+      "id": "C5-09", "categoria": 5, "nivel": "dificil",
+      "pergunta": "Chuva forte em encosta com casas e sem drenagem pode causar...",
+      "opcoes": ["Deslizamentos e alagamentos", "Neve", "Seca", "Terremoto no Brasil"],
+      "resposta": "A",
+      "explicacao": "A água encharca o solo das encostas e pode provocar deslizamentos; na área plana, o escoamento ruim causa alagamentos."
+    },
+    {
+      "id": "C5-10", "categoria": 5, "nivel": "dificil",
+      "pergunta": "A 'resiliência' de uma cidade significa...",
+      "opcoes": ["A capacidade de se preparar, responder e se recuperar de eventos extremos", "Nunca ter problemas", "Ignorar o clima", "Construir em áreas de risco"],
+      "resposta": "A",
+      "explicacao": "Uma cidade resiliente se prepara antes, responde durante e se recupera depois de um evento extremo."
+    },
+
+    {
+      "id": "C6-01", "categoria": 6, "nivel": "facil",
+      "pergunta": "Qual órgão municipal atua na proteção da população em emergências?",
+      "opcoes": ["A Defesa Civil", "A biblioteca", "A escola de música", "O supermercado"],
+      "resposta": "A",
+      "explicacao": "A Defesa Civil coordena a prevenção, o alerta e a resposta a desastres no município."
+    },
+    {
+      "id": "C6-02", "categoria": 6, "nivel": "facil",
+      "pergunta": "Adaptação às mudanças do clima é...",
+      "opcoes": ["Se preparar para os impactos do clima, como calor e seca", "Aumentar a emissão de gases", "Esperar que nada mude", "Prever o tempo de amanhã"],
+      "resposta": "A",
+      "explicacao": "Adaptar é reduzir os danos e aproveitar oportunidades diante dos impactos que já existem ou vão aumentar."
+    },
+    {
+      "id": "C6-03", "categoria": 6, "nivel": "facil",
+      "pergunta": "Um plano de adaptação deve ter metas, responsáveis e...",
+      "opcoes": ["Prazos", "Apenas desenhos", "Textos sem prazo", "Só gastos"],
+      "resposta": "A",
+      "explicacao": "Sem prazo e sem responsável, a ação não sai do papel. O plano do site já traz os quatro campos."
+    },
+    {
+      "id": "C6-04", "categoria": 6, "nivel": "medio",
+      "pergunta": "Qual ação ajuda a enfrentar a falta de chuva?",
+      "opcoes": ["Captar e guardar água da chuva, consertar vazamentos e irrigar melhor", "Deixar a torneira aberta", "Pavimentar toda a cidade", "Cortar árvores"],
+      "resposta": "A",
+      "explicacao": "Guardar a chuva e evitar desperdício aumentam a água disponível nos períodos secos."
+    },
+    {
+      "id": "C6-05", "categoria": 6, "nivel": "medio",
+      "pergunta": "Arborização e praças com sombra ajudam a...",
+      "opcoes": ["Diminuir a temperatura e oferecer abrigo em dias quentes", "Aumentar o calor", "Impedir a chuva", "Secar poços"],
+      "resposta": "A",
+      "explicacao": "Com sombra e evapotranspiração, as árvores deixam o ar mais fresco e oferecem abrigo para as pessoas."
+    },
+    {
+      "id": "C6-06", "categoria": 6, "nivel": "medio",
+      "pergunta": "Depois de um alerta de chuva forte, qual é uma boa ação de comunicação de risco?",
+      "opcoes": ["Avisar moradores com mensagens claras e indicar rotas de abrigo", "Esconder o alerta", "Espalhar boatos", "Fechar os canais"],
+      "resposta": "A",
+      "explicacao": "Mensagens claras e objetivas dizem o que está acontecendo, quem corre risco e o que fazer agora."
+    },
+    {
+      "id": "C6-07", "categoria": 6, "nivel": "dificil",
+      "pergunta": "Qual pergunta NÃO ajuda a montar um plano de adaptação?",
+      "opcoes": ["Qual é a prioridade?", "Qual é a meta e o prazo?", "Quem é o responsável?", "Quem deve ganhar o jogo?"],
+      "resposta": "D",
+      "explicacao": "Um plano precisa de prioridade, meta, responsável e prazo. Quem ganha o jogo não muda a vida da cidade."
+    },
+    {
+      "id": "C6-08", "categoria": 6, "nivel": "dificil",
+      "pergunta": "Uma ação de adaptação que ajuda ao mesmo tempo contra calor e chuva é...",
+      "opcoes": ["Recuperar as margens de rios com vegetação e criar áreas verdes de drenagem", "Asfaltar mais ruas", "Construir casas em encostas", "Queimar lixo"],
+      "resposta": "A",
+      "explicacao": "Rios com vegetação e áreas verdes absorvem a chuva, reduzem alagamentos e refrescam o bairro nos dias quentes."
+    },
+    {
+      "id": "C6-09", "categoria": 6, "nivel": "dificil",
+      "pergunta": "Por que a escola pode ser um bom lugar para começar um plano de adaptação?",
+      "opcoes": ["Porque reúne alunos, famílias e professores, e forma hábitos e cidadania", "Porque a escola não sente o clima", "Porque só a escola tem ar-condicionado", "Porque ninguém mais participa"],
+      "resposta": "A",
+      "explicacao": "A escola alcança famílias e vizinhos. O que os alunos aprendem e propõem pode virar ação no bairro."
+    },
+    {
+      "id": "C6-10", "categoria": 6, "nivel": "dificil",
+      "pergunta": "O que é 'comunicação de risco'?",
+      "opcoes": ["Explicar com clareza o perigo, quem pode ser afetado e o que fazer", "Fazer apostas", "Esconder a informação", "Enviar só gráficos técnicos"],
+      "resposta": "A",
+      "explicacao": "Comunicação de risco é levar a informação certa, na hora certa, para as pessoas conseguirem se proteger."
+    }
+  ]
+}

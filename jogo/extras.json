@@ -1,0 +1,80 @@
+{
+  "versao": 1,
+  "categorias": {
+    "1": { "nome": "Entender o clima local", "curto": "Clima local", "cor": "#0f9d76", "tinta": "#ffffff", "icone": "termometro" },
+    "2": { "nome": "Análogos climáticos", "curto": "Análogos", "cor": "#0f7fb5", "tinta": "#ffffff", "icone": "bussola" },
+    "3": { "nome": "O que muda", "curto": "O que muda", "cor": "#e0620d", "tinta": "#ffffff", "icone": "delta" },
+    "4": { "nome": "El Niño e La Niña", "curto": "El Niño/La Niña", "cor": "#7c3aed", "tinta": "#ffffff", "icone": "onda" },
+    "5": { "nome": "Territórios sensíveis", "curto": "Territórios", "cor": "#475569", "tinta": "#ffffff", "icone": "predio" },
+    "6": { "nome": "Plano de adaptação e ação", "curto": "Plano e ação", "cor": "#e0a800", "tinta": "#1f2937", "icone": "folha" }
+  },
+  "especiais": {
+    "cidadeAnáloga": {
+      "nome": "Cidade análoga!", "cor": "#0d7a8a", "tinta": "#ffffff", "icone": "pin",
+      "itens": [
+        { "titulo": "Manaus (AM) e Belém (PA)", "texto": "Sortear: um jogador diz o que essas cidades têm em comum.", "resposta": "Clima tropical úmido, forte influência da floresta, chuvas abundantes e rios que são caminhos." },
+        { "titulo": "Recife (PE) e Salvador (BA)", "texto": "O que elas têm em comum?", "resposta": "Cidades litorâneas do Nordeste, clima tropical úmido, brisa do mar e chuvas que podem alagar ruas." },
+        { "titulo": "Cuiabá (MT) e Brasília (DF)", "texto": "O que elas têm em comum?", "resposta": "Clima tropical semiúmido do Centro-Oeste: verão chuvoso e inverno seco e bem marcado." },
+        { "titulo": "Porto Alegre (RS) e Curitiba (PR)", "texto": "O que elas têm em comum?", "resposta": "Clima subtropical do Sul, com quatro estações marcadas e frentes frias no inverno." },
+        { "titulo": "Fortaleza (CE) e Natal (RN)", "texto": "O que elas têm em comum?", "resposta": "Litoral tropical do Nordeste, sol forte o ano todo e chuva concentrada no primeiro semestre." },
+        { "titulo": "Belo Horizonte (MG) e Goiânia (GO)", "texto": "O que elas têm em comum?", "resposta": "Clima tropical de altitude no Centro-Sul, com verão chuvoso e inverno seco e ameno." }
+      ]
+    },
+    "alerta": {
+      "nome": "Alerta!", "cor": "#c0392b", "tinta": "#ffffff", "icone": "alerta",
+      "itens": [
+        { "titulo": "Chuva forte!", "texto": "Volte 1 casa. Aprenda: lixo na rua entope bueiros e aumenta o alagamento." },
+        { "titulo": "Seca prolongada", "texto": "Perca 1 gota. Aprenda: economizar água e guardar a chuva reduz o impacto da seca." },
+        { "titulo": "Calor extremo", "texto": "Volte 1 casa. Aprenda: idosos, crianças e doentes precisam de sombra e água." },
+        { "titulo": "Árvores derrubadas", "texto": "Fique uma rodada sem jogar. Aprenda: árvores dão sombra e ajudam a esfriar a cidade." },
+        { "titulo": "Queimada na floresta", "texto": "Volte 2 casas. Aprenda: queimadas soltam carbono e destroem habitats." },
+        { "titulo": "Você avisou a vizinha", "texto": "Avance 1 casa. Aprenda: comunicação de risco salva vidas." },
+        { "titulo": "Você economizou água", "texto": "Ganhe 1 gota. Aprenda: pequenas economias, somadas, fazem diferença." },
+        { "titulo": "Você plantou uma árvore", "texto": "Avance 1 casa. Aprenda: plantar árvore é uma ação de adaptação." }
+      ]
+    },
+    "ajude": {
+      "nome": "Ajude um colega", "cor": "#2563eb", "tinta": "#ffffff", "icone": "coracao",
+      "itens": [
+        { "titulo": "Juntos!", "texto": "Escolha um colega que errou a última carta. Leia a explicação com ele. Vocês dois ganham 1 gota." },
+        { "titulo": "Palavra do dia", "texto": "Explique para a turma uma palavra do glossário: análogo climático, alerta, vulnerabilidade ou adaptação." },
+        { "titulo": "Dica de equipe", "texto": "Ajude um colega a escolher uma ação de adaptação para a escola." },
+        { "titulo": "Uma frase", "texto": "Conte uma coisa que você aprendeu hoje em uma frase." }
+      ]
+    },
+    "atalho": {
+      "nome": "Atalho de adaptação", "cor": "#2e8b3d", "tinta": "#ffffff", "icone": "folha",
+      "itens": [
+        { "titulo": "Praça com sombra", "texto": "Você plantou árvores na calçada e criou uma praça com sombra: avance 2 casas." },
+        { "titulo": "Cisterna na escola", "texto": "Você instalou uma cisterna na escola: avance 2 casas." },
+        { "titulo": "Alerta em casa", "texto": "Você entregou o boletim de alerta climático para a sua família: avance 1 casa." },
+        { "titulo": "Bueiro limpo", "texto": "Você separou o lixo e limpou a boca de lobo com a turma: avance 2 casas." },
+        { "titulo": "Rota de abrigo", "texto": "Você e os vizinhos combinaram uma rota de abrigo: avance 2 casas." },
+        { "titulo": "Horta e água", "texto": "Você regou a horta com água da chuva guardada: avance 1 casa." }
+      ]
+    },
+    "ondaCalor": {
+      "nome": "Onda de calor", "cor": "#d64500", "tinta": "#ffffff", "icone": "sol",
+      "itens": [
+        { "titulo": "Onda de calor!", "texto": "Volte 2 casas. Beba água e procure sombra." },
+        { "titulo": "Onda de calor!", "texto": "Volte 2 casas. Evite o sol entre 10h e 16h." },
+        { "titulo": "Onda de calor!", "texto": "Volte 2 casas. Cuide de idosos, crianças e pessoas doentes." },
+        { "titulo": "Onda de calor!", "texto": "Volte 2 casas. Molhe as plantas e a calçada, e feche as cortinas." },
+        { "titulo": "Onda de calor!", "texto": "Volte 2 casas. Use roupas leves e beba água várias vezes." },
+        { "titulo": "Onda de calor!", "texto": "Volte 2 casas. Avise a vizinhança sobre o alerta de calor." }
+      ]
+    }
+  },
+  "glossario": [
+    { "termo": "Clima", "texto": "Padrão de temperatura e chuva de uma região ao longo de muitos anos (em geral, 30).", "icone": "termometro" },
+    { "termo": "Análogo climático", "texto": "Cidade de hoje com o clima parecido com o futuro da nossa cidade.", "icone": "bussola" },
+    { "termo": "Mudança projetada (Δ)", "texto": "Diferença entre o futuro projetado e o período base do modelo (1985–2014).", "icone": "delta" },
+    { "termo": "Alerta climático", "texto": "Sinal de que calor, seca ou chuva forte podem aumentar no município.", "icone": "alerta" },
+    { "termo": "Vulnerabilidade", "texto": "O quanto as pessoas e a estrutura da cidade estão expostas e sem proteção.", "icone": "predio" },
+    { "termo": "Adaptação", "texto": "Ações para se preparar e reduzir os danos do clima que está mudando.", "icone": "folha" }
+  ],
+  "alertasJogo": [
+    "Chuva forte", "Seca prolongada", "Calor extremo", "Árvores derrubadas",
+    "Queimada na floresta", "Você avisou a vizinha", "Você economizou água", "Você plantou uma árvore"
+  ]
+}

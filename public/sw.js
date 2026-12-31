@@ -1,13 +1,14 @@
 /* Geo Clima — service worker do PWA.
    Shell em cache; dados JSON: rede primeiro, cache como reserva. */
-const VERSION = 'geo-clima-v26';
+const VERSION = 'geo-clima-v27';
 const SHELL = [
   '/',
   '/index.html',
   '/governanca.html',
-  '/style.css?v=26',
-  '/app.js?v=26',
-  '/api-local.js?v=26',
+  '/jogo.html',
+  '/style.css?v=27',
+  '/app.js?v=27',
+  '/api-local.js?v=27',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -36,16 +37,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // tiles, Leaflet CDN etc. passam direto
 
-  // Navegação: rede primeiro, depois o shell em cache (funciona offline).
+  // Navegação: rede primeiro, depois a página em cache ou o shell (funciona offline).
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('/index.html', copy)).catch(() => {});
+          caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('/index.html')))
     );
     return;
   }
