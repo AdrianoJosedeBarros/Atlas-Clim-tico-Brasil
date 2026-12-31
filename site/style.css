@@ -286,9 +286,10 @@ button, input, select { font-family: inherit; }
 /* Boletim impresso / PDF */
 .print-area { display: none; }
 @media print {
+  html, body { height: auto !important; min-height: 0 !important; max-width: none !important; overflow: visible !important; }
   body > *:not(.print-area) { display: none !important; }
-  body { background: #fff; display: block; }
-  .print-area { display: block !important; font-family: "Segoe UI", Arial, sans-serif; color: #111; font-size: 10.5pt; line-height: 1.4; }
+  body { background: #fff; display: block; padding-left: 0; padding-right: 0; }
+  .print-area { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; font-family: "Segoe UI", Arial, sans-serif; color: #111; font-size: 10.5pt; line-height: 1.4; }
   .print-area * { box-shadow: none !important; }
   .print-area .bd-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0f9d76; padding-bottom: 6px; margin-bottom: 10px; }
   .print-area .bd-brand { font-weight: 800; letter-spacing: 0.4px; color: #0f9d76; }

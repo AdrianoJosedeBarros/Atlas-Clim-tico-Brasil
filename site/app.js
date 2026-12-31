@@ -812,10 +812,12 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>${esc(m.nome)} — ${esc(m.uf)}</h1>
-      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base observada 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base observada NASA POWER 1985–2014 · Cenário ${esc(res.cenario)}</p>
       <div class="bd-alert bd-nivel-${nivel ?? 0}"><b>Nível de alerta: ${esc(rotulo)}</b>${motivos.length ? `<ul>${motivos.map((k) => `<li>${esc(k.texto)}</li>`).join('')}</ul>` : '<span> Nenhum critério de alerta foi atendido.</span>'}</div>
-      <h2>Mudanças projetadas</h2>
+      <h2>Mudanças projetadas pelo CMIP6</h2>
       <table><tbody>
+        <tr><th>Clima atual observado (base)</th><td colspan="3">NASA POWER/MERRA-2, 1985–2014 · chuva ${nf0.format(a.precipAnualBase)} mm/ano</td></tr>
+        <tr><th>Mudança projetada</th><td colspan="3">CMIP6 MRI-ESM2-0 (SSP5-8,5), ${esc(res.horizonte.futuro)} − CMIP6 1985–2014 (modeloBase)</td></tr>
         <tr><th>Δ temperatura média</th><td>${sinal(a.tempMedia, '°C')}</td><th>Δ temperatura máxima</th><td>${sinal(a.tmaxMedia, '°C')}</td></tr>
         <tr><th>Chuva anual</th><td>${nf0.format(a.precipAnualBase)} mm (observado) → ${nf0.format(a.precipAnualFuturo)} mm (projetado); mudança projetada ${sinal(a.precipAnualPct, '%', 0)}</td><th>Análogo climático</th><td>${esc(an.nome)} — ${esc(an.uf)} (${an.similaridade}% de similaridade)</td></tr>
       </tbody></table>
@@ -849,6 +851,8 @@
     const agora = new Date().toLocaleString('pt-BR');
     const ev = x?.futuro || {};
     const linhasIndicadores = [
+      ['Clima atual observado (base)', `NASA POWER/MERRA-2, 1985–2014 · chuva ${nf0.format(an.precipAnualBase)} mm/ano`],
+      ['Mudança projetada', `CMIP6 MRI-ESM2-0 (SSP5-8,5), ${res.horizonte.futuro} − CMIP6 1985–2014 (modeloBase)`],
       ['Nível de alerta climático', rotulo],
       ['Índice de vulnerabilidade (0–100)', v ? `${nf0.format(v.indice)} (${v.classes?.find((c) => c.id === v.classe)?.rotulo || '—'})` : '—'],
       ['Δ temperatura média', fmtSigned(an.tempMedia, '°C')],
@@ -863,7 +867,7 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>${esc(m.nome)} — ${esc(m.uf)}</h1>
-      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base observada 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <p class="bd-sub">Código IBGE ${esc(m.codigo)} · Horizonte ${esc(res.horizonte.futuro)} (próximos ${esc(res.horizonte.anos)} anos) · Base observada NASA POWER 1985–2014 · Cenário ${esc(res.cenario)}</p>
       <div class="bd-alert bd-nivel-${nivel ?? 0}"><b>Nível de alerta: ${esc(rotulo)}</b>${(al?.alerta?.motivos || []).length ? `<ul>${al.alerta.motivos.map((k) => `<li>${esc(k.texto)}</li>`).join('')}</ul>` : '<span> Nenhum critério de alerta foi atendido.</span>'}</div>
       <h2>Prioridades sugeridas</h2>
       <ul>${prioridades.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
@@ -890,7 +894,7 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>Clima e vulnerabilidade em ${esc(m.nome)} — ${esc(m.uf)}</h1>
-      <p class="bd-sub">Guia para professores do ensino fundamental II e médio · Horizonte ${esc(res.horizonte.futuro)} · Base observada 1985–2014 · Cenário ${esc(res.cenario)}</p>
+      <p class="bd-sub">Guia para professores do ensino fundamental II e médio · Horizonte ${esc(res.horizonte.futuro)} · Base observada NASA POWER 1985–2014 · Cenário ${esc(res.cenario)}</p>
       <h2>Objetivos de aprendizagem</h2>
       <ul>
         <li>Entender o que é um análogo climático e por que ele ajuda a imaginar o futuro do lugar.</li>
@@ -901,6 +905,8 @@
       <h2>Dados do município para usar em aula</h2>
       <table><tbody>
         <tr><th>Horizonte projetado</th><td>${esc(res.horizonte.futuro)}</td><th>Nível de alerta</th><td>${esc(rotulo)}</td></tr>
+        <tr><th>Clima atual observado (base)</th><td colspan="3">NASA POWER/MERRA-2, 1985–2014 · chuva ${nf0.format(an.precipAnualBase)} mm/ano</td></tr>
+        <tr><th>Mudança projetada (CMIP6)</th><td colspan="3">Futuro ${esc(res.horizonte.futuro)} − CMIP6 1985–2014 (modeloBase)</td></tr>
         <tr><th>Δ temperatura média</th><td>${esc(fmtSigned(an.tempMedia, '°C'))}</td><th>Δ chuva anual</th><td>${esc(fmtSigned(an.precipAnualPct, '%'))}</td></tr>
         <tr><th>Análogo climático</th><td>${esc(a.nome)} — ${esc(a.uf)} (${a.similaridade}% de similaridade)</td><th>Índice de vulnerabilidade</th><td>${esc(vuln)}</td></tr>
       </tbody></table>
@@ -939,9 +945,13 @@
         <div class="bd-date">Emitido em ${esc(agora)}</div>
       </header>
       <h1>O clima da minha cidade no futuro</h1>
-      <p class="bd-sub">Atividade para ${esc(m.nome)} — ${esc(m.uf)} · Horizonte ${esc(res.horizonte.futuro)} · Base observada 1985–2014</p>
+      <p class="bd-sub">Atividade para ${esc(m.nome)} — ${esc(m.uf)} · Horizonte ${esc(res.horizonte.futuro)} · Base observada NASA POWER 1985–2014</p>
       <table><tbody><tr><th>Nome</th><td></td><th>Turma</th><td></td></tr><tr><th>Escola</th><td></td><th>Data</th><td></td></tr></tbody></table>
-      <div class="bd-box"><b>Você sabia?</b> O clima futuro de ${esc(m.nome)} em ${esc(res.horizonte.futuro)} deve ficar cerca de ${nf1.format(Math.abs(an.tempMedia))} °C mais quente na média e a chuva anual deve ${an.precipAnualPct >= 0 ? 'aumentar' : 'diminuir'} cerca de ${nf1.format(Math.abs(an.precipAnualPct))}%. O lugar mais parecido com esse futuro é ${esc(a.nome)} — ${esc(a.uf)}.</div>
+      <table><tbody>
+        <tr><th>Clima atual observado (1985–2014)</th><td>NASA POWER: chuva de ${nf0.format(an.precipAnualBase)} mm por ano</td></tr>
+        <tr><th>Mudança projetada pelo CMIP6 (${esc(res.horizonte.futuro)})</th><td>${an.tempMedia >= 0 ? '+' : '−'}${nf1.format(Math.abs(an.tempMedia))} °C na temperatura média e chuva ${an.precipAnualPct >= 0 ? '+' : '−'}${nf1.format(Math.abs(an.precipAnualPct))}% (CMIP6 futuro − CMIP6 1985–2014)</td></tr>
+      </tbody></table>
+      <div class="bd-box"><b>Você sabia?</b> O clima futuro de ${esc(m.nome)} em ${esc(res.horizonte.futuro)} deve ficar cerca de ${nf1.format(Math.abs(an.tempMedia))} °C mais quente na média e a chuva anual deve ${an.precipAnualPct >= 0 ? 'aumentar' : 'diminuir'} cerca de ${nf1.format(Math.abs(an.precipAnualPct))}% (mudança projetada pelo CMIP6 em relação a 1985–2014). O lugar mais parecido com esse futuro é ${esc(a.nome)} — ${esc(a.uf)}.</div>
       <h2>1. O que muda no clima?</h2>
       <p>Leia o gráfico com seu professor. Depois escreva duas mudanças que você entendeu.</p>
       ${linhas(2)}
