@@ -851,11 +851,21 @@ function cartazTabuleiro(res, pb = false) {
     33: ['comum'],
     34: ['comum'],
   };
+  const cartasDesafio = { 4: 'C1-01', 12: 'C2-01', 18: 'C3-01', 22: 'C4-01', 28: 'C5-01', 32: 'C6-01' };
+  const paginaCarta = (id) => {
+    const i = P.findIndex(q => q.id === id);
+    return i >= 0 ? 11 + 2 * Math.floor(i / 9) : null;
+  };
   const celula = (n) => {
     const d = defs[n];
     const tipo = d[0];
     if (tipo === 'comum') return `<div class="c comum"><span class="n">${n}</span><span class="ic">${svgIco('estrela', k('#f6b91f'), 8.5)}</span></div>`;
-    if (tipo === 'desafio') return `<div class="c desafio"><span class="n">${n}</span><span class="q">?</span><span class="t">DESAFIO CLIMA!<small>Acerte: avance 1 casa. Errou: perca 1 turno.</small></span></div>`;
+    if (tipo === 'desafio') {
+      const id = cartasDesafio[n];
+      const pg = paginaCarta(id);
+      const ref = id ? `Carta ${id}${pg ? ` · pág. ${pg}` : ''}` : 'Pergunta rápida';
+      return `<div class="c desafio"><span class="n">${n}</span><span class="q">?</span><span class="t">DESAFIO CLIMA!<small>${esc(ref)}</small></span></div>`;
+    }
     if (tipo === 'chuva') return `<div class="c chuva"><span class="n">${n}</span><span class="ic">${svgIco('chuva', k('#c2255c'), 9)}</span><span class="t">CHUVA FORTE!<small>Volte 2 casas.</small></span></div>`;
     if (tipo === 'calor') return `<div class="c calor"><span class="n">${n}</span><span class="ic">${svgIco('sol', k('#d9480f'), 9)}</span><span class="t">ONDA DE CALOR!<small>Perca 1 turno.</small></span></div>`;
     const info = tipo === 'adapta' ? { cls: 'adapta', ic: 'folha', cor: k('#2b8a3e') } : { cls: 'analogo', ic: 'pin', cor: k('#0b7285') };
@@ -864,7 +874,7 @@ function cartazTabuleiro(res, pb = false) {
   const linha = (ns, cls) => `<div class="strip ${cls}">${ns.map(celula).join('')}</div>`;
   const legenda = [
     ['estrela', '#f6b91f', 'Casa comum', 'Siga o jogo.'],
-    ['q', '#b197fc', 'Desafio clima', 'Acerte: avance 1. Errou: perca 1 turno.'],
+    ['q', '#b197fc', 'Desafio clima', 'Use a carta indicada ou uma pergunta rápida. Acerte: avance 1. Errou: perca 1 turno.'],
     ['chuva', '#ff8fab', 'Chuva forte', 'Volte 2 casas.'],
     ['sol', '#ffb020', 'Onda de calor', 'Perca 1 turno.'],
     ['pin', '#4dd4ac', 'Cidade análoga', 'O clima do futuro do seu município. Jogue outra vez.'],
@@ -924,6 +934,10 @@ function cartazTabuleiro(res, pb = false) {
       <div class="painel">
         <div class="ph">TIPOS DE CASAS</div>
         <div class="leg">${legenda.map(itemLeg).join('')}</div>
+        <div class="rapidas">
+          <div class="rh">PERGUNTAS RÁPIDAS <small>(para jogar sem as cartas)</small></div>
+          <ol>${['C1-01', 'C1-03', 'C6-02'].map(id => P.find(q => q.id === id)).filter(Boolean).map(q => `<li>${esc(q.pergunta)} <b>${esc(q.opcoes[q.resposta.charCodeAt(0) - 65] ?? '')}.</b></li>`).join('')}</ol>
+        </div>
       </div>
     </div>
     <div class="foot"><span>Geo Clima em Jogo · Edição ${esc(m.nome)} — ${esc(m.uf)} · horizonte de ${esc(QUAD)} anos</span><span>Dados: NASA POWER 1985–2014 · CMIP6 MRI-ESM2-0 (SSP5-8,5) · chuva ${Math.round(res.perfil.anomalia.precipAnualBase)} mm/ano · ΔT ${num(res.perfil.anomalia.tempMedia)} °C</span></div>
@@ -932,6 +946,7 @@ function cartazTabuleiro(res, pb = false) {
 
 const QCSS = `
 @page { size:210mm 297mm; margin:0; }
+html, body { margin:0; padding:0; }
 .qr, .qr * { box-sizing:border-box; }
 .qr { width:210mm; height:297mm; position:relative; overflow:hidden; background:radial-gradient(120% 80% at 50% 0%, #1d3a86 0%, #14275f 45%, #0f1d4c 100%); color:#fff; font-family:'Nunito', sans-serif; break-after:page; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .qr .masc { position:absolute; left:3mm; top:2mm; z-index:3; line-height:0; }
@@ -975,7 +990,7 @@ const QCSS = `
 .qr .mcirc .mt2 { font-size:11pt; }
 .qr .mcirc .ms { font-family:'Fredoka'; font-weight:700; font-size:5.4pt; color:#6b3a00; margin-top:.8mm; }
 .qr .paineis { position:absolute; left:5mm; top:224mm; width:200mm; display:flex; gap:3mm; }
-.qr .painel { flex:1; height:58mm; background:#1c3d80; border:.5mm solid #7fb2ff; border-radius:4mm; padding:2.4mm 3mm 2mm; position:relative; overflow:hidden; }
+.qr .painel { flex:1; height:64mm; background:#1c3d80; border:.5mm solid #7fb2ff; border-radius:4mm; padding:2.4mm 3mm 2mm; position:relative; overflow:hidden; }
 .qr .ph { width:fit-content; margin:0 auto 1.8mm; background:#2f7bd6; color:#fff; font-family:'Fredoka'; font-weight:700; font-size:9.2pt; letter-spacing:.2mm; padding:.7mm 5mm .9mm; border-radius:999px; }
 .qr .como-wrap { display:flex; gap:2mm; align-items:flex-start; }
 .qr .passos { flex:1; list-style:none; margin:0; padding:0; }
@@ -984,13 +999,24 @@ const QCSS = `
 .qr .dado { flex:none; width:20mm; display:flex; flex-direction:column; align-items:center; gap:1mm; padding-top:1mm; }
 .qr .dado span { font-family:'Fredoka'; font-weight:700; font-size:5.4pt; color:#cfe0ff; text-align:center; line-height:1.1; }
 .qr .pnota { position:absolute; left:3mm; right:3mm; bottom:2mm; text-align:center; font-size:6.4pt; font-weight:700; color:#ffe066; }
-.qr .leg { display:grid; grid-template-columns:1fr 1fr; column-gap:3mm; row-gap:2.4mm; }
+.qr .leg { display:grid; grid-template-columns:1fr 1fr; column-gap:3mm; row-gap:2mm; }
+.qr .rapidas { margin-top:1.8mm; border-top:.3mm solid rgba(255,255,255,.35); padding-top:1.2mm; }
+.qr .rapidas .rh { font-family:'Fredoka'; font-weight:700; font-size:6.6pt; color:#ffe066; line-height:1.1; margin-bottom:.7mm; }
+.qr .rapidas .rh small { font-family:'Nunito'; font-weight:700; font-size:5.2pt; color:#cfe0ff; }
+.qr .rapidas ol { margin:0; padding-left:3.4mm; font-family:'Nunito'; font-size:5.7pt; line-height:1.2; color:#fff; font-weight:700; }
+.qr .rapidas li { margin-bottom:.5mm; }
+.qr .rapidas b { color:#ffe066; font-weight:800; }
 .qr .li { display:flex; gap:1.8mm; align-items:flex-start; }
 .qr .lic { flex:none; width:6mm; height:6mm; display:flex; align-items:center; justify-content:center; line-height:0; }
 .qr .lq { font-family:'Fredoka'; font-weight:700; font-size:15pt; line-height:.8; }
 .qr .lt { font-family:'Nunito'; font-size:6pt; line-height:1.16; color:#cfe0ff; font-weight:600; }
 .qr .lt b { display:block; font-family:'Fredoka'; font-weight:700; font-size:7pt; color:#fff; line-height:1.1; margin-bottom:.3mm; }
-.qr .foot { position:absolute; left:5mm; right:5mm; bottom:4.5mm; display:flex; justify-content:space-between; font-size:5.7pt; color:rgba(255,255,255,.78); font-weight:600; }
+.qr .foot { position:absolute; left:5mm; right:5mm; bottom:3.5mm; display:flex; justify-content:space-between; font-size:5.7pt; color:rgba(255,255,255,.78); font-weight:600; }
+.qr.pb .rapidas { border-top-color:#111827; }
+.qr.pb .rapidas .rh { color:#111827; }
+.qr.pb .rapidas .rh small { color:#374151; }
+.qr.pb .rapidas ol { color:#111827; }
+.qr.pb .rapidas b { color:#111827; }
 /* versao preto e branco (economia de tinta): fundo branco, contornos escuros, cinzas claros */
 .qr.pb { background:#fff; color:#111827; }
 .qr.pb .masc { filter:grayscale(1) contrast(1.08); }
