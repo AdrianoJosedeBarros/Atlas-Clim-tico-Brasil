@@ -1,0 +1,88 @@
+{
+  "versao": 1,
+  "publico": "Ensino médio e universidade",
+  "categorias": {
+    "1": { "nome": "Base física do clima", "curto": "Física do clima", "cor": "#1e3a8a", "tinta": "#ffffff", "icone": "termometro" },
+    "2": { "nome": "Modelos e incerteza", "curto": "Modelos", "cor": "#0f766e", "tinta": "#ffffff", "icone": "delta" },
+    "3": { "nome": "Extremos e eventos", "curto": "Extremos", "cor": "#b45309", "tinta": "#ffffff", "icone": "onda" },
+    "4": { "nome": "Impactos e vulnerabilidade", "curto": "Impactos", "cor": "#9f1239", "tinta": "#ffffff", "icone": "predio" },
+    "5": { "nome": "Governança e justiça", "curto": "Governança", "cor": "#4338ca", "tinta": "#ffffff", "icone": "bussola" },
+    "6": { "nome": "Decisão e comunicação", "curto": "Decisão", "cor": "#3f6212", "tinta": "#ffffff", "icone": "folha" }
+  },
+  "papeis": [
+    { "nome": "Meio Ambiente", "cor": "#15803d", "poder": "Guardiã dos ecossistemas: em Financiamento climático, recebe +1 de Orçamento." },
+    { "nome": "Saúde", "cor": "#b91c1c", "poder": "Vigilância em saúde: em Crise de calor ou de dengue, paga 1 de Orçamento a menos (mínimo 0)." },
+    { "nome": "Infraestrutura", "cor": "#1d4ed8", "poder": "Obras eficientes: cada projeto de Adaptação custa 1 de Orçamento a menos." },
+    { "nome": "Educação", "cor": "#6d28d9", "poder": "Mobiliza a comunidade: ao acertar um Parecer técnico, ganha +1 de Confiança." },
+    { "nome": "Defesa Civil", "cor": "#c2410c", "poder": "Preparação: uma vez por jogo, cancela o efeito de uma Crise." },
+    { "nome": "Planejamento", "cor": "#0f766e", "poder": "Orçamento público: começa com 1 de Confiança extra." }
+  ],
+  "adaptacao": [
+    { "titulo": "CISTERNAS E REÚSO", "texto": "Instale cisternas e reúso de água cinza." },
+    { "titulo": "TELHADOS VERDES", "texto": "Cubra escolas e prédios públicos com telhados verdes e cores claras." },
+    { "titulo": "CORREDORES VERDES", "texto": "Plante árvores em ruas e calçadas para sombra e drenagem." },
+    { "titulo": "DRENAGEM PERMEÁVEL", "texto": "Crie jardins de chuva, parques lineares e pavimento permeável." },
+    { "titulo": "ALERTA COMUNITÁRIO", "texto": "Organize Defesa Civil, escolas e vizinhança com alerta, rotas e abrigos." },
+    { "titulo": "ÁGUA E SANEAMENTO", "texto": "Reduza perdas na rede, proteja nascentes e amplie a captação de chuva." }
+  ],
+  "especiais": {
+    "crise": {
+      "nome": "Crise climática", "cor": "#b91c1c", "tinta": "#ffffff", "icone": "alerta",
+      "itens": [
+        { "titulo": "Chuva forte", "texto": "Um temporal alaga avenidas e transborda um córrego.", "efeito": "Pague 2 de Orçamento (limpeza e abrigo). Sem orçamento: perca 1 de Resiliência." },
+        { "titulo": "Seca prolongada", "texto": "Meses com chuva muito abaixo do normal reduzem os reservatórios.", "efeito": "Pague 2 de Orçamento (racionamento e caminhão-pipa). Sem orçamento: perca 1 de Confiança e 1 de Resiliência." },
+        { "titulo": "Onda de calor", "texto": "Três dias acima de 38 °C e noites quentes aumentam a procura por saúde.", "efeito": "Pague 1 de Orçamento (abrigos e hidratação) ou perca 1 de Confiança." },
+        { "titulo": "Deslizamento de encosta", "texto": "O solo saturado cede em uma área de ocupação irregular.", "efeito": "Pague 2 de Orçamento (Defesa Civil e realocação) ou perca 2 de Resiliência." },
+        { "titulo": "Apagão de energia", "texto": "A demanda por ar-condicionado e a queda de uma linha derrubam a rede.", "efeito": "Perca 1 de Resiliência ou pague 1 de Orçamento com geradores e manutenção." },
+        { "titulo": "Surto de dengue", "texto": "Calor e chuva fora de época ampliam os criadouros do mosquito.", "efeito": "Pague 2 de Orçamento (vigilância e mutirão) ou perca 1 de Confiança." },
+        { "titulo": "Quebra de safra", "texto": "A seca no florescimento reduz a produção agrícola do município.", "efeito": "Perca 1 de Orçamento (preços e abastecimento) e 1 de Resiliência." },
+        { "titulo": "Incêndio em vegetação", "texto": "Tempo seco e vento espalham o fogo até a periferia.", "efeito": "Pague 1 de Orçamento (combate) e perca 1 de Resiliência." },
+        { "titulo": "Falta de água na escola", "texto": "A caixa d'água seca e as aulas são suspensas.", "efeito": "Pague 1 de Orçamento (caminhão-pipa) ou perca 1 de Confiança." },
+        { "titulo": "Desinformação", "texto": "Um boato diz que o alerta é exagero e atrapalha a evacuação.", "efeito": "Perca 1 de Confiança. Se a equipe explicar em uma frase a mensagem correta de risco, não perca nada." },
+        { "titulo": "Comunidade isolada", "texto": "A chuva derruba uma ponte e isola um bairro inteiro.", "efeito": "Pague 2 de Orçamento (rota alternativa) ou perca 1 de Resiliência e 1 de Confiança." },
+        { "titulo": "Evento composto", "texto": "Calor, seca e vento forte juntos elevam o risco de incêndio e falta de água.", "efeito": "Pague 2 de Orçamento ou perca 2 de Resiliência." }
+      ]
+    },
+    "financiamento": {
+      "nome": "Financiamento climático", "cor": "#0f766e", "tinta": "#ffffff", "icone": "folha",
+      "itens": [
+        { "titulo": "Fundo climático municipal", "texto": "O conselho municipal aprova o fundo.", "efeito": "Receba 3 de Orçamento." },
+        { "titulo": "Emenda parlamentar", "texto": "Recurso destinado à adaptação do município.", "efeito": "Receba 2 de Orçamento." },
+        { "titulo": "Parceria com universidade", "texto": "Pesquisa aplicada gratuita com dados abertos.", "efeito": "Receba 1 de Resiliência." },
+        { "titulo": "Crédito verde", "texto": "Banco de fomento aprova linha para infraestrutura resiliente.", "efeito": "Receba 3 de Orçamento." },
+        { "titulo": "Campanha de educação climática", "texto": "Escolas e rádio local divulgam os alertas e as rotas de abrigo.", "efeito": "Receba 1 de Confiança e 1 de Orçamento." },
+        { "titulo": "Mutirão da comunidade", "texto": "Vizinhança e voluntários ajudam na limpeza e no plantio.", "efeito": "Receba 1 de Orçamento e 1 de Confiança." },
+        { "titulo": "Seguro contra desastres", "texto": "O município recebe indenização preventiva.", "efeito": "Receba 2 de Orçamento." },
+        { "titulo": "Cooperação internacional", "texto": "Projeto conjunto financia drenagem e monitoramento.", "efeito": "Receba 2 de Orçamento." },
+        { "titulo": "Feira de ciências e inovação", "texto": "Estudantes apresentam soluções para a cidade.", "efeito": "Receba 1 de Resiliência e 1 de Confiança." }
+      ]
+    },
+    "parecer": {
+      "nome": "Parecer técnico", "cor": "#1e3a8a", "tinta": "#ffffff", "icone": "delta",
+      "itens": [
+        { "titulo": "Pátio quente", "texto": "Uma escola de periferia tem pátio sem sombra e salas acima de 34 °C. Proponha duas medidas e diga como medir o resultado.", "resposta": "Arborização ou sombreamento, ventilação cruzada ou telhado claro. Medir temperatura e uso do pátio antes e depois." },
+        { "titulo": "Córrego urbano", "texto": "Um córrego canalizado transborda após chuvas fortes e alaga casas. Cite uma obra de drenagem e uma medida não estrutural.", "resposta": "Obra: parque linear, jardins de chuva, reservatório de retenção ou pavimento permeável. Não estrutural: alerta comunitário, limpeza de bueiros, plano de uso do solo ou realocação assistida." },
+        { "titulo": "Reservatório em queda", "texto": "Com chuva projetada em queda, o reservatório municipal perde volume. Proponha uma ação de oferta e uma de demanda.", "resposta": "Oferta: captação de chuva, reúso, proteção de nascentes ou novo manancial. Demanda: redução de perdas, tarifa progressiva, consumo consciente e irrigação eficiente." },
+        { "titulo": "Comunidade ribeirinha", "texto": "Uma comunidade ribeirinha fica isolada nas cheias todo ano. Proponha uma medida de preparação e uma de comunicação.", "resposta": "Preparação: rota de abrigo, embarcação, sistema de alerta e seguro. Comunicação: mensagens simples com antecedência, rádio local, agentes comunitários e simulados." },
+        { "titulo": "Pedido do prefeito", "texto": "O prefeito pede um número único e exato de aumento da temperatura para 2050. Como você responde?", "resposta": "Apresentar faixa de incerteza e cenário, explicar que é projeção e não previsão de um ano e recomendar medidas sem arrependimento." },
+        { "titulo": "Calor e saúde", "texto": "Após uma onda de calor, a UBS registra aumento de atendimentos. Proponha uma ação de curto prazo e uma de longo prazo.", "resposta": "Curto prazo: abrigos climatizados, hidratação, alerta comunitário e busca ativa de idosos. Longo prazo: arborização, telhados frios, moradia adequada e plano de saúde para o calor." }
+      ]
+    }
+  },
+  "glossario": [
+    { "termo": "Forçamento radiativo", "texto": "Mudança no equilíbrio de energia da Terra causada por um fator externo, como mais CO₂ ou mais Sol. Positivo aquece; negativo esfria." },
+    { "termo": "Feedback climático", "texto": "Processo que amplifica (positivo) ou reduz (negativo) o aquecimento inicial, como vapor d'água, albedo do gelo e nuvens." },
+    { "termo": "Albedo", "texto": "Fração da radiação solar refletida por uma superfície. Neve e gelo têm albedo alto; oceano e floresta, baixo." },
+    { "termo": "CMIP6", "texto": "Conjunto internacional de modelos climáticos comparáveis. O Geo Clima usa o modelo MRI-ESM2-0 com o cenário SSP5-8,5." },
+    { "termo": "Cenário SSP", "texto": "Caminho socioeconômico e de emissões usado para projetar o futuro. Não é previsão: mostra o que pode acontecer em cada escolha." },
+    { "termo": "Downscaling", "texto": "Regionalização de projeções globais para escala mais fina, por métodos estatísticos ou dinâmicos." },
+    { "termo": "Viés do modelo", "texto": "Diferença sistemática entre o modelo e a observação no período de referência. A mudança projetada (Δ) é calculada no próprio modelo para reduzir esse efeito." },
+    { "termo": "SPI-12", "texto": "Índice padronizado de chuva em 12 meses. Valores muito negativos indicam seca; muito positivos, chuva excessiva." },
+    { "termo": "Bulbo úmido", "texto": "Temperatura indicada por um termômetro com o bulbo molhado; combina calor e umidade e mostra a dificuldade de o corpo perder calor pelo suor." },
+    { "termo": "Vulnerabilidade", "texto": "Combinação de exposição, sensibilidade e capacidade adaptativa. Mostra o quanto um lugar pode sofrer dano com um evento." },
+    { "termo": "Maladaptação", "texto": "Ação que parece proteger no curto prazo, mas aumenta a vulnerabilidade depois ou transfere o risco para outros grupos." },
+    { "termo": "Medida sem arrependimento", "texto": "Ação benéfica em vários cenários climáticos, como arborização, drenagem e redução de perdas de água." },
+    { "termo": "Resiliência", "texto": "Capacidade de um sistema de absorver choques, se recuperar e se adaptar. No jogo, é a pontuação da equipe." },
+    { "termo": "Justiça climática", "texto": "Reconhece que quem menos emitiu pode sofrer mais os impactos e ter menos recursos para se adaptar." }
+  ]
+}
