@@ -233,6 +233,7 @@ button, input, select { font-family: inherit; }
   background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; flex: 1 1 160px;
 }
 .btn-action:hover { border-color: var(--accent); }
+a.btn-action { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
 .btn-action.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-action.btn-primary:hover { background: var(--accent-dark); }
 

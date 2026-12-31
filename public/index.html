@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=33" />
+  <link rel="stylesheet" href="/style.css?v=34" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -43,7 +43,6 @@
       <span class="badge badge-scenario" title="Cenário de altas emissões">● SSP5-8,5 · Altas emissões</span>
       <span class="badge" title="Fonte das projeções">CMIP6 MRI-ESM2-0 · grade ~125 km (ESGF/NCI)</span>
       <button id="sobre-btn" class="badge badge-btn" type="button">Sobre os dados</button>
-      <a class="badge badge-btn" href="jogo.html">Jogo educativo (PDF)</a>
       <span class="device-switch">
         <label for="device-select">Visualização</label>
         <span class="device-picker" role="group" aria-label="Escolher visualização pelo desenho: celular, tablet ou desktop">
@@ -271,6 +270,7 @@
           <div class="boletim-acoes">
             <button id="btn-guia-professor" class="btn-action btn-primary" type="button">Guia do professor (PDF)</button>
             <button id="btn-material-escolar" class="btn-action" type="button">Material escolar (PDF)</button>
+            <a id="btn-jogo" class="btn-action btn-jogo" href="jogo.html">Jogo educativo (PDF)</a>
           </div>
           <p class="meta" id="cap-feedback" role="status" aria-live="polite"></p>
         </section>
@@ -328,7 +328,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=33"></script>
-  <script src="/app.js?v=33"></script>
+  <script src="/api-local.js?v=34"></script>
+  <script src="/app.js?v=34"></script>
 </body>
 </html>
