@@ -24,7 +24,7 @@
   async function carregarVuln(ctx) {
     if (ctx.vulnerabilidadeData) return ctx.vulnerabilidadeData;
     if (!vulnPromise) {
-      vulnPromise = fetch('data/vulnerabilidade.json?v=28')
+      vulnPromise = fetch('data/vulnerabilidade.json?v=29')
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
     }
@@ -40,13 +40,13 @@
         return r.json();
       });
       const [munisData, perfisData, analogosData, mapaRaw, ensoData, extremosData, alertasData] = await Promise.all([
-        j('data/municipios.json?v=28'),
-        j('data/perfis.json?v=28'),
-        j('data/analogos.json?v=28'),
-        j('data/mapa-celulas.json?v=28'),
-        j('data/enso.json?v=28'),
-        j('data/extremos.json?v=28'),
-        j('data/alertas.json?v=28'),
+        j('data/municipios.json?v=29'),
+        j('data/perfis.json?v=29'),
+        j('data/analogos.json?v=29'),
+        j('data/mapa-celulas.json?v=29'),
+        j('data/enso.json?v=29'),
+        j('data/extremos.json?v=29'),
+        j('data/alertas.json?v=29'),
       ]);
       const municipios = munisData?.municipios ?? [];
       const mapaCelulas = mapaRaw?.celulas ?? {};
