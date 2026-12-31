@@ -476,7 +476,8 @@ html[data-device="desktop"] .modal-close { width: 32px; height: 32px; top: 14px;
 #resultado[data-tab="resumo"] > [data-tab]:not([data-tab="resumo"]),
 #resultado[data-tab="clima"] > [data-tab]:not([data-tab="clima"]),
 #resultado[data-tab="gestao"] > [data-tab]:not([data-tab="gestao"]),
-#resultado[data-tab="orientacoes"] > [data-tab]:not([data-tab="orientacoes"]) { display: none !important; }
+#resultado[data-tab="orientacoes"] > [data-tab]:not([data-tab="orientacoes"]),
+#resultado[data-tab="capacitacao"] > [data-tab]:not([data-tab="capacitacao"]) { display: none !important; }
 
 /* Detalhes recolhíveis do painel de governança */
 .gov-detalhes { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; background: #fbfdff; }

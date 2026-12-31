@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/style.css?v=34" />
+  <link rel="stylesheet" href="/style.css?v=35" />
   <script>
     // Aplica o dispositivo antes da primeira pintura (evita piscar o layout errado).
     (function () {
@@ -104,6 +104,7 @@
           <button class="result-tab" data-result-tab="clima" role="tab" aria-selected="false" type="button">Clima</button>
           <button class="result-tab" data-result-tab="gestao" role="tab" aria-selected="false" type="button">Gestão</button>
           <button class="result-tab" data-result-tab="orientacoes" role="tab" aria-selected="false" type="button">Orientações</button>
+          <button class="result-tab" data-result-tab="capacitacao" role="tab" aria-selected="false" type="button">Capacitação e material escolar</button>
         </nav>
 
         <div class="cards" data-tab="resumo">
@@ -258,7 +259,7 @@
           <p class="meta" id="guia-feedback" role="status" aria-live="polite"></p>
         </section>
 
-        <section class="chart-card capacitacao-card" id="capacitacao-card" data-tab="orientacoes">
+        <section class="chart-card capacitacao-card" id="capacitacao-card" data-tab="capacitacao">
           <h2>Capacitação e material escolar</h2>
           <p class="meta">Trilha curta para escolas, agentes de saúde, Defesa Civil e conselhos municipais. Usa os dados do município selecionado.</p>
           <ol class="trilha-list">
@@ -328,7 +329,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-  <script src="/api-local.js?v=34"></script>
-  <script src="/app.js?v=34"></script>
+  <script src="/api-local.js?v=35"></script>
+  <script src="/app.js?v=35"></script>
 </body>
 </html>
