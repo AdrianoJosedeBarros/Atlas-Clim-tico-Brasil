@@ -339,7 +339,7 @@ function capa(colorido, res) {
 // regras
 function regras(colorido) {
   return `
-    <div class="page">
+    <div class="page page-regras">
       <div class="sheet-head"><span class="title">Como jogar</span><span class="sub">Regras · 2 a 6 jogadores · 20 a 30 min · 6º ao 9º ano · professor mediador · ${colorido ? '🟢' : '⚫'}</span></div>
       <div class="rules-grid">
         <div class="rules-col">
@@ -416,16 +416,16 @@ function peoes(colorido) {
   ];
   const peoesCards = ps.map(p => `
     <div class="slot">
-      <div style="font-family:'Fredoka';font-size:8pt;font-weight:700;color:${p.cor};text-align:center;margin-bottom:2mm">${p.nome}</div>
-      <div style="width:46mm;height:56mm;margin:0 auto">
-        ${mascoteWithColor(p.cor, 46)}
+      <div style="font-family:'Fredoka';font-size:9.5pt;font-weight:700;color:${colorido ? p.cor : '#111827'};text-align:center;margin-bottom:1.5mm">${p.nome}</div>
+      <div style="width:46mm;height:53mm;margin:0 auto">
+        ${mascoteWithColor(colorido ? p.cor : '#111827', '46mm')}
       </div>
-      <div style="font-size:5pt;color:#475569;text-align:center;margin-top:1.5mm">dobre a aba e cole</div>
+      <div style="font-size:6pt;color:#475569;text-align:center;margin-top:1mm">recorte e dobre a base</div>
     </div>`);
   return `
     <div class="page">
       <div class="sheet-head"><span class="title">Peões — 6 personagens originais</span><span class="sub">6 peões · ${colorido ? '🟢 cor' : '⚫ preto e branco'} · recorte, dobra as abas e cole na base</span></div>
-      <div class="nota">Dobre a aba de cada peão (triângulo de dobra) e encaixe no corte da base, ou cole. Cada jogador escolhe um peão.</div>
+      <div class="nota">Recorte cada peão pela borda. Dobre as abas da base para trás e cole em um suporte de papel dobrado, ou use um clipe de papel como base. Cada jogador escolhe um peão.</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;padding-top:3mm">${peoesCards.join('')}</div>
     </div>`;
 }
@@ -457,66 +457,51 @@ function mascoteWithColor(corLine, w='48mm') {
 // dado
 function dadoSvg(colorido, branco=false) {
   const faces = [
-    { x:6,  y:36, n:1, ic:'sol',   cor: branco ? '#ffffff' : '#f2b705', tinta: branco ? '#111827' : '#7a5200' },
-    { x:36, y:36, n:2, ic:'nuvem', cor: branco ? '#ffffff' : '#94a3b8', tinta: branco ? '#111827' : '#1f2937' },
-    { x:66, y:36, n:3, ic:'chuva', cor: branco ? '#ffffff' : '#0f7fb5', tinta: branco ? '#111827' : '#ffffff' },
-    { x:96, y:36, n:4, ic:'raio',  cor: branco ? '#ffffff' : '#7c3aed', tinta: branco ? '#111827' : '#ffffff' },
-    { x:36, y:6,  n:5, ic:'vento', cor: branco ? '#ffffff' : '#0f9d76', tinta: branco ? '#111827' : '#ffffff' },
-    { x:36, y:66, n:6, ic:'gota',  cor: branco ? '#ffffff' : '#38bdf8', tinta: branco ? '#111827' : '#ffffff' },
+    { col: 1, row: 0, n: 5, ic: 'vento', cor: branco ? '#ffffff' : '#0f9d76', tinta: branco ? '#111827' : '#ffffff' },
+    { col: 0, row: 1, n: 1, ic: 'sol',   cor: branco ? '#ffffff' : '#f2b705', tinta: branco ? '#111827' : '#7a5200' },
+    { col: 1, row: 1, n: 2, ic: 'nuvem', cor: branco ? '#ffffff' : '#94a3b8', tinta: branco ? '#111827' : '#1f2937' },
+    { col: 2, row: 1, n: 3, ic: 'chuva', cor: branco ? '#ffffff' : '#0f7fb5', tinta: branco ? '#111827' : '#ffffff' },
+    { col: 3, row: 1, n: 4, ic: 'raio',  cor: branco ? '#ffffff' : '#7c3aed', tinta: branco ? '#111827' : '#ffffff' },
+    { col: 1, row: 2, n: 6, ic: 'gota',  cor: branco ? '#ffffff' : '#38bdf8', tinta: branco ? '#111827' : '#ffffff' },
   ];
   const IC2 = {
     sol:   `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2v3.6M12 18.4V22M2 12h3.6M18.4 12H22M4.9 4.9l2.4 2.4M16.7 16.7l2.4 2.4M4.9 19.1l2.4-2.4M16.7 7.3l2.4-2.4"/></g>`,
-    nuvem: `<g fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15.4a6.5 6.5 0 0 1 12.5-2.2 4.5 4.5 0 0 1 0 9 4.6 4.6 0 0 1-9 1.8c-.5 0-.9-.1-1.5-.2"/></g>`,
-    chuva: `<g fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 9.5a4 4 0 1 1 7-1.4 3.6 3.6 0 0 1-.9 7.2 6 6 0 0 1-9.2-4.6A4.6 4.6 0 0 1 8.3 9.7 4 4 0 0 1 8.5 9.5Z"/></g>`,
-    raio:  `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.3l-6.4 12.6 3.8-7.7 5 5.2-7.5-5.2 3.8 7.7-6.4-12.6Z"/></g>`,
-    vento: `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.3 7.8l1.8 6.1H13l-1.8 6.1-2.7-6.1Z"/><path d="M8.5 14.2l7.5 5.5"/></g>`,
-    gota:  `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/><path d="M12 3.6v4.2M8.4 7.5l3.6 3.6M15.6 7.5l-3.6 3.6"/></g>`,
+    nuvem: `<g fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3A4 4 0 0 0 7 17Z"/></g>`,
+    chuva: `<g fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3A4 4 0 0 0 7 14ZM8 17.5V20M12 17.5V21M16 17.5V20"/></g>`,
+    raio:  `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 14h5l-1 8 8-12h-5l1-8Z"/></g>`,
+    vento: `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10a2.5 2.5 0 1 0-2.5-2.5M3 12h13a2.5 2.5 0 1 1-2.5 2.5M3 16h8"/></g>`,
+    gota:  `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6.5 7.5 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.5 9 7 12 3Z"/></g>`,
   };
-  const abas = [
-    { x:6,   y:30, w:28, h:5.5, dir:'bottom' },
-    { x:66,  y:30, w:28, h:5.5, dir:'bottom' },
-    { x:96,  y:30, w:28, h:5.5, dir:'bottom' },
-    { x:6,   y:66, w:28, h:5.5, dir:'top' },
-    { x:66,  y:66, w:28, h:5.5, dir:'top' },
-    { x:96,  y:66, w:28, h:5.5, dir:'top' },
-    { x:126, y:36, w:5.5, h:28, dir:'right' },
-    { x:6,   y:30, w:5.5, h:28, dir:'left' },
-    { x:30,  y:36, w:5.5, h:28, dir:'left' },
-    { x:66,  y:36, w:5.5, h:28, dir:'left' },
-    { x:96,  y:36, w:5.5, h:28, dir:'left' },
-    { x:30,  y:66, w:5.5, h:28, dir:'right' },
-  ];
-  const flapPath = (a) => {
-    if (a.dir === 'top')    return `M${a.x} ${a.y} H${a.x+a.w} V${a.y+a.h} H${a.x}`;
-    if (a.dir === 'bottom') return `M${a.x} ${a.y+a.h} H${a.x+a.w} V${a.y+a.h} H${a.x}`;
-    if (a.dir === 'left')   return `M${a.x} ${a.y} V${a.y+a.h} H${a.x+a.w} V${a.y}`;
-    if (a.dir === 'right')  return `M${a.x+a.w} ${a.y} V${a.y+a.h} H${a.x} V${a.y+a.h}`;
-    return '';
-  };
+  const S = 30, TAB = 6;
+  const px = (f) => 6 + f.col * S, py = (f) => 6 + f.row * S;
+  const ocup = new Set(faces.map(f => f.col + ',' + f.row));
+  const abas = [];
+  const dobras = [];
+  for (const f of faces) {
+    const x = px(f), y = py(f);
+    if (!ocup.has(f.col + ',' + (f.row - 1))) abas.push(`M${x} ${y} L${x + 1.5} ${y - TAB} H${x + S - 1.5} L${x + S} ${y} Z`);
+    if (!ocup.has(f.col + ',' + (f.row + 1))) abas.push(`M${x} ${y + S} L${x + 1.5} ${y + S + TAB} H${x + S - 1.5} L${x + S} ${y + S} Z`);
+    if (!ocup.has((f.col - 1) + ',' + f.row)) abas.push(`M${x} ${y} L${x - TAB} ${y + 1.5} V${y + S - 1.5} L${x} ${y + S} Z`);
+    if (!ocup.has((f.col + 1) + ',' + f.row)) abas.push(`M${x + S} ${y} L${x + S + TAB} ${y + 1.5} V${y + S - 1.5} L${x + S} ${y + S} Z`);
+    dobras.push(`M${x} ${y}H${x + S}M${x} ${y + S}H${x + S}M${x} ${y}V${y + S}M${x + S} ${y}V${y + S}`);
+  }
   const core = branco ? '#ffffff' : '#f8fafc';
-  const strokeB = branco ? '#374151' : '#334155';
-  const strokeText = branco ? '#111827' : '#1f2937';
+  const strokeB = branco ? '#111827' : '#334155';
   const vSvg = `<svg viewBox="0 0 132 102" width="132mm" height="102mm" xmlns="http://www.w3.org/2000/svg">
-    <g fill="${core}" stroke="${strokeB}" stroke-width="0.5">
-      <rect x="6"  y="36" width="30" height="30"/>
-      <rect x="36" y="36" width="30" height="30"/>
-      <rect x="66" y="36" width="30" height="30"/>
-      <rect x="96" y="36" width="30" height="30"/>
-      <rect x="36" y="6"  width="30" height="30"/>
-      <rect x="36" y="66" width="30" height="30"/>
+    <g fill="${core}" stroke="${strokeB}" stroke-width="0.5" stroke-linejoin="round">
+      ${abas.map(d => `<path d="${d}"/>`).join('')}
     </g>
-    ${faces.map(f => `  <g transform="translate(${f.x} ${f.y})">
-      <rect width="30" height="30" rx="1.2" fill="${f.cor}" stroke="${f.tinta}" stroke-width="0.6"/>
-      <g transform="translate(8 9) scale(1.2)">${IC2[f.ic]}</g>
-      <text x="15" y="26" font-family="Fredoka" font-weight="700" font-size="6" fill="${f.tinta}">${f.n}</text>
-    </g>`).join('')}
-    <g fill="${core}" stroke="${strokeB}" stroke-width="0.5">
-      ${abas.map(a => `  <path d="${flapPath(a)}"/>`).join('')}
+    ${faces.map(f => {
+      const x = px(f), y = py(f);
+      return `<g transform="translate(${x} ${y})">
+      <rect width="${S}" height="${S}" rx="1.2" fill="${f.cor}" stroke="${f.tinta}" stroke-width="0.6"/>
+      <g transform="translate(7 5) scale(0.667)">${IC2[f.ic].replace(/currentColor/g, f.tinta)}</g>
+      <text x="26.5" y="27.5" text-anchor="end" font-family="Fredoka" font-weight="700" font-size="5.5" fill="${f.tinta}">${f.n}</text>
+    </g>`;
+    }).join('')}
+    <g fill="none" stroke="${strokeB}" stroke-width="0.4" stroke-dasharray="1.8 1.4">
+      ${dobras.map(d => `<path d="${d}"/>`).join('')}
     </g>
-    <g fill="none" stroke="${strokeB}" stroke-width="0.5" stroke-dasharray="1.8 1.4">
-      <path d="M12 6V66M36 6V66M66 6V66M96 6V66M6 36H126M66 36H96M66 66H96M30 36V36M30 66V66"/>
-    </g>
-    <text x="6.5" y="100" font-family="Nunito" font-size="3.4" fill="${strokeText}">Recorte — dobre nas linhas pontilhadas — cole nas abas</text>
   </svg>`;
   return vSvg;
 }
@@ -541,6 +526,7 @@ function dadoGerado(colorido) {
           <div style="margin-top:2mm">Se quiser, anote a letra da face visível em cada rodada.</div>
         </div>
       </div>
+      <div class="nota">Recorte pela linha cheia. Dobre nas linhas pontilhadas e cole as abas.</div>
     </div>`;
 }
 
@@ -564,6 +550,7 @@ function dadoBrancoPagina(colorido) {
           <div style="margin-top:2mm">Ou deixe as faces em branco e escreva só os números 1–6.</div>
         </div>
       </div>
+      <div class="nota">Recorte pela linha cheia. Dobre nas linhas pontilhadas e cole as abas.</div>
     </div>`;
 }
 
@@ -581,11 +568,11 @@ function roletaSvg(colorido) {
   ];
   const IC2 = {
     sol:   `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="3.6"/><path d="M12 2v3.6M12 18.4V22M2 12h3.6M18.4 12H22M4.9 4.9l2.4 2.4M16.7 16.7l2.4 2.4M4.9 19.1l2.4-2.4M16.7 7.3l2.4-2.4"/></g>`,
-    nuvem: `<g stroke="currentColor" stroke-width="2.0" stroke-linecap="round" fill="none"><path d="M6.5 15.4a6.5 6.5 0 0 1 12.5-2.2 4.5 4.5 0 0 1 0 9 4.6 4.6 0 0 1-9 1.8c-.5 0-.9-.1-1.5-.2"/></g>`,
-    chuva: `<g stroke="currentColor" stroke-width="2.0" stroke-linecap="round" fill="none"><path d="M8.5 9.5a4 4 0 1 1 7-1.4 3.6 3.6 0 0 1-.9 7.2 6 6 0 0 1-9.2-4.6A4.6 4.6 0 0 1 8.3 9.7 4 4 0 0 1 8.5 9.5Z"/></g>`,
-    raio:  `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M14.5 3.3l-6.4 12.6 3.8-7.7 5 5.2-7.5-5.2 3.8 7.7-6.4-12.6Z"/></g>`,
-    vento: `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M13.3 7.8l1.8 6.1H13l-1.8 6.1-2.7-6.1Z"/><path d="M8.5 14.2l7.5 5.5"/></g>`,
-    gota:  `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/><path d="M12 3.6v4.2M8.4 7.5l3.6 3.6M15.6 7.5l-3.6 3.6"/></g>`,
+    nuvem: `<g stroke="currentColor" stroke-width="2.0" stroke-linecap="round" fill="none"><path d="M7 17h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3A4 4 0 0 0 7 17Z"/></g>`,
+    chuva: `<g stroke="currentColor" stroke-width="2.0" stroke-linecap="round" fill="none"><path d="M7 14h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3A4 4 0 0 0 7 14ZM8 17.5V20M12 17.5V21M16 17.5V20"/></g>`,
+    raio:  `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M13 2 5 14h5l-1 8 8-12h-5l1-8Z"/></g>`,
+    vento: `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M3 8h10a2.5 2.5 0 1 0-2.5-2.5M3 12h13a2.5 2.5 0 1 1-2.5 2.5M3 16h8"/></g>`,
+    gota:  `<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 3c3 4 6.5 7.5 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.5 9 7 12 3Z"/></g>`,
   };
   let out = '';
   for (let i = 0; i < 6; i++) {
@@ -597,7 +584,7 @@ function roletaSvg(colorido) {
     const ix = c + 34 * Math.cos(am), iy = c + 34 * Math.sin(am);
     const angDeg = (am * 180 / Math.PI + 90).toFixed(1);
     out += `<path d="M${c} ${c} L${x0.toFixed(1)} ${y0.toFixed(1)}A58 58 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${setores[i].cor}"/>
-      <g transform="translate(${ix.toFixed(1)}pt ${iy.toFixed(1)}pt) rotate(${angDeg})">${IC2[setores[i].ic].replace('currentColor', setores[i].tinta)}</g>`;
+      <g transform="translate(${(ix - 12).toFixed(1)} ${(iy - 12).toFixed(1)}) rotate(${angDeg} 12 12)">${IC2[setores[i].ic].replace(/currentColor/g, setores[i].tinta)}</g>`;
   }
   return `<svg viewBox="0 0 130 130" width="128mm" height="128mm" xmlns="http://www.w3.org/2000/svg" style="width:128mm;height:128mm">
     ${out}
@@ -629,21 +616,22 @@ function miniDesafio(colorido) {
     <div class="page">
       <div class="sheet-head"><span class="title">Mini-desafio — Plano de adaptação em equipe (opcional)</span><span class="sub">escola ou bairro · ${colorido ? '🟢' : '⚫'} escolha uma prioridade, uma meta, um responsável e um prazo</span></div>
       <div class="nota">Forme equipes de 2 a 4 alunos. Cada equipe preenche uma ficha para um problema do jogo (calor, seca, chuva forte, deslizamento, saúde). Em 10 minutos, apresenta a ficha à turma.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2mm;padding-top:2mm">
-        <div style="background:#fff;border:0.3mm solid #cbd5e1;border-radius:2mm;padding:2mm">
-          <div style="font-size:6pt;color:#6b7280;margin-bottom:2mm">Equipe: _________________________________</div>
-          <div style="font-size:6.4pt;font-weight:700;color:#0f172a;margin-bottom:1mm">Problema escolhido: _______________</div>
-          <div style="margin-bottom:1.5mm"><b style="color:#0f9d76">Prioridade</b></div>
-          <div style="border-bottom:0.3mm solid #cbd5e1;height:10mm"></div>
-          <div style="margin-bottom:1.5mm"><b style="color:#0f9d76">Meta</b></div>
-          <div style="border-bottom:0.3mm solid #cbd5e1;height:10mm"></div>
-          <div style="margin-bottom:1.5mm"><b style="color:#0f9d76">Responsável</b></div>
-          <div style="border-bottom:0.3mm solid #cbd5e1;height:10mm"></div>
-          <div style="margin-bottom:1.5mm"><b style="color:#0f9d76">Prazo</b></div>
-          <div style="border-bottom:0.3mm solid #cbd5e1;height:10mm"></div>
-          <div style="margin-bottom:1.5mm"><b style="color:#0f9d76">Como vamos comunicar?</b></div>
-          <div style="border-bottom:0.3mm solid #cbd5e1;height:10mm"></div>
-        </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm;padding-top:2mm">
+        ${[1, 2, 3, 4].map(n => `
+        <div style="background:#fff;border:0.3mm solid #cbd5e1;border-radius:2mm;padding:2.5mm">
+          <div style="font-size:6pt;color:#6b7280;margin-bottom:2mm">Equipe ${n}: _______________________________</div>
+          <div style="font-size:7.2pt;font-weight:700;color:#0f172a;margin-bottom:1mm">Problema escolhido: _______________</div>
+          <div style="margin-bottom:1.5mm;font-size:7.4pt"><b style="color:${colorido ? '#0f9d76' : '#111827'}">Prioridade</b></div>
+          <div style="border-bottom:0.3mm solid #cbd5e1;height:11mm"></div>
+          <div style="margin-bottom:1.5mm;font-size:7.4pt"><b style="color:${colorido ? '#0f9d76' : '#111827'}">Meta</b></div>
+          <div style="border-bottom:0.3mm solid #cbd5e1;height:11mm"></div>
+          <div style="margin-bottom:1.5mm;font-size:7.4pt"><b style="color:${colorido ? '#0f9d76' : '#111827'}">Responsável</b></div>
+          <div style="border-bottom:0.3mm solid #cbd5e1;height:11mm"></div>
+          <div style="margin-bottom:1.5mm;font-size:7.4pt"><b style="color:${colorido ? '#0f9d76' : '#111827'}">Prazo</b></div>
+          <div style="border-bottom:0.3mm solid #cbd5e1;height:11mm"></div>
+          <div style="margin-bottom:1.5mm;font-size:7.4pt"><b style="color:${colorido ? '#0f9d76' : '#111827'}">Como vamos comunicar?</b></div>
+          <div style="border-bottom:0.3mm solid #cbd5e1;height:11mm"></div>
+        </div>`).join('')}
       </div>
     </div>`;
 }
@@ -803,23 +791,26 @@ body { font-family:'Nunito', sans-serif; color:#1f2937; -webkit-print-color-adju
 .grade-cards { display:grid; grid-template-columns:61mm 61mm 61mm; grid-auto-rows:85mm; gap:2mm; }
 .grade-cards > .slot { display:block; position:relative; height:85mm; }
 .card { width:100%; height:85mm; display:flex; flex-direction:column; border:0.35mm solid #1f2937; border-radius:2mm; overflow:hidden; position:relative; background:#fff; }
-.card .card-head { display:flex; align-items:center; gap:1.5mm; padding:1.5mm 1.6mm; background:var(--cc,#0f9d76); color:var(--ct,#fff); font-family:'Fredoka'; font-weight:700; font-size:6.4pt; }
+.card .card-head { display:flex; align-items:center; gap:1.5mm; padding:1.6mm 1.8mm; background:var(--cc,#0f9d76); color:var(--ct,#fff); font-family:'Fredoka'; font-weight:700; font-size:7.2pt; }
 .card .card-head .ic { width:4mm; height:4mm; }
 .card .card-head .ic svg { width:4mm; height:4mm; min-height:2.2mm; overflow:hidden; }
 .card .card-head .lbl { flex:1; }
-.card .card-head .id { font-size:5pt; opacity:0.85; }
-.card .card-body { padding:1.2mm 1.6mm 0.8mm; flex:1; min-height:0; display:flex; flex-direction:column; gap:0.8mm; }
-.card .nivel { font-family:'Nunito'; font-size:5pt; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:#475569; }
+.card .card-head .id { font-size:5.8pt; opacity:0.85; }
+.card .card-body { padding:2mm 2mm 1mm; flex:1; min-height:0; display:flex; flex-direction:column; gap:1.2mm; }
+.card .nivel { font-family:'Nunito'; font-size:6pt; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:#475569; }
 .pb .card .nivel { color:#374151; }
-.card .enunciado { font-family:'Fredoka'; font-size:7pt; font-weight:700; line-height:1.16; margin:0; }
+.card .enunciado { font-family:'Fredoka'; font-size:9.2pt; font-weight:700; line-height:1.2; margin:0; }
+.card .titulo { font-family:'Fredoka'; font-size:9.6pt; font-weight:700; line-height:1.2; margin:0; color:#1f2937; }
+.card .texto { font-family:'Nunito'; font-size:7.8pt; line-height:1.34; margin:0; color:#1f2937; }
+.card .resp { font-family:'Nunito'; font-size:7.4pt; line-height:1.3; margin:0; color:#1f2937; }
 .pb .card .enunciado { color:#111827; }
-.card .opcoes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.6mm; font-family:'Nunito'; font-size:6.3pt; line-height:1.14; }
+.card .opcoes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:1.2mm; font-family:'Nunito'; font-size:8pt; line-height:1.24; }
 .card .opcoes li { display:flex; gap:1mm; align-items:baseline; }
 .card .opcoes li .ini { font-weight:800; color:var(--ct,#fff); min-width:6.2mm; }
 .pb .card .opcoes li .ini { color:#fff; }
 .card .opcoes li .txt { color:#1f2937; }
 .pb .card .opcoes li .txt { color:#111827; }
-.card .card-foot { display:flex; justify-content:space-between; padding:0.8mm 1.7mm; border-top:0.2mm solid #cbd5e1; font-size:4.7pt; color:#6b7280; font-family:'Nunito'; }
+.card .card-foot { display:flex; justify-content:space-between; padding:0.9mm 1.8mm; border-top:0.2mm solid #cbd5e1; font-size:5.4pt; color:#6b7280; font-family:'Nunito'; }
 .pb .card .card-foot span { color:#111827; }
 .pb .card { border-color:#111827; background:#fff; box-shadow:0 0 0 0.1mm #5b6470; }
 .pb .card .card-head { background:#111827; color:#fff; }
@@ -829,9 +820,9 @@ body { font-family:'Nunito', sans-serif; color:#1f2937; -webkit-print-color-adju
 .card .card-head .ic svg { width:4mm; height:4mm; }
 .card.verso .card-head { flex-direction:column; align-items:flex-start; }
 .card.verso .card-head .ic svg { width:5mm; height:5mm; }
-.card.verso .resp { font-size:7pt; background:#f3f4f6; border-left:1.4mm solid var(--cc,#0f9d76); padding:1.2mm 1.7mm; margin:0 0 1.2mm; color:#1f2937; }
+.card.verso .resp { font-size:8.6pt; background:#f3f4f6; border-left:1.4mm solid var(--cc,#0f9d76); padding:1.6mm 2mm; margin:0 0 1.5mm; color:#1f2937; }
 .pb .card.verso .resp { background:#e5e7eb; border-left-color:#111827; color:#111827 !important; }
-.card.verso .cor { font-family:'Nunito'; font-size:6.3pt; line-height:1.2; margin:0; color:#1f2937; }
+.card.verso .cor { font-family:'Nunito'; font-size:7.8pt; line-height:1.34; margin:0; color:#1f2937; }
 .pb .card.verso .cor { color:#111827; }
 .card.slot { position:relative; }
 .card.slot::before,.card.slot::after{ content:""; position:absolute; width:2mm;height:2mm; border:0.2mm solid #1f2937; }
@@ -847,6 +838,11 @@ body { font-family:'Nunito', sans-serif; color:#1f2937; -webkit-print-color-adju
 .page .mini { display:flex; align-items:flex-start; gap:2mm; margin-bottom:1.5mm; font-size:6pt; }
 .page .mini svg { width:4mm; height:4mm; fill:none; stroke:#0f9d76; stroke-width:1.5; margin-right:0.2mm; }
 .page .mini b { color:#0f172a; }
+.page-regras .rules-col ul, .page-regras .rules-col p { font-size:7.1pt; line-height:1.35; }
+.page-regras .rules-col li { margin-bottom:1mm; }
+.page-regras .mini { font-size:7pt; }
+.page-regras .rules-col h2.s { font-size:12pt; }
+.page .cover { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; }
 .page .rules-col .mini svg { margin-right:0.2mm; }
 
 .page .cover .brand { font-family:'Fredoka'; font-size:10pt; font-weight:700; color:#0f9d76; letter-spacing:0.3mm; margin-bottom:10mm; }
