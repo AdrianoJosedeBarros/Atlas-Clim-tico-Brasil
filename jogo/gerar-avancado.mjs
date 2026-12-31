@@ -4,7 +4,7 @@ import { URL, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import { existsSync, readFileSync } from 'node:fs';
-import { ICONES as SVG_IC } from './svg.mjs';
+import { ICONES as SVG_IC, mapaEstilizado } from './svg.mjs';
 
 const ROOT = process.cwd();
 const ARGS = new Map();
@@ -23,6 +23,7 @@ const MUNIC  = ARGS.get('m') || '3106200';
 const QUAD   = ARGS.get('h') || '10';
 const OUTDIR = ARGS.get('o') || path.join(ROOT, 'pdfs');
 const NO_PDF = !!ARGS.get('no-pdf');
+const SO_TAB = !!ARGS.get('so-tabuleiro');
 
 async function loadJSON(p) { return JSON.parse(await fs.readFile(p, 'utf8')); }
 
@@ -305,7 +306,13 @@ function regrasAv(colorido) {
 }
 
 // ---------------------------------------------------------------------------
-// tabuleiro (36 casas, 6 x 6)
+// tabuleiro (36 casas em anel 10 x 10, estilo tabuleiro de mercado / War)
+function posicaoAnel(n) {
+  if (n <= 10) return { row: 11 - n, col: 1, lado: n === 1 || n === 10 ? 'canto' : 'esq' };
+  if (n <= 19) return { row: 1, col: n - 9, lado: n === 19 ? 'canto' : 'cima' };
+  if (n <= 28) return { row: n - 18, col: 10, lado: n === 28 ? 'canto' : 'dir' };
+  return { row: 10, col: 38 - n, lado: 'baixo' };
+}
 function tabuleiroAv(res, colorido) {
   const parecerCells = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34];
   const tipos = {};
@@ -318,40 +325,71 @@ function tabuleiroAv(res, colorido) {
     tipos[n] = ['parecer', id];
   });
   const adaptIdx = { 3: 0, 9: 1, 15: 2, 21: 3, 27: 4, 33: 5 };
+  const tintaTipo = (c) => (colorido ? c : '#111827');
+  const ouro = colorido ? '#d8b25a' : '#e5e7eb';
   const cells = [];
   for (let n = 1; n <= 36; n++) {
-    const idx = n - 1, row = Math.floor(idx / 6), col = (row % 2 === 0) ? (idx % 6) : (5 - (idx % 6));
-    let inner = '', cls = '';
+    const { row, col, lado } = posicaoAnel(n);
+    let inner = '', cls = lado;
     const tipo = n === 1 ? 'inicio' : n === 36 ? 'meta' : tipos[n]?.[0];
-    if (tipo === 'inicio') { cls = 'ini-meta'; inner = `<span class="num">1</span><span class="tt">2025 · HOJE</span><span class="ts">INÍCIO</span>`; }
-    else if (tipo === 'meta') { cls = 'ini-meta'; inner = `<span class="num">36</span><span class="tt">2050 · META</span><span class="ts">fim do jogo</span>`; }
-    else if (tipo === 'parecer') {
+    if (tipo === 'inicio') {
+      cls = 'canto ini-meta';
+      inner = `<span class="num">1</span><span class="tt">2025 · HOJE</span><span class="ts">INÍCIO</span>`;
+    } else if (tipo === 'meta') {
+      cls = 'baixo meta';
+      inner = `<span class="num">36</span><span class="tt">2050 · META</span><span class="ts">FIM DO JOGO</span>`;
+    } else if (tipo === 'parecer') {
       const id = tipos[n][1]; const qi = P.findIndex(q => q.id === id);
-      cls = 'parecer'; inner = `<span class="num">${n}</span><span class="ic">${icone('delta', colorido ? '#3730a3' : '#111827', 6.2)}</span><span class="tt">PARECER TÉCNICO</span><span class="ts">Carta ${id}${qi >= 0 ? ` · pág. ${paginaCarta(P[qi], qi)}` : ''}</span>`;
+      cls += ' parecer';
+      inner = `<span class="band"></span><span class="num">${n}</span><span class="ic">${icone('delta', lado === 'canto' ? ouro : tintaTipo('#3730a3'), 5.4)}</span><span class="tt">PARECER TÉCNICO</span><span class="ts">Carta ${id}<br>pág. ${qi >= 0 ? paginaCarta(P[qi], qi) : '—'}</span>`;
     } else if (tipo === 'crise') {
-      cls = 'crise'; inner = `<span class="num">${n}</span><span class="ic">${icone('alerta', colorido ? '#991b1b' : '#111827', 6.2)}</span><span class="tt">CRISE CLIMÁTICA</span><span class="ts">Carta · pág. 24–25</span>`;
+      cls += ' crise';
+      inner = `<span class="band"></span><span class="num">${n}</span><span class="ic">${icone('alerta', tintaTipo('#991b1b'), 5.4)}</span><span class="tt">CRISE CLIMÁTICA</span><span class="ts">Carta<br>pág. 24–25</span>`;
     } else if (tipo === 'financ') {
-      cls = 'financ'; inner = `<span class="num">${n}</span><span class="ic">${icone('leaf', colorido ? '#0f766e' : '#111827', 6.2)}</span><span class="tt">FINANCIAMENTO</span><span class="ts">Carta · pág. 25–26</span>`;
+      cls += ' financ';
+      inner = `<span class="band"></span><span class="num">${n}</span><span class="ic">${icone('leaf', lado === 'canto' ? ouro : tintaTipo('#0f766e'), 5.4)}</span><span class="tt">FINANCIA&shy;MENTO</span><span class="ts">Carta<br>pág. 25–26</span>`;
     } else if (tipo === 'adapt') {
       const pr = E.adaptacao[adaptIdx[n]];
-      cls = 'adapt'; inner = `<span class="num">${n}</span><span class="tt">${esc(pr.titulo)}</span><span class="ts">${esc(pr.texto)}</span><span class="ts2">Pague 2 de Orçamento → +2 Resiliência</span>`;
+      cls += ' adapt';
+      inner = `<span class="band"></span><span class="num">${n}</span><span class="tt">${esc(pr.titulo).replace('COMUNITÁRIO', 'COMUNITÁ&shy;RIO')}</span><span class="ts">−2 Orçamento<br>+2 Resiliência</span>`;
     } else if (tipo === 'audit') {
-      cls = 'audit'; inner = `<span class="num">${n}</span><span class="tt">AUDITORIA PÚBLICA</span><span class="ts">Confiança ≥ 3: +1 Resiliência<br>Confiança ≤ 2: −1 Resiliência</span>`;
+      cls += ' audit';
+      inner = `<span class="band"></span><span class="num">${n}</span><span class="tt">AUDITORIA PÚBLICA</span><span class="ts">Confiança ≥ 3:<br>+1 Resiliência<br>≤ 2: −1 Resiliência</span>`;
     }
-    cells.push(`<div class="casa ${cls}" style="grid-row:${row + 1};grid-column:${col + 1}">${inner}</div>`);
+    cells.push(`<div class="casa ${cls}" style="grid-row:${row};grid-column:${col}">${inner}</div>`);
   }
   const leg = [
-    ['parecer', 'Parecer técnico', 'Pergunta avançada + justificativa'],
-    ['crise', 'Crise climática', 'Aplique o efeito da carta'],
-    ['financ', 'Financiamento', 'Receba o recurso da carta'],
-    ['adapt', 'Adaptação', 'Pague 2 de Orçamento: +2 Resiliência'],
-    ['audit', 'Auditoria', 'Confiança ≥ 3: +1 Resiliência'],
+    ['parecer', '#3730a3', 'PARECER TÉCNICO', 'Pergunta avançada: resposta e justificativa.'],
+    ['crise', '#991b1b', 'CRISE CLIMÁTICA', 'Tire uma carta e aplique o efeito.'],
+    ['financ', '#0f766e', 'FINANCIAMENTO', 'Tire uma carta e receba o recurso.'],
+    ['adapt', '#3f6212', 'ADAPTAÇÃO', 'Pague 2 de Orçamento: +2 Resiliência.'],
+    ['audit', '#b45309', 'AUDITORIA PÚBLICA', 'Confiança ≥ 3: +1 Resiliência; ≤ 2: −1.'],
+    ['inicio', '#0f172a', 'INÍCIO E META', 'Casa 1: 2025. Casa 36: 2050, fim do jogo.'],
   ];
+  const centro = `
+    <div class="centro">
+      <div class="c-top">
+        <div class="c-brand">GEO CLIMA EM JOGO</div>
+        <div class="c-title">CONSELHO CLIMÁTICO</div>
+        <div class="c-sub">EDIÇÃO AVANÇADA · ENSINO MÉDIO E UNIVERSIDADE</div>
+        <div class="c-years"><i></i><b>2025</b><span>→</span><b>2050</b><i></i></div>
+      </div>
+      <div class="c-map">
+        <svg viewBox="40 4 340 292" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="${colorido ? '#e6e0d2' : '#e5e7eb'}" stroke-width="0.7" fill="none">${[80, 120, 160, 200, 240, 280, 320, 360].map(x => `<path d="M${x} 4V296"/>`).join('')}${[40, 80, 120, 160, 200, 240, 280].map(y => `<path d="M40 ${y}H380"/>`).join('')}</g>
+          ${mapaEstilizado(!colorido)}
+          <g transform="translate(334 258)"><circle r="23" fill="${colorido ? '#f7f5ee' : '#ffffff'}" stroke="${colorido ? '#c9a24d' : '#6b7280'}" stroke-width="1.2"/><path d="M0 -24 L5 -7 L22 0 L5 7 L0 24 L-5 7 L-22 0 L-5 -7 Z" fill="${colorido ? '#0f172a' : '#374151'}"/><path d="M0 -24 L5 -7 L0 0 Z" fill="${colorido ? '#c9a24d' : '#9ca3af'}"/><text x="0" y="-27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="11" fill="${colorido ? '#0f172a' : '#374151'}">N</text></g>
+        </svg>
+        <div class="c-map-lbl">BRASIL · CINCO REGIÕES · UM CONSELHO CLIMÁTICO</div>
+      </div>
+      <div class="c-leg">${leg.map(([c, col, t, s]) => `<div class="lt" style="--bc:${colorido ? col : '#374151'}"><span><b>${t}</b>${s}</span></div>`).join('')}</div>
+      <div class="c-foot">Vence a equipe com mais Resiliência em 2050 · empate: Confiança, depois Orçamento · 6 secretarias</div>
+    </div>`;
   return `
     <div class="page">
-      <div class="sheet-head"><span class="title">Tabuleiro — Conselho Climático (2025 → 2050)</span><span class="sub">36 casas · trilha em zigue-zague · siga a ordem numérica · ${colorido ? '🟢 cor' : '⚫ preto e branco'}</span></div>
-      <div class="board6">${cells.join('')}</div>
-      <div class="board-legend">${leg.map(([c, t, s]) => `<span><i class="lg ${c}"></i><b>${t}</b> — ${s}</span>`).join('')}</div>
+      <div class="sheet-head"><span class="title">Tabuleiro — Conselho Climático (2025 → 2050)</span><span class="sub">36 casas em anel · siga a ordem numérica a partir da casa 1 · ${colorido ? '🟢 cor' : '⚫ preto e branco'}</span></div>
+      <div class="board10">${cells.join('')}${centro}</div>
+      <div class="board-rodape"><b>Sentido do jogo:</b> comece na casa 1 (canto inferior esquerdo), suba pela coluna da esquerda, siga pelo topo, desça pela direita e volte pela base até a casa 36 (2050). A faixa de cor de cada casa indica o tipo: use a legenda do centro.</div>
     </div>`;
 }
 
@@ -695,26 +733,52 @@ body { font-family:'Nunito', sans-serif; color:#1f2937; -webkit-print-color-adju
 .page .cover .pills span { font-size:7.5pt; font-weight:800; padding:1.2mm 3mm; border-radius:999px; background:#eef2ff; color:#1e3a8a; border:0.3mm solid #c7d2fe; }
 .page .cover .stamp { font-size:7.5pt; color:#1e3a8a; border:0.3mm solid #1e3a8a; border-radius:2mm; padding:1.6mm 3.5mm; display:inline-block; line-height:1.45; }
 .page .cover .cover-txt { font-size:8.4pt; color:#475569; max-width:118mm; margin:7mm auto 0; line-height:1.45; }
-/* tabuleiro 6 x 6 */
-.board6 { display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(6,1fr); gap:1.5mm; height:246mm; }
-.casa { border:0.35mm solid #1f2937; border-radius:2.2mm; padding:1.2mm; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; font-family:'Nunito'; }
-.casa .num { position:absolute; top:1mm; left:1.6mm; font-family:'Fredoka'; font-weight:700; font-size:9pt; line-height:1; }
-.casa .ic { line-height:0; margin-bottom:.6mm; }
-.casa .tt { font-family:'Fredoka'; font-weight:700; font-size:7.2pt; line-height:1.1; }
-.casa .ts { font-size:5.9pt; line-height:1.15; margin-top:.5mm; }
-.casa .ts2 { font-size:5.7pt; font-weight:800; line-height:1.1; margin-top:.8mm; }
-.casa.parecer { background:#eef2ff; color:#1e1b4b; }
-.casa.crise { background:#fee2e2; color:#7f1d1d; }
-.casa.financ { background:#ccfbf1; color:#134e4a; }
-.casa.adapt { background:#dcfce7; color:#14532d; }
-.casa.audit { background:#fef3c7; color:#78350f; }
-.casa.ini-meta { background:#0f172a; color:#fff; border-color:#0f172a; }
-.casa.ini-meta .ts { color:#cbd5e1; }
-.board-legend { margin-top:2.5mm; display:flex; flex-wrap:wrap; gap:1.5mm 4mm; font-size:6.2pt; color:#334155; }
-.board-legend span { display:inline-flex; align-items:center; gap:1mm; }
-.board-legend b { color:#0f172a; }
-.lg { display:inline-block; width:3mm; height:3mm; border-radius:.8mm; border:0.25mm solid #1f2937; }
-.lg.parecer { background:#eef2ff; } .lg.crise { background:#fee2e2; } .lg.financ { background:#ccfbf1; } .lg.adapt { background:#dcfce7; } .lg.audit { background:#fef3c7; }
+/* tabuleiro em anel 10 x 10 */
+.board10 { display:grid; grid-template-columns:repeat(10,1fr); grid-template-rows:repeat(10,1fr); gap:1.2mm; width:184mm; height:236mm; margin:0 auto; }
+.casa { --bc:#334155; --bg:#fbfaf6; --ink:#0f172a; position:relative; border:0.4mm solid #0f172a; background:var(--bg); color:var(--ink); overflow:hidden; font-family:'Nunito'; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.2mm 1mm; }
+.casa .band { position:absolute; background:var(--bc); }
+.casa.esq { padding-right:3.2mm; } .casa.esq .band { top:0; right:0; bottom:0; width:2.2mm; }
+.casa.dir { padding-left:3.2mm; } .casa.dir .band { top:0; left:0; bottom:0; width:2.2mm; }
+.casa.cima { padding-bottom:3.2mm; } .casa.cima .band { left:0; right:0; bottom:0; height:2.2mm; }
+.casa.baixo { padding-top:3.2mm; } .casa.baixo .band { left:0; right:0; top:0; height:2.2mm; }
+.casa .num { position:absolute; top:0; left:0; width:4.8mm; height:4.8mm; background:#0f172a; color:#fff; font-family:'Fredoka'; font-weight:700; font-size:7.2pt; line-height:1; display:flex; align-items:center; justify-content:center; z-index:2; }
+.casa.dir .num { left:auto; right:0; }
+.casa.baixo .num { top:auto; bottom:0; }
+.casa .ic { line-height:0; margin-bottom:.5mm; }
+.casa .tt { font-family:'Fredoka'; font-weight:700; font-size:5.8pt; line-height:1.08; hyphens:auto; overflow-wrap:break-word; }
+.casa .ts { font-size:5.1pt; line-height:1.12; margin-top:.5mm; }
+.casa.parecer { --bc:#3730a3; --bg:#f2f3fb; --ink:#1e1b4b; }
+.casa.crise { --bc:#991b1b; --bg:#fdf1ef; --ink:#7f1d1d; }
+.casa.financ { --bc:#0f766e; --bg:#eef9f7; --ink:#134e4a; }
+.casa.adapt { --bc:#3f6212; --bg:#f4f9ec; --ink:#1a2e05; }
+.casa.audit { --bc:#b45309; --bg:#fdf6e6; --ink:#78350f; }
+.casa.canto .band { display:none; }
+.casa.canto { background:#0f172a; color:#f8fafc; padding:2mm 1.2mm; justify-content:center; }
+.casa.canto::after { content:''; position:absolute; inset:1mm; border:0.35mm solid #c9a24d; pointer-events:none; }
+.casa.canto .num { position:static; width:auto; height:auto; background:none; color:#d8b25a; font-size:8pt; margin-bottom:.6mm; }
+.casa.canto .tt { color:#f8fafc; font-size:5.8pt; }
+.casa.canto .ts { color:#cbd5e1; font-size:5pt; }
+.casa.meta { background:#0f172a; color:#f8fafc; border-color:#0f172a; box-shadow:inset 0 0 0 0.7mm #0f172a, inset 0 0 0 1mm #d8b25a; }
+.casa.meta .band { display:none; }
+.casa.meta .tt { color:#d8b25a; font-size:6.4pt; }
+.casa.meta .ts { color:#cbd5e1; font-size:5pt; }
+.centro { grid-row:2 / 10; grid-column:2 / 10; position:relative; background:#0f172a; color:#f8fafc; border:0.5mm solid #0f172a; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:5.5mm 6mm 4.5mm; text-align:center; font-family:'Nunito'; }
+.centro::before { content:''; position:absolute; inset:1.5mm; border:0.35mm solid #c9a24d; pointer-events:none; }
+.centro > * { position:relative; z-index:1; }
+.c-brand { font-family:'Fredoka'; font-weight:700; font-size:8pt; letter-spacing:.9mm; color:#d8b25a; }
+.c-title { font-family:'Fredoka'; font-weight:700; font-size:27pt; line-height:1.05; color:#f8fafc; margin:2mm 0 1.6mm; }
+.c-sub { font-family:'Fredoka'; font-weight:700; font-size:7.2pt; letter-spacing:.3mm; color:#e2e8f0; }
+.c-years { display:flex; align-items:center; justify-content:center; gap:2.2mm; margin-top:2.2mm; color:#d8b25a; font-family:'Fredoka'; font-weight:700; font-size:9pt; }
+.c-years i { display:block; height:0.3mm; width:17mm; background:#c9a24d; }
+.c-map { width:122mm; padding:2mm 3mm 1.4mm; background:#f7f5ee; border-radius:1.4mm; box-shadow:0 0 0 0.4mm #c9a24d; color:#0f172a; }
+.c-map svg { display:block; width:100%; height:auto; }
+.c-map-lbl { font-family:'Fredoka'; font-weight:700; font-size:5.8pt; letter-spacing:.45mm; color:#334155; margin-top:.5mm; }
+.c-leg { display:grid; grid-template-columns:1fr 1fr; gap:1.5mm 2.2mm; width:100%; }
+.c-leg .lt { display:flex; align-items:center; text-align:left; background:#f8fafc; color:#0f172a; border-left:2.2mm solid var(--bc,#334155); border-radius:.7mm; padding:1.1mm 1.8mm; font-size:5.5pt; line-height:1.14; }
+.c-leg .lt b { font-family:'Fredoka'; font-size:6.1pt; display:block; margin-bottom:.2mm; }
+.c-foot { font-size:5.8pt; color:#cbd5e1; }
+.board-rodape { width:184mm; margin:2mm auto 0; font-size:6.3pt; line-height:1.35; color:#334155; }
+.board-rodape b { color:#0f172a; }
 /* fichas da equipe */
 .fichas-grid { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,126mm); gap:3mm; padding-top:1mm; }
 .ficha { border:0.35mm dashed #475569; border-radius:2.5mm; padding:2.4mm; display:flex; flex-direction:column; gap:1.6mm; background:#fff; overflow:hidden; }
@@ -760,13 +824,20 @@ body { font-family:'Nunito', sans-serif; color:#1f2937; -webkit-print-color-adju
 .pb .card .resp, .pb .card .efeito { background:#e5e7eb; border-left-color:#111827; color:#111827; }
 .pb .card .opcoes li .ini { color:#111827; }
 .pb .card .card-foot { color:#111827; }
-.pb .casa { border-color:#111827; color:#111827; }
-.pb .casa.parecer { background:#eef2ff; }
-.pb .casa.crise { background:#e5e7eb; }
-.pb .casa.financ { background:#f3f4f6; }
-.pb .casa.adapt { background:#fff; }
-.pb .casa.audit { background:#f9fafb; }
-.pb .casa.ini-meta { background:#111827; color:#fff; }
+.pb .casa { border-color:#111827; }
+.pb .casa.parecer { --bc:#1f2937; --bg:#eef2ff; --ink:#111827; }
+.pb .casa.crise { --bc:#111827; --bg:#e5e7eb; --ink:#111827; }
+.pb .casa.financ { --bc:#4b5563; --bg:#f3f4f6; --ink:#111827; }
+.pb .casa.adapt { --bc:#6b7280; --bg:#ffffff; --ink:#111827; }
+.pb .casa.audit { --bc:#9ca3af; --bg:#f9fafb; --ink:#111827; }
+.pb .casa.ini-meta, .pb .casa.meta, .pb .casa.canto { background:#111827; color:#fff; }
+.pb .casa.canto::after { border-color:#e5e7eb; }
+.pb .casa.canto .num, .pb .casa.meta .tt { color:#fff; }
+.pb .casa.meta { box-shadow:inset 0 0 0 0.7mm #111827, inset 0 0 0 1mm #e5e7eb; }
+.pb .centro { background:#111827; }
+.pb .centro::before { border-color:#e5e7eb; }
+.pb .c-brand, .pb .c-years { color:#e5e7eb; }
+.pb .c-years i { background:#e5e7eb; }
 .pb .ficha-head { background:#111827 !important; color:#fff !important; }
 .pb .ficha-poder b { color:#111827; }
 .pb .trk .bx.on { background:#111827; border-color:#111827; color:#fff; }
@@ -797,14 +868,17 @@ function paginasAv(colorido, res, munP) {
     fontesAv(colorido),
   ].join('');
 }
-function documentoAv(colorido, res, fontes, munP) {
+function documentoPaginaAv(colorido, res, fontes, paginas) {
   return [
     `<!doctype html><html lang="pt-BR" class="${colorido ? '' : 'pb'}"><head><meta charset="utf-8"/><title>Geo Clima em Jogo — Edição Avançada (${esc(res.municipio.nome)}, ${esc(res.municipio.uf)})</title>`,
     `<style>${fontes}${CSS}</style>`,
     `</head><body>`,
-    paginasAv(colorido, res, munP),
+    paginas,
     `</body></html>`,
   ].join('');
+}
+function documentoAv(colorido, res, fontes, munP) {
+  return documentoPaginaAv(colorido, res, fontes, paginasAv(colorido, res, munP));
 }
 
 // ---------------------------------------------------------------------------
@@ -892,12 +966,34 @@ async function gerarTudo() {
   const fontes = await fontFaces();
   const munP = criarPerguntasMunAv(res);
   await fs.mkdir(OUTDIR, { recursive: true });
+  const tmpCor  = path.join(os.tmpdir(), 'geoclima-av-cor.html');
+  const tmpPb   = path.join(os.tmpdir(), 'geoclima-av-pb.html');
+  const countPages = (pdfPath) => {
+    if (!existsSync(pdfPath)) return 0;
+    const latin = readFileSync(pdfPath).toString('latin1');
+    const nums = [...latin.matchAll(/\/Count\s+(\d+)/g)].map(m => Number(m[1]));
+    return nums.length ? Math.max(...nums) : 0;
+  };
+  if (SO_TAB) {
+    const id = 'geo-clima-em-jogo-avancado-tabuleiro-A4';
+    const tCor = path.join(OUTDIR, id + '.pdf');
+    const tPb  = path.join(OUTDIR, id + '-preto-branco.pdf');
+    await fs.writeFile(tmpCor, documentoPaginaAv(true, res, fontes, tabuleiroAv(res, true)), 'utf8');
+    await fs.writeFile(tmpPb, documentoPaginaAv(false, res, fontes, tabuleiroAv(res, false)), 'utf8');
+    if (!NO_PDF) {
+      await gerarPdf(tmpCor, tCor);
+      await gerarPdf(tmpPb, tPb);
+    }
+    if (!ARGS.has('keep-html')) { try { await fs.rm(tmpCor, { force: true }); } catch {} try { await fs.rm(tmpPb, { force: true }); } catch {} }
+    console.log('tabuleiro avancado cor: ' + tCor + ' -> ' + countPages(tCor) + ' pagina(s)');
+    console.log('tabuleiro avancado pb : ' + tPb + ' -> ' + countPages(tPb) + ' pagina(s)');
+    console.log('OK');
+    return;
+  }
   const corHtml = documentoAv(true, res, fontes, munP);
   const pbHtml  = documentoAv(false, res, fontes, munP);
   const corPdf  = path.join(OUTDIR, 'geo-clima-em-jogo-avancado-A4-colorido.pdf');
   const pbPdf   = path.join(OUTDIR, 'geo-clima-em-jogo-avancado-A4-preto-branco.pdf');
-  const tmpCor  = path.join(os.tmpdir(), 'geoclima-av-cor.html');
-  const tmpPb   = path.join(os.tmpdir(), 'geoclima-av-pb.html');
   await fs.writeFile(tmpCor, corHtml, 'utf8');
   await fs.writeFile(tmpPb, pbHtml, 'utf8');
   if (!NO_PDF) {
@@ -905,12 +1001,6 @@ async function gerarTudo() {
     await gerarPdf(tmpPb, pbPdf);
   }
   if (!ARGS.has('keep-html')) { try { await fs.rm(tmpCor, { force: true }); } catch {} try { await fs.rm(tmpPb, { force: true }); } catch {} }
-  const countPages = (pdfPath) => {
-    if (!existsSync(pdfPath)) return 0;
-    const latin = readFileSync(pdfPath).toString('latin1');
-    const nums = [...latin.matchAll(/\/Count\s+(\d+)/g)].map(m => Number(m[1]));
-    return nums.length ? Math.max(...nums) : 0;
-  };
   console.log('avancado cor: ' + corPdf + ' -> ' + countPages(corPdf) + ' pagina(s)');
   console.log('avancado pb : ' + pbPdf + ' -> ' + countPages(pbPdf) + ' pagina(s)');
   console.log('OK');
